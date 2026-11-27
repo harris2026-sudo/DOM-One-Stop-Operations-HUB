@@ -1218,6 +1218,7 @@
   .fu-card .fu-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
   .fu-card .fu-desc{font-size:13px;color:#222;font-weight:bold;margin-bottom:4px;}
   .fu-card .fu-meta{font-size:11px;color:#667;}
+  .fu-card .fu-time{display:inline-block;background:#fff3d6;color:#6b4300;border-radius:4px;padding:0 5px;font-weight:600;font-variant-numeric:tabular-nums;}
   .fu-card .fu-note{font-size:12px;color:#556;margin-top:6px;}
   .fu-detail-box{background:var(--zebra);border-radius:8px;padding:8px 12px;margin-top:8px;}
   .fu-detail-row{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid rgba(0,0,0,.06);}
@@ -10767,8 +10768,12 @@ function renderFollowListBody(){
         // Item Follow Up manual: status disimpan langsung di data followUpItems
         // (satu sumber data yang sama dengan tab Follow Up), supaya perubahan di Rekap
         // langsung tersinkron ke tab Follow Up juga, begitu pula sebaliknya.
-        const fuItem = followUpItems.find(i => i.id === item.manualId);
-        if(fuItem){ fuItem.status = sel.value; await saveFollowUp(); }
+        const newStatus = sel.value;
+        const ok = await fuApplyChange(() => {
+          const fuItem = followUpItems.find(i => i.id === item.manualId);
+          if(fuItem) fuItem.status = newStatus;
+        });
+        if(!ok){ sel.value = item.trackStatus; return; }
       } else {
         rekapFuStatusMap[sel.dataset.key] = sel.value;
         await saveRekapFuStatus();
@@ -10785,8 +10790,8 @@ function renderFollowListBody(){
         const item = rekapFuItemsCache.find(i => i.key === btn.dataset.key);
         // Hapus dari data utama Follow Up (bukan cuma disembunyikan) karena ini satu
         // sumber data yang sama dengan tab Follow Up.
-        followUpItems = followUpItems.filter(i => i.id !== item.manualId);
-        await saveFollowUp();
+        const ok = await fuApplyChange(() => { followUpItems = followUpItems.filter(i => i.id !== item.manualId); });
+        if(!ok) return;
       } else {
         rekapFuDismissed[btn.dataset.key] = true;
         await saveRekapFuDismissed();
@@ -11783,15 +11788,38 @@ async function renderAebs(){
 
 function fuId(){ return 'fu' + Date.now() + Math.floor(Math.random()*1000); }
 
+/* Proteksi data: daftar hanya dianggap kosong kalau backend menjawab "not found".
+   Kalau gagal baca, daftar terakhir di memori dipertahankan dan penyimpanan dikunci
+   sampai ada pembacaan yang berhasil. */
+let followUpLoadOk = false;
 async function loadFollowUp(){
   try{
     const res = await store.get(FOLLOWUP_KEY);
-    followUpItems = (res && res.value) ? JSON.parse(res.value) : [];
-  }catch(e){ followUpItems = []; }
+    const list = (res && res.value) ? JSON.parse(res.value) : [];
+    if(!Array.isArray(list)) throw new Error('Format data Follow Up tidak valid');
+    followUpItems = list;
+    followUpLoadOk = true;
+  }catch(e){
+    if(e && e.message === 'not found'){ followUpItems = []; followUpLoadOk = true; }
+    else { followUpLoadOk = false; console.error('Gagal memuat follow up', e); }
+  }
+  return followUpLoadOk;
 }
-async function saveFollowUp(){
-  try{ await store.set(FOLLOWUP_KEY, JSON.stringify(followUpItems)); }
-  catch(e){ console.error('Gagal menyimpan follow up', e); }
+function fuWarn(reason){
+  showToast(`✗ Belum tersimpan: ${reason}. Coba lagi setelah koneksi pulih.`, 'error');
+}
+// Hasil true hanya kalau benar-benar tersimpan.
+async function saveFollowUp(opts){
+  const silent = opts && opts.silent;
+  if(!followUpLoadOk){ if(!silent) fuWarn('data Follow Up gagal dimuat'); return false; }
+  try{ await store.set(FOLLOWUP_KEY, JSON.stringify(followUpItems)); return true; }
+  catch(e){ console.error('Gagal menyimpan follow up', e); if(!silent) fuWarn('gagal menyimpan data Follow Up'); return false; }
+}
+// Perubahan dari pengguna: muat data terbaru dulu, baru ubah dan simpan.
+async function fuApplyChange(change){
+  if(!(await loadFollowUp())){ fuWarn('data Follow Up gagal dimuat'); return false; }
+  change();
+  return saveFollowUp();
 }
 
 /* Item checklist harian berstatus "Follow up" / "Not yet" (mis. dari Check Report Harian
@@ -11838,8 +11866,16 @@ document.getElementById('fuAddBtn').onclick = async () => {
     status: document.getElementById('fuStatus').value,
     note: document.getElementById('fuNote').value.trim()
   };
-  followUpItems.unshift(item);
-  await saveFollowUp();
+  const addBtn = document.getElementById('fuAddBtn');
+  if(addBtn.disabled) return;
+  addBtn.disabled = true;
+  let saved = false;
+  try{ saved = await fuApplyChange(() => followUpItems.unshift(item)); }
+  finally{ addBtn.disabled = false; }
+  if(!saved){
+    followUpItems = followUpItems.filter(i => i.id !== item.id);
+    return; // isi form dipertahankan
+  }
   document.getElementById('fuDesc').value = '';
   document.getElementById('fuPic').value = '';
   document.getElementById('fuDue').value = '';
@@ -11927,7 +11963,7 @@ function renderFuList(){
         <div class="fu-top">
           <div>
             <div class="fu-desc">${escapeHtml(String(it.desc||'').replace(/^Permintaan Tag:/i,'Permintaan Tag :'))}${it.source === 'orderform' ? '<span class="fu-src-tag">📥 Order Form</span>' : ''}</div>
-            <div class="fu-meta">${formatDateID(it.date)}${it.vendor ? ' · ' + it.vendor : ''}${it.pic ? ' · PIC: ' + it.pic : ''}${it.due ? ' · Due: ' + it.due : ''}</div>
+            <div class="fu-meta">${formatDateID(it.date)}${fuOrderTimeHtml(it)}${it.vendor ? ' · ' + it.vendor : ''}${it.pic ? ' · PIC: ' + it.pic : ''}${it.due ? ' · Due: ' + it.due : ''}</div>
           </div>
           <span class="fu-badge ${it.status}">${it.status}</span>
         </div>
@@ -11966,8 +12002,11 @@ function renderFuList(){
   el.querySelectorAll('.fu-status-select').forEach(sel => {
     sel.onchange = async () => {
       if(sel.dataset.kind === 'manual'){
-        const item = followUpItems.find(i => i.id === sel.dataset.id);
-        if(item){ item.status = sel.value; await saveFollowUp(); }
+        const newStatus = sel.value;
+        await fuApplyChange(() => {
+          const item = followUpItems.find(i => i.id === sel.dataset.id);
+          if(item) item.status = newStatus;
+        });
       } else {
         rekapFuStatusMap[sel.dataset.key] = sel.value;
         await saveRekapFuStatus();
@@ -11979,8 +12018,7 @@ function renderFuList(){
     btn.onclick = async () => {
       if(!confirm('Hapus item follow up ini?')) return;
       if(btn.dataset.kind === 'manual'){
-        followUpItems = followUpItems.filter(i => i.id !== btn.dataset.id);
-        await saveFollowUp();
+        await fuApplyChange(() => { followUpItems = followUpItems.filter(i => i.id !== btn.dataset.id); });
       } else {
         rekapFuDismissed[btn.dataset.key] = true;
         await saveRekapFuDismissed();
@@ -15457,22 +15495,136 @@ function mapOrderFormStatus(s){
 // Kolom Order Form: 0 Timestamp, 1 Requester Name, 2 Mitra Hauling, 3 Permintaan Tag,
 // 4 Jumlah RFID, 5 No Lambung Lama, 6 No Lambung Baru, 7 Keterangan, 8 Catatan,
 // 9 Posisi Pemasangan RFID Tag, 10 Status Pemberian
-function orderRowToFollowUp(row, rowNum){
+/* ---- Waktu order (jam) ----
+   Timestamp Sheet disimpan apa adanya (jam dinding, tanpa konversi zona waktu).
+   Zona waktu Sheet diasumsikan WITA -- ubah dua konstanta ini kalau berbeda. */
+const ORDER_TZ_LABEL = 'WITA';
+const ORDER_TZ_OFFSET = '+08:00';
+
+// Urutan tanggal/bulan dari semua Timestamp: 'dmy', 'mdy', atau '' kalau tidak ada bukti.
+function detectOrderDateOrder(rows){
+  let dmy = 0, mdy = 0;
+  rows.forEach(r => {
+    const m = String((r && r[0]) || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/\d{4}/);
+    if(!m) return;
+    if(+m[1] > 12) dmy++;
+    else if(+m[2] > 12) mdy++;
+  });
+  if(dmy && !mdy) return 'dmy';
+  if(mdy && !dmy) return 'mdy';
+  return '';
+}
+
+// Hasil: { date:'YYYY-MM-DD', time:'HH:mm:ss' | '' } atau null kalau tidak terbaca.
+function parseOrderTimestamp(raw, order){
+  const s = String(raw || '').trim();
+  const T = '(?:[ T,]+(\\d{1,2})[:.](\\d{2})(?:[:.](\\d{2}))?(?:\\.\\d+)?\\s*([AaPp][Mm])?)?$';
+  let y, mo, d, t, m;
+  if((m = s.match(new RegExp('^(\\d{4})-(\\d{1,2})-(\\d{1,2})' + T)))){
+    y = +m[1]; mo = +m[2]; d = +m[3]; t = m.slice(4);
+  } else if((m = s.match(new RegExp('^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})' + T)))){
+    const a = +m[1], b = +m[2];
+    y = +m[3]; t = m.slice(4);
+    let dayFirst;
+    if(a > 12) dayFirst = true;
+    else if(b > 12) dayFirst = false;
+    else if(order) dayFirst = order === 'dmy';
+    else {
+      // Ambigu & tanpa bukti: pakai bulan/tanggal (perilaku lama), kecuali hasilnya di masa depan.
+      const limit = Date.now() + 86400000;
+      dayFirst = new Date(y, a - 1, b).getTime() > limit && new Date(y, b - 1, a).getTime() <= limit;
+    }
+    d = dayFirst ? a : b; mo = dayFirst ? b : a;
+  } else return null;
+  const chk = new Date(Date.UTC(y, mo - 1, d));
+  if(chk.getUTCMonth() !== mo - 1 || chk.getUTCDate() !== d) return null;
+  const p = n => String(n).padStart(2, '0');
+  let time = '';
+  if(t[0] !== undefined){
+    let h = +t[0];
+    const ap = (t[3] || '').toLowerCase();
+    if(ap) h = (h % 12) + (ap === 'pm' ? 12 : 0);
+    if(h < 24 && +t[1] < 60) time = `${p(h)}:${t[1]}:${t[2] || '00'}`;
+  }
+  return { date: `${y}-${p(mo)}-${p(d)}`, time };
+}
+
+function orderAgeText(orderTs){
+  const mins = Math.floor((Date.now() - new Date(orderTs + ORDER_TZ_OFFSET).getTime()) / 60000);
+  if(isNaN(mins) || mins < -5) return '';
+  if(mins < 1) return 'baru saja';
+  if(mins < 60) return `${mins} menit lalu`;
+  if(mins < 1440) return `${Math.floor(mins / 60)} jam lalu`;
+  return `${Math.floor(mins / 1440)} hari lalu`;
+}
+
+// Desain A: jam order sebaris dengan tanggal. Umur order hanya untuk item belum Close.
+function fuOrderTimeHtml(it){
+  if(it.source !== 'orderform' || !it.orderTs) return '';
+  const age = it.status !== 'Close' ? orderAgeText(it.orderTs) : '';
+  const ageHtml = age ? ` <span class="fu-age" data-ts="${escapeHtml(it.orderTs)}">(${age})</span>` : '';
+  return ` · <span class="fu-time" title="Waktu order">🕒 ${escapeHtml(it.orderTs.slice(11,16))} ${ORDER_TZ_LABEL}${ageHtml}</span>`;
+}
+setInterval(() => {
+  document.querySelectorAll('.fu-age[data-ts]').forEach(el => {
+    const age = orderAgeText(el.dataset.ts);
+    el.textContent = age ? `(${age})` : '';
+  });
+}, 60000);
+
+/* Isi jam untuk order lama dengan membaca ulang Sheet. Baris dicocokkan dari nomor baris
+   DAN isinya (permintaan, mitra, PIC, jumlah, keterangan). Status di Hub tidak disentuh.
+   Pakai store.get langsung: kalau gagal baca, tidak ada yang ditulis. */
+async function backfillOrderTimes(rows, order){
+  const norm = v => String(v || '').replace(/\s*:\s*/g, ':').replace(/\s+/g, ' ').trim().toLowerCase();
+  const itemSig = it => {
+    const jml = it.detail ? it.detail.jumlah : String(it.note || '').replace(/^Jumlah RFID:\s*/i, '').replace(/^-$/, '');
+    return [it.desc, it.vendor, it.pic, jml].map(norm).join('|');
+  };
+  const rowSig = r => [`Permintaan Tag : ${r[3] || '-'}`, r[2] || '-', r[1] || '-', r[4]].map(norm).join('|');
+  try{
+    const res = await store.get(FOLLOWUP_KEY);
+    const list = (res && res.value) ? JSON.parse(res.value) : [];
+    const sigCount = {};
+    rows.forEach(r => { const k = rowSig(r); sigCount[k] = (sigCount[k] || 0) + 1; });
+    let changed = 0;
+    list.forEach(it => {
+      if(it.source !== 'orderform' || it.orderTs) return;
+      const m = String(it.id).match(/^ordform_row(\d+)$/);
+      const row = m && rows[+m[1] - 2];
+      if(!row || rowSig(row) !== itemSig(it)) return;
+      if(it.detail && norm(it.detail.keterangan) !== norm(row[7])) return;
+      const ts = parseOrderTimestamp(row[0], order);
+      if(!ts || !ts.time) return;
+      // Ada baris lain yang isinya sama persis: hanya terima kalau tanggalnya juga cocok.
+      if(sigCount[rowSig(row)] > 1 && ts.date !== it.date) return;
+      it.orderTs = `${ts.date}T${ts.time}`;
+      it.date = ts.date;
+      changed++;
+    });
+    if(changed){
+      followUpItems = list;
+      followUpLoadOk = true;
+      if(!(await saveFollowUp({ silent: true }))) return;
+      if(document.getElementById('view-followup').classList.contains('active')) renderFollowUp();
+    }
+  }catch(e){ console.warn('Gagal melengkapi jam order', e); }
+}
+
+function orderRowToFollowUp(row, rowNum, dateOrder){
   const timestamp = row[0], requester = row[1], mitra = row[2], permintaan = row[3],
         jumlah = row[4], lambungLama = row[5], lambungBaru = row[6], keterangan = row[7],
         catatan = row[8], posisi = row[9], statusPemberian = row[10];
 
-  let dateVal = todayStr();
-  if(timestamp){
-    const d = new Date(timestamp);
-    if(!isNaN(d)) dateVal = new Date(d - d.getTimezoneOffset()*60000).toISOString().slice(0,10);
-  }
+  const ts = parseOrderTimestamp(timestamp, dateOrder);
+  const dateVal = ts ? ts.date : todayStr();
 
   const desc = `Permintaan Tag : ${permintaan || '-'}`;
 
   return {
     id: 'ordform_row' + rowNum,
     date: dateVal,
+    orderTs: ts && ts.time ? `${ts.date}T${ts.time}` : '',
     desc,
     vendor: mitra || '-',
     pic: requester || '-',
@@ -15548,6 +15700,7 @@ async function syncOrderForm(opts){
     }
 
     const rows = await fetchOrderFormRows();
+    const dateOrder = detectOrderDateOrder(rows);
     const newItems = [];
     // lastDataRowNum = baris TERAKHIR yang benar-benar berisi data (bukan sekadar baris
     // terakhir yang dikembalikan Google Sheets). PENTING: Google Sheets kadang ikut
@@ -15563,23 +15716,36 @@ async function syncOrderForm(opts){
       const hasData = row && row.some(c => c !== undefined && c !== '');
       if(hasData && rowNum > lastDataRowNum) lastDataRowNum = rowNum;
       if(rowNum > lastRow && hasData){
-        newItems.push(orderRowToFollowUp(row, rowNum));
+        newItems.push(orderRowToFollowUp(row, rowNum, dateOrder));
       }
     });
 
     if(newItems.length > 0){
-      await loadFollowUp();
+      const holdSync = reason => {
+        const msg = `Menunda sinkron Order Form: ${reason}. Dicoba lagi otomatis.`;
+        setOrderformSyncInfo(msg);
+        showToast(msg, 'error');
+      };
+      // return di sini = tanda baris Sheet tidak maju & WA tidak dikirim
+      if(!(await loadFollowUp())){ holdSync('gagal membaca data'); return; }
       const existingIds = new Set(followUpItems.map(i => i.id));
       const trulyNew = newItems.filter(i => !existingIds.has(i.id));
       if(trulyNew.length > 0){
         followUpItems = [...trulyNew.slice().reverse(), ...followUpItems];
-        await saveFollowUp();
+        if(!(await saveFollowUp({ silent: true }))){
+          const newIds = new Set(trulyNew.map(i => i.id));
+          followUpItems = followUpItems.filter(i => !newIds.has(i.id));
+          holdSync('order belum tersimpan');
+          return;
+        }
         if(document.getElementById('view-followup').classList.contains('active')) renderFollowUp();
         else updateFollowUpBadge();
         showOrderFormAlert(trulyNew);
         sendWhatsAppNotif(trulyNew);
       }
     }
+
+    await backfillOrderTimes(rows, dateOrder);
 
     // Pakai baris data terakhir yang SUNGGUHAN (lastDataRowNum), BUKAN 1 + rows.length lagi
     // (lihat catatan panjang di atas kenapa itu berbahaya).
@@ -15652,7 +15818,7 @@ function updateFollowUpBadge(){
 async function clearOrderFormUnread(){
   let changed = false;
   followUpItems.forEach(i => { if(i.source === 'orderform' && i.unread){ i.unread = false; changed = true; } });
-  if(changed) await saveFollowUp();
+  if(changed) await saveFollowUp({ silent: true });
   updateFollowUpBadge();
 }
 
