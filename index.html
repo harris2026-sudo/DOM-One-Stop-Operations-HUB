@@ -1490,68 +1490,30 @@
     transition:color .18s ease, border-color .18s ease;
   }
   /* ---- Overview: Highlight Roster (versi lite, di dalam kartu grid) ---- */
-  .ov-roster-card{display:flex;flex-direction:column;height:100%;}
-  .ov-roster-card-top{display:flex;justify-content:space-between;align-items:center;}
-  .ov-roster-card-lab{font-size:12px;color:var(--text-secondary);}
-  .ov-roster-card-badge{font-size:9px;font-weight:700;padding:2px 8px;border-radius:999px;background:#1E7A34;color:#fff;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
-  .ov-roster-card-badge .dot{width:5px;height:5px;border-radius:50%;background:#fff;animation:rosterPulse 1.4s infinite;}
-  .ov-roster-card-badge.none{background:var(--zebra);color:var(--text-secondary);}
-  .ov-roster-card-person{display:flex;align-items:center;gap:9px;margin-top:10px;}
-  .ov-roster-card-name{font-size:13px;font-weight:700;color:var(--navy);line-height:1.2;}
-  .ov-roster-card-sub{font-size:10px;color:var(--text-secondary);margin-top:1px;}
-  .ov-roster-card-shiftrow{text-align:center;padding:6px 3px;border-radius:7px;background:var(--zebra);border:1.3px solid transparent;}
-  .ov-roster-card-shiftrow.live{background:#D6E9DA;border-color:#1E7A34;}
-  .ov-roster-card-shiftrow .tag{font-size:7.5px;font-weight:700;color:var(--text-muted);}
-  .ov-roster-card-shiftrow.live .tag{color:#1E7A34;}
-  .ov-roster-card-shiftrow .roster-avatar{margin:4px auto 3px;font-size:9px;}
-  .ov-roster-card-shiftrow .nm{font-size:9.5px;font-weight:700;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .ov-roster-card-shiftrow .tm{font-size:7.5px;color:var(--text-muted);}
-  .ov-roster-card-shifts{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:10px;}
-  .ov-roster-card-empty{font-size:11px;color:var(--text-muted);margin-top:8px;font-weight:600;}
-  .ov-pob-card{display:flex;flex-direction:column;height:100%;}
-  .ov-pob-card-top{display:flex;justify-content:space-between;align-items:center;}
-  .ov-pob-card-lab{font-size:12px;color:var(--text-secondary);}
-  .ov-pob-card-badge{font-size:9px;font-weight:700;padding:2px 8px;border-radius:999px;background:#1E7A34;color:#fff;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
-  .ov-pob-card-badge .dot{width:5px;height:5px;border-radius:50%;background:#fff;animation:rosterPulse 1.4s infinite;}
-  .ov-pob-card-badge.none{background:var(--zebra);color:var(--text-secondary);}
-  .ov-pob-card-people{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:10px;}
-  .ov-pob-card-avrow{text-align:center;padding:6px 3px;border-radius:7px;background:#D6E9DA;border:1.3px solid #1E7A34;}
-  .ov-pob-card-avrow.more{background:var(--zebra);border-color:transparent;}
-  .ov-pob-card-avrow .roster-avatar{margin:0 auto 3px;font-size:9px;}
-  .ov-pob-card-avrow .nm{font-size:9.5px;font-weight:700;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .ov-pob-card-avrow .st{font-size:7.5px;font-weight:700;color:#1E7A34;}
-  .ov-pob-card-avrow.more .nm{color:var(--text-secondary);}
-  .ov-pob-card-empty{font-size:11px;color:var(--text-muted);margin-top:8px;font-weight:600;}
-  .ov-stock-card{display:flex;flex-direction:column;height:100%;}
-  .ov-stock-card-top{display:flex;justify-content:space-between;align-items:center;}
-  .ov-stock-card-lab{font-size:12px;color:var(--text-secondary);}
-  .ov-stock-card-total{font-size:10.5px;color:var(--text-secondary);}
-  .ov-stock-card-tiles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-top:10px;}
-  .ov-stock-card-tiles button{font:inherit;font-size:10px;font-weight:700;padding:6px 3px;border-radius:8px;border:2px solid transparent;cursor:pointer;}
-  .ov-stock-card-tiles button b{display:block;font-size:18px;line-height:1.2;}
-  .ov-stock-card-tiles button.on{border-color:currentColor;}
-  .ov-stock-card-row{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin-top:5px;padding:5px 9px;border:0;border-radius:8px;background:var(--zebra);font:inherit;text-align:left;color:inherit;cursor:pointer;}
-  .ov-stock-card-row .tx{min-width:0;display:flex;flex-direction:column;}
-  .ov-stock-card-row .nm{font-size:11px;font-weight:700;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .ov-stock-card-row .sb{font-size:9.5px;color:var(--text-secondary);}
-  .ov-stock-card-al{flex:none;font-size:9.5px;font-weight:700;padding:2px 8px;border-radius:999px;}
-  .ov-stock-card-more{display:block;width:100%;margin-top:7px;border:0;background:none;font:inherit;font-size:10.5px;color:var(--text-secondary);cursor:pointer;}
-  .ov-stock-card-empty{font-size:11px;color:var(--text-muted);margin-top:8px;font-weight:600;}
-  .ov-inspect-card{display:flex;flex-direction:column;height:100%;}
-  .ov-inspect-card-top{display:flex;justify-content:space-between;align-items:center;gap:6px;}
-  .ov-inspect-card-lab{font-size:12px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .ov-inspect-card-badge{font-size:9px;font-weight:700;padding:2px 8px;border-radius:999px;background:#95700B;color:#fff;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;flex-shrink:0;}
-  .ov-inspect-card-badge .dot{width:5px;height:5px;border-radius:50%;background:#fff;animation:rosterPulse 1.4s infinite;}
-  .ov-inspect-card-badge.ok{background:#1E7A34;}
-  .ov-inspect-card-list{display:flex;flex-direction:column;gap:5px;margin-top:10px;}
-  .ov-inspect-card-item{display:flex;align-items:center;gap:7px;padding:5px 7px;border-radius:7px;background:var(--zebra);}
-  .ov-inspect-card-item .dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
-  .ov-inspect-card-item .body{flex:1;min-width:0;}
-  .ov-inspect-card-item .desc{font-size:9.5px;font-weight:700;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .ov-inspect-card-item .pic{font-size:8px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .ov-inspect-card-item .fu-badge{font-size:7.5px;padding:1px 6px;flex-shrink:0;}
-  .ov-inspect-card-more{text-align:center;font-size:9.5px;color:var(--text-secondary);}
-  .ov-inspect-card-empty{font-size:11px;color:var(--text-muted);margin-top:8px;font-weight:600;}
+  /* Overview: satu pola kartu (judul, kotak ringkasan, 3 baris, sisa) */
+  #view-overview .summary.ov-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px;}
+  @media (max-width:1100px){ #view-overview .summary.ov-grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
+  @media (max-width:700px){ #view-overview .summary.ov-grid{grid-template-columns:minmax(0,1fr);} }
+  .ov-grid > .card{display:flex;flex-direction:column;min-width:0;}
+  .ov-u{display:flex;flex-direction:column;flex:1;min-width:0;}
+  .ov-u-top{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+  .ov-u-title{font-size:12px;color:var(--text-secondary);}
+  .ov-u-note{font-size:10.5px;color:var(--text-secondary);white-space:nowrap;}
+  .ov-u-tiles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-top:10px;}
+  .ov-u-tiles button{font:inherit;font-size:10px;font-weight:700;padding:5px 2px;border-radius:8px;border:2px solid transparent;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .ov-u-tiles button b{display:block;font-size:18px;line-height:1.2;}
+  .ov-u-tiles button.on{border-color:currentColor;}
+  .ov-u-row{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;margin-top:5px;padding:5px 9px;border:0;border-radius:8px;background:var(--zebra);font:inherit;text-align:left;color:inherit;}
+  button.ov-u-row{cursor:pointer;}
+  .ov-u-row .roster-avatar{flex:none;margin:0;font-size:9px;}
+  .ov-u-row .tx{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .ov-u-row .nm,.ov-u-row .sb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .ov-u-row .nm{font-size:11px;font-weight:700;color:var(--navy);}
+  .ov-u-row .sb{font-size:9.5px;color:var(--text-secondary);}
+  .ov-u-pill{flex:none;font-size:9.5px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;}
+  .ov-u-empty{font-size:11px;color:var(--text-muted);font-weight:600;margin-top:10px;}
+  .ov-u-foot{display:block;width:100%;margin-top:auto;padding:7px 0 0;border:0;background:none;font:inherit;font-size:10.5px;text-align:center;color:var(--text-secondary);}
+  button.ov-u-foot{cursor:pointer;}
   .ov-mini-card{display:flex;flex-direction:column;height:100%;}
   .ov-mini-card-top{display:flex;justify-content:space-between;align-items:center;gap:6px;}
   .ov-mini-card-lab{font-size:12px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -2222,27 +2184,27 @@
 
   <!-- ================= VIEW: OVERVIEW (DSO Hub) ================= -->
   <div class="view active" id="view-overview">
-    <div class="summary" style="grid-template-columns:repeat(3,1fr);">
+    <div class="summary ov-grid">
       <div class="card clickable" id="ovCardStock">
-        <div class="ov-stock-card" id="ovStockCard"></div>
+        <div class="ov-u" id="ovStockCard"></div>
       </div>
       <div class="card clickable" id="ovCardPob">
-        <div class="ov-pob-card" id="ovPobCard"></div>
+        <div class="ov-u" id="ovPobCard"></div>
       </div>
       <div class="card clickable" id="ovCardInspection">
-        <div class="ov-inspect-card" id="ovInspectionCard"></div>
+        <div class="ov-u" id="ovInspectionCard"></div>
       </div>
       <div class="card clickable" id="ovCardRoster">
-        <div class="ov-roster-card" id="ovRosterCard"></div>
+        <div class="ov-u" id="ovRosterCard"></div>
       </div>
       <div class="card clickable" id="ovCardTasklist">
-        <div class="ov-mini-card" id="ovTasklistCard"></div>
+        <div class="ov-u" id="ovTasklistCard"></div>
       </div>
       <div class="card clickable" id="ovCardOpenpoint" style="display:none" hidden>
         <div class="ov-mini-card" id="ovOpenpointCard"></div>
       </div>
-      <div class="card clickable" id="ovCardProjects" style="grid-column:1/-1;">
-        <div class="ov-mini-card" id="ovProjectsCard"></div>
+      <div class="card clickable" id="ovCardProjects">
+        <div class="ov-u" id="ovProjectsCard"></div>
       </div>
     </div>
     <div class="progress-wrap">
@@ -8684,118 +8646,104 @@ async function renderOverview(){
   document.getElementById('ovCardProjects').onclick = () => document.querySelector('.tab[data-view="projects"]').click();
 }
 
+/* ---------- Overview: pembuat kartu seragam ---------- */
+const OV_MAX_ROWS = 3;
+const ovFilters = {};
+const OV_TONE = {
+  green:'background:#D6E9DA;color:#17572C;', yellow:'background:#FFE3A3;color:#5C4200;',
+  red:'background:#F4CCCC;color:#8F1D1D;', blue:'background:#D8E7F6;color:#123F73;',
+  grey:'background:#E8EBEA;color:#3F4A50;', purple:'background:#E6DFF3;color:#432A6E;',
+  solidRed:'background:#C00000;color:#fff;'
+};
+function ovEmptyCard(box, title, text){
+  box.innerHTML = `<div class="ov-u-top"><span class="ov-u-title">${title}</span></div><div class="ov-u-empty">${text}</div>`;
+}
+/* cfg: { key, title, note, tiles:[{k,label,count,style}], rows:[{group,name,sub,pill,pillStyle,avatar}],
+          defaultFilter(row), emptyText, onOpen() }
+   onOpen diisi hanya kalau baris punya tujuan sendiri; kalau tidak, klik diteruskan ke kartu induk. */
+function ovRenderCard(box, cfg){
+  let f = ovFilters[cfg.key] || '';
+  if(f && !cfg.tiles.some(t => t.k === f)) f = ovFilters[cfg.key] = '';
+  const list = cfg.rows.filter(r => f ? r.group === f : (!cfg.defaultFilter || cfg.defaultFilter(r)));
+  const tiles = cfg.tiles.map(t => `<button type="button" data-ovf="${t.k}" class="${f === t.k ? 'on' : ''}" aria-pressed="${f === t.k}" style="${t.style}"><b>${t.count}</b>${t.label}</button>`).join('');
+  const tag = cfg.onOpen ? 'button type="button" data-ovgo="1"' : 'div';
+  const end = cfg.onOpen ? 'button' : 'div';
+  let body = list.slice(0, OV_MAX_ROWS).map(r => `<${tag} class="ov-u-row" title="${escapeHtml(r.name)}">${r.avatar || ''}<span class="tx"><span class="nm">${escapeHtml(r.name)}</span><span class="sb">${escapeHtml(r.sub || '')}</span></span><span class="ov-u-pill" style="${r.pillStyle}">${escapeHtml(r.pill)}</span></${end}>`).join('');
+  if(!list.length) body = `<div class="ov-u-empty">${(f && cfg.filterEmpty && cfg.filterEmpty(f)) || (f ? 'Tidak ada item pada filter ini' : cfg.emptyText)}</div>`;
+  const rest = list.length - OV_MAX_ROWS;
+  box.innerHTML = `<div class="ov-u-top"><span class="ov-u-title">${cfg.title}</span><span class="ov-u-note">${cfg.note || ''}</span></div>
+    <div class="ov-u-tiles">${tiles}</div>${body}
+    <${tag} class="ov-u-foot">${rest > 0 ? '+' + rest + ' lainnya' : '&nbsp;'}</${end}>`;
+  box.querySelectorAll('[data-ovf]').forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    ovFilters[cfg.key] = ovFilters[cfg.key] === b.dataset.ovf ? '' : b.dataset.ovf;
+    ovRenderCard(box, cfg);
+  });
+  if(cfg.onOpen) box.querySelectorAll('[data-ovgo]').forEach(b => b.onclick = e => { e.stopPropagation(); cfg.onOpen(); });
+}
+
 function renderOverviewRosterCard(){
   const box = document.getElementById('ovRosterCard');
   if(!box) return;
-  if(!rosterLoaded || !Array.isArray(rosterDays) || !rosterDays.length){
-    box.innerHTML = `<div class="ov-roster-card-top"><span class="ov-roster-card-lab">Roster</span></div>
-      <div class="ov-roster-card-empty">Belum ada data shift aktif</div>`;
-    return;
-  }
-  const today = new Date(); today.setHours(0,0,0,0);
+  if(!rosterLoaded || !Array.isArray(rosterDays) || !rosterDays.length) return ovEmptyCard(box, 'Roster', 'Belum ada data shift aktif');
   const now = new Date();
+  const today = new Date(); today.setHours(0,0,0,0);
   const rec = rosterDays.find(d => sameDay(d.date, today));
-
-  const shiftInfo = rosterShiftDefsFor(rec).map((def, i) => {
+  const shifts = rosterShiftDefsFor(rec).map((def, i) => {
     const code = rec ? rec[def.key] : '-';
-    const hasPerson = code && code !== '-';
+    const hasPerson = !!code && code !== '-';
     return { def, code, hasPerson, live: hasPerson && isShiftActiveNow(def.key, now, def), tag: 'S' + (i+1) };
   });
-  const liveShifts = shiftInfo.filter(s => s.live);
-
-  const badgeHtml = liveShifts.length
-    ? `<span class="ov-roster-card-badge"><span class="dot"></span>${liveShifts.length} ON DUTY</span>`
-    : `<span class="ov-roster-card-badge none">Tidak ada shift live</span>`;
-
-  const shiftsHtml = shiftInfo.map(s => {
-    const fullName = s.hasPerson ? rosterPersonName(s.code) : '–';
-    const firstName = s.hasPerson ? fullName.split(' ')[0] : '–';
-    const tipText = s.hasPerson ? `${escapeHtml(fullName)} \u00b7 ${s.def.label} \u00b7 ${s.def.start}\u2013${s.def.end}` : '';
-    return `
-    <div class="ov-roster-card-shiftrow ${s.live ? 'live' : ''}" title="${tipText}">
-      <div class="tag">${s.tag}${s.live ? ' LIVE' : ''}</div>
-      ${s.hasPerson ? rosterAvatarHTML(s.code, 22) : rosterAvatarHTML('-', 22)}
-      <div class="nm">${escapeHtml(firstName)}</div>
-      <div class="tm">${s.def.start}</div>
-    </div>`;
-  }).join('');
-
-  box.innerHTML = `
-    <div class="ov-roster-card-top">
-      <span class="ov-roster-card-lab">Roster</span>
-      ${badgeHtml}
-    </div>
-    <div class="ov-roster-card-shifts">${shiftsHtml}</div>`;
+  ovRenderCard(box, {
+    key:'roster', title:'Roster', note:'Hari ini',
+    tiles: shifts.slice(0, 4).map(s => ({ k:s.tag, label:s.tag + (s.live ? ' live' : ''), count:s.hasPerson ? 1 : 0, style:s.live ? OV_TONE.green : OV_TONE.grey })),
+    rows: shifts.map(s => ({
+      group:s.tag, name:s.hasPerson ? rosterPersonName(s.code) : '–',
+      sub:`${s.def.label} · ${s.def.start}–${s.def.end}`,
+      pill:s.live ? 'LIVE' : s.tag, pillStyle:s.live ? OV_TONE.green : OV_TONE.grey,
+      avatar:rosterAvatarHTML(s.hasPerson ? s.code : '-', 26)
+    })),
+    emptyText:'Belum ada shift'
+  });
 }
 
 function renderOverviewPobCard(){
   const box = document.getElementById('ovPobCard');
   if(!box) return;
-  if(!pobrData || !Array.isArray(pobrData.people) || !pobrData.people.length){
-    box.innerHTML = `<div class="ov-pob-card-top"><span class="ov-pob-card-lab">POB</span></div>
-      <div class="ov-pob-card-empty">Belum ada data kehadiran</div>`;
-    return;
-  }
+  if(!pobrData || !Array.isArray(pobrData.people) || !pobrData.people.length) return ovEmptyCard(box, 'POB', 'Belum ada data kehadiran');
   const idx = pobrTodayIdx(pobrData.dates);
-  const onToday = pobrData.people.filter(p => p.statuses[idx] === 1);
-
-  const badgeHtml = onToday.length
-    ? `<span class="ov-pob-card-badge"><span class="dot"></span>${onToday.length} ON \u2014 Site</span>`
-    : `<span class="ov-pob-card-badge none">Tidak ada yang ON</span>`;
-
-  if(!onToday.length){
-    box.innerHTML = `<div class="ov-pob-card-top"><span class="ov-pob-card-lab">POB</span>${badgeHtml}</div>
-      <div class="ov-pob-card-empty">Tidak ada personel ON hari ini</div>`;
-    return;
-  }
-
-  const MAX_SHOW = 2;
-  const shown = onToday.slice(0, MAX_SHOW);
-  const remaining = onToday.length - shown.length;
-
-  let peopleHtml = shown.map(p => {
-    const firstName = String(p.name || '').trim().split(' ')[0] || '-';
+  const groupOf = v => v === 1 ? 'on' : v === 2 ? 'off' : (v === 3 || v === 4) ? 'hol' : 'none';
+  const order = { on:0, off:1, hol:2, none:3 };
+  const tone = { 1:OV_TONE.green, 2:OV_TONE.yellow, 3:OV_TONE.blue, 4:OV_TONE.red };
+  const rows = pobrData.people.map(p => {
+    const v = p.statuses[idx] || 0;
+    const tr = v ? pobrNextTransition(p, pobrData.dates, idx) : null;
     const photo = pobrResolvePhoto(p.name);
-    const avatarHtml = photo
-      ? `<div class="roster-avatar" style="width:22px;height:22px;border-color:#1E7A34;"><img src="${photo}" alt="${escapeHtml(firstName)}"></div>`
-      : `<div class="roster-avatar roster-avatar-initial" style="width:22px;height:22px;background:#1E7A34;border-color:#1E7A34;">${pobrInitials(p.name)}</div>`;
-    return `
-    <div class="ov-pob-card-avrow" title="${escapeHtml(p.name)} \u00b7 ON hari ini">
-      ${avatarHtml}
-      <div class="nm">${escapeHtml(firstName)}</div>
-      <div class="st">ON</div>
-    </div>`;
-  }).join('');
-
-  if(remaining > 0){
-    peopleHtml += `
-    <div class="ov-pob-card-avrow more">
-      <div class="roster-avatar roster-avatar-initial" style="width:22px;height:22px;background:var(--zebra);color:var(--text-secondary);border-color:transparent;">+${remaining}</div>
-      <div class="nm">Lainnya</div>
-      <div class="st">&nbsp;</div>
-    </div>`;
-  }
-
-  box.innerHTML = `
-    <div class="ov-pob-card-top">
-      <span class="ov-pob-card-lab">POB</span>
-      ${badgeHtml}
-    </div>
-    <div class="ov-pob-card-people">${peopleHtml}</div>`;
+    return {
+      group:groupOf(v), name:p.name,
+      sub:tr ? `H-${tr.days} menuju ${tr.toOn ? 'ON site' : 'OFF'}` : (v ? '' : 'Belum ada jadwal'),
+      pill:v ? POBR_STATUS_MAP[v].label : '-', pillStyle:tone[v] || OV_TONE.grey,
+      avatar:photo
+        ? `<span class="roster-avatar" style="width:26px;height:26px;"><img src="${photo}" alt=""></span>`
+        : `<span class="roster-avatar roster-avatar-initial" style="width:26px;height:26px;background:#2F6690;">${pobrInitials(p.name)}</span>`
+    };
+  }).sort((a, b) => order[a.group] - order[b.group]);
+  const n = g => rows.filter(r => r.group === g).length;
+  ovRenderCard(box, {
+    key:'pob', title:'POB', note:rows.length + ' personel',
+    tiles:[
+      { k:'on', label:'ON', count:n('on'), style:OV_TONE.green },
+      { k:'off', label:'OFF', count:n('off'), style:OV_TONE.yellow },
+      { k:'hol', label:'HO/Leave', count:n('hol'), style:OV_TONE.blue }
+    ],
+    rows, emptyText:'Belum ada data kehadiran'
+  });
 }
 
-/* Kartu Stock Overview: status sama dengan Stock Management (kolom Alert di Inventory). */
-const OV_STOCK_STYLE = {
-  'Stok Negatif': { bg:'#C00000', fg:'#fff' },
-  'Kosong':       { bg:'#F4CCCC', fg:'#8F1D1D' },
-  'Reorder':      { bg:'#FFE3A3', fg:'#5C4200' },
-  'Aman':         { bg:'#D6E9DA', fg:'#17572C' }
-};
+/* Kartu Stock: status sama dengan Stock Management (kolom Alert di Inventory). */
+const OV_STOCK_STYLE = { 'Stok Negatif':OV_TONE.solidRed, 'Kosong':OV_TONE.red, 'Reorder':OV_TONE.yellow, 'Aman':OV_TONE.green };
 const OV_STOCK_RANK = { 'Stok Negatif':0, 'Kosong':1, 'Reorder':2, 'Aman':3 };
 const OV_STOCK_CRIT = { 'Critical':0, 'Medium':1, 'Low':2 };
-const OV_STOCK_MAX = 5;
-let ovStockFilter = '';
-
 function ovStockOpenInventory(){
   const tab = document.querySelector('.tab[data-view="assetplant"]');
   if(tab) tab.click();
@@ -8804,99 +8752,42 @@ function ovStockOpenInventory(){
 function renderOverviewStockCard(assets){
   const box = document.getElementById('ovStockCard');
   if(!box) return;
-  if(!Array.isArray(assets) || !assets.length){
-    box.innerHTML = `<div class="ov-stock-card-top"><span class="ov-stock-card-lab">Stock</span></div>
-      <div class="ov-stock-card-empty">Belum ada data stock</div>`;
-    return;
-  }
+  if(!Array.isArray(assets) || !assets.length) return ovEmptyCard(box, 'Stock', 'Belum ada data stock');
   const count = {};
   assets.forEach(a => { count[a.label] = (count[a.label] || 0) + 1; });
-  const keys = Object.keys(OV_STOCK_RANK).filter(k => k !== 'Stok Negatif' || count[k]);
-  if(ovStockFilter && !count[ovStockFilter]) ovStockFilter = '';
   const rank = (o, k) => o[k] === undefined ? 9 : o[k];
-  const list = assets
-    .filter(a => ovStockFilter ? a.label === ovStockFilter : a.label !== 'Aman')
-    .slice()
-    .sort((a, b) => rank(OV_STOCK_RANK, a.label) - rank(OV_STOCK_RANK, b.label)
-      || rank(OV_STOCK_CRIT, a.crit) - rank(OV_STOCK_CRIT, b.crit)
-      || String(a.cat).localeCompare(String(b.cat)));
-  const style = k => { const c = OV_STOCK_STYLE[k]; return `background:${c.bg};color:${c.fg};`; };
-
-  const tiles = keys.map(k => `<button type="button" data-ovsf="${k}" class="${ovStockFilter === k ? 'on' : ''}" aria-pressed="${ovStockFilter === k}" style="${style(k)}"><b>${count[k] || 0}</b>${k}</button>`).join('');
-
-  let body;
-  if(ovStockFilter === 'Aman'){
-    body = `<div class="ov-stock-card-empty">${count.Aman} item aman. Daftarnya ada di tab Inventory.</div>`;
-  } else if(!list.length){
-    body = '<div class="ov-stock-card-empty">Tidak ada item yang perlu tindakan</div>';
-  } else {
-    body = list.slice(0, OV_STOCK_MAX).map(a => `<button type="button" class="ov-stock-card-row" data-ovsgo="1" title="${escapeHtml(a.cat)}">
-        <span class="tx"><span class="nm">${escapeHtml(a.cat)}</span><span class="sb">${a.crit ? escapeHtml(a.crit) + ' · ' : ''}stok / min: ${a.real} / ${a.min}</span></span>
-        <span class="ov-stock-card-al" style="${style(a.label)}">${escapeHtml(a.label)}</span>
-      </button>`).join('');
-    if(list.length > OV_STOCK_MAX) body += `<button type="button" class="ov-stock-card-more" data-ovsgo="1">+${list.length - OV_STOCK_MAX} item lainnya</button>`;
-  }
-
-  box.innerHTML = `
-    <div class="ov-stock-card-top">
-      <span class="ov-stock-card-lab">Stock</span>
-      <span class="ov-stock-card-total">${assets.length} kode barang</span>
-    </div>
-    <div class="ov-stock-card-tiles">${tiles}</div>
-    ${body}`;
-
-  // stopPropagation: kartu induk punya klik sendiri (buka menu Stock Management)
-  box.querySelectorAll('[data-ovsf]').forEach(b => b.onclick = e => {
-    e.stopPropagation();
-    ovStockFilter = ovStockFilter === b.dataset.ovsf ? '' : b.dataset.ovsf;
-    renderOverviewStockCard(assets);
+  const sorted = assets.slice().sort((a, b) => rank(OV_STOCK_RANK, a.label) - rank(OV_STOCK_RANK, b.label)
+    || rank(OV_STOCK_CRIT, a.crit) - rank(OV_STOCK_CRIT, b.crit)
+    || String(a.cat).localeCompare(String(b.cat)));
+  ovRenderCard(box, {
+    key:'stock', title:'Stock', note:assets.length + ' kode barang',
+    tiles:Object.keys(OV_STOCK_RANK).filter(k => k !== 'Stok Negatif' || count[k]).map(k => ({ k, label:k, count:count[k] || 0, style:OV_STOCK_STYLE[k] })),
+    rows:sorted.map(a => ({ group:a.label, name:a.cat, sub:`${a.crit ? a.crit + ' · ' : ''}stok / min: ${a.real} / ${a.min}`, pill:a.label, pillStyle:OV_STOCK_STYLE[a.label] || OV_TONE.grey })),
+    defaultFilter:r => r.group !== 'Aman',
+    emptyText:'Tidak ada item yang perlu tindakan',
+    onOpen:ovStockOpenInventory
   });
-  box.querySelectorAll('[data-ovsgo]').forEach(b => b.onclick = e => { e.stopPropagation(); ovStockOpenInventory(); });
 }
 
 function renderOverviewInspectionCard(){
   const box = document.getElementById('ovInspectionCard');
   if(!box) return;
-  const active = (followUpItems || [])
-    .filter(it => it.status === 'Open' || it.status === 'Onprogress')
-    .slice()
-    .sort((a,b) => String(b.date||'').localeCompare(String(a.date||'')));
-
-  const badgeHtml = active.length
-    ? `<span class="ov-inspect-card-badge"><span class="dot"></span>${active.length} Berjalan</span>`
-    : `<span class="ov-inspect-card-badge ok">Semua Selesai</span>`;
-
-  if(!active.length){
-    box.innerHTML = `<div class="ov-inspect-card-top"><span class="ov-inspect-card-lab">Inspection &amp; Control</span>${badgeHtml}</div>
-      <div class="ov-inspect-card-empty">Tidak ada item yang berjalan</div>`;
-    return;
-  }
-
-  const MAX_SHOW = 2;
-  const shown = active.slice(0, MAX_SHOW);
-  const remaining = active.length - shown.length;
-  const dotColor = { Open: 'var(--blue-fg)', Onprogress: 'var(--yellow-fg)' };
-
-  let listHtml = shown.map(it => `
-    <div class="ov-inspect-card-item" title="${escapeHtml(it.desc||'')}">
-      <span class="dot" style="background:${dotColor[it.status] || 'var(--text-muted)'}"></span>
-      <div class="body">
-        <div class="desc">${escapeHtml(it.desc||'-')}</div>
-        <div class="pic">${it.pic ? 'PIC: ' + escapeHtml(it.pic) : '\u2014'}</div>
-      </div>
-      <span class="fu-badge ${it.status}">${it.status}</span>
-    </div>`).join('');
-
-  if(remaining > 0){
-    listHtml += `<div class="ov-inspect-card-more">+${remaining} lainnya</div>`;
-  }
-
-  box.innerHTML = `
-    <div class="ov-inspect-card-top">
-      <span class="ov-inspect-card-lab">Inspection &amp; Control</span>
-      ${badgeHtml}
-    </div>
-    <div class="ov-inspect-card-list">${listHtml}</div>`;
+  const tone = { Open:OV_TONE.blue, Onprogress:OV_TONE.yellow, Hold:OV_TONE.grey };
+  const items = (followUpItems || []).filter(it => tone[it.status]).slice()
+    .sort((a,b) => (a.status === 'Hold') - (b.status === 'Hold') || String(b.orderTs || b.date || '').localeCompare(String(a.orderTs || a.date || '')));
+  const rows = items.map(it => {
+    const jam = it.source === 'orderform' && it.orderTs ? `${formatDateID(it.orderTs.slice(0,10))} ${it.orderTs.slice(11,16)} ${ORDER_TZ_LABEL}` : '';
+    return {
+      group:it.status, name:String(it.desc || '-').replace(/^Permintaan Tag:/i, 'Permintaan Tag :'),
+      sub:[it.pic ? 'PIC: ' + it.pic : '', jam].filter(Boolean).join(' · '),
+      pill:it.status, pillStyle:tone[it.status]
+    };
+  });
+  ovRenderCard(box, {
+    key:'inspection', title:'Inspection &amp; Control', note:'',
+    tiles:Object.keys(tone).map(k => ({ k, label:k, count:items.filter(i => i.status === k).length, style:tone[k] })),
+    rows, emptyText:'Tidak ada item yang berjalan'
+  });
 }
 
 function renderOverviewTasklistCard(){
@@ -8905,47 +8796,22 @@ function renderOverviewTasklistCard(){
   const withEff = taskListItems.filter(it => !tlIsSapTask(it)).map(it => ({ it, eff: tlEffectiveStatus(it) }));
   const overdue = withEff.filter(x => x.eff === 'Overdue');
   const active = withEff.filter(x => x.eff !== 'Overdue' && !taskStatusManager.isDone(x.it.status));
-  const combined = [...overdue, ...active];
-
-  const badgeHtml = overdue.length
-    ? `<span class="ov-mini-card-badge"><span class="dot"></span>${overdue.length} Overdue</span>`
-    : (active.length
-      ? `<span class="ov-mini-card-badge warn">${active.length} Aktif</span>`
-      : `<span class="ov-mini-card-badge ok">Semua Selesai</span>`);
-
-  if(!combined.length){
-    box.innerHTML = `<div class="ov-mini-card-top"><span class="ov-mini-card-lab">Task List</span>${badgeHtml}</div>
-      <div class="ov-mini-card-empty">Tidak ada task aktif</div>`;
-    return;
-  }
-
-  const MAX_SHOW = 2;
-  const shown = combined.slice(0, MAX_SHOW);
-  const remaining = combined.length - shown.length;
-
-  let listHtml = shown.map(({it, eff}) => {
+  const rows = [...overdue, ...active].map(({ it, eff }) => {
     const c = eff === 'Overdue' ? OP_STATUS_COLORS.red : opStatusColor((taskStatusManager.find(eff) || {}).color);
-    return `
-    <div class="ov-mini-card-item" title="${escapeHtml(it.desc||'')}">
-      <span class="dot" style="background:${c.fg}"></span>
-      <div class="body">
-        <div class="desc">${escapeHtml(it.desc||'-')}</div>
-        <div class="pic">${(it.pic ? 'PIC: ' + escapeHtml(it.pic) : '\u2014') + (tlSubProgressText(it) ? ' \u00b7 ' + tlSubProgressText(it) : '') + (it.rec ? ' \u00b7 Weekly' : '') + (it.time ? ' \u00b7 ' + tlFmtDate(it.deadline) + ' ' + it.time : '')}</div>
-      </div>
-      <span class="tag" style="background:${c.bg};color:${c.fg};">${escapeHtml(tlStatusLabel(eff))}</span>
-    </div>`;
-  }).join('');
-
-  if(remaining > 0){
-    listHtml += `<div class="ov-mini-card-more">+${remaining} lainnya</div>`;
-  }
-
-  box.innerHTML = `
-    <div class="ov-mini-card-top">
-      <span class="ov-mini-card-lab">Task List</span>
-      ${badgeHtml}
-    </div>
-    <div class="ov-mini-card-list">${listHtml}</div>`;
+    return {
+      group:eff === 'Overdue' ? 'od' : 'act', name:it.desc || '-',
+      sub:(it.pic ? 'PIC: ' + it.pic : '—') + (tlSubProgressText(it) ? ' · ' + tlSubProgressText(it) : '') + (it.rec ? ' · Weekly' : '') + (it.time ? ' · ' + tlFmtDate(it.deadline) + ' ' + it.time : ''),
+      pill:tlStatusLabel(eff), pillStyle:`background:${c.bg};color:${c.fg};`
+    };
+  });
+  ovRenderCard(box, {
+    key:'task', title:'Task List', note:'',
+    tiles:[
+      { k:'od', label:'Overdue', count:overdue.length, style:OV_TONE.red },
+      { k:'act', label:'Aktif', count:active.length, style:OV_TONE.yellow }
+    ],
+    rows, emptyText:'Tidak ada task aktif'
+  });
 }
 
 function renderOverviewOpenpointCard(){
@@ -15204,23 +15070,19 @@ function tlProjectOptionsHtml(selected){
 function renderOverviewProjectsCard(){
   const box = document.getElementById('ovProjectsCard');
   if(!box) return;
-  const rows = prjRows();
-  if(!rows.length){
-    box.innerHTML = '<div class="ov-mini-card-top"><span class="ov-mini-card-lab">Projects</span></div><div class="ov-mini-card-empty">Belum ada project. Klik untuk menambahkan.</div>';
-    return;
-  }
-  const c = {};
-  rows.forEach(x => { c[x.s.st] = (c[x.s.st] || 0) + 1; });
-  const att = (c.late || 0) + (c.risk || 0);
-  const active = rows.filter(x => x.s.st !== 'done').length;
-  const badge = att ? `<span class="ov-mini-card-badge"><span class="dot"></span>${att} perlu perhatian</span>` : '<span class="ov-mini-card-badge ok">Semua on track</span>';
-  const segs = PRJ_ORDER.filter(k => c[k] && k !== 'done').map(k => `<span style="flex:${c[k]};background:${PRJ_STATUS[k].c}" title="${PRJ_STATUS[k].l}: ${c[k]}"></span>`).join('');
-  const legend = PRJ_ORDER.filter(k => c[k] && k !== 'done').map(k => `<span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--text-secondary);margin-right:12px"><i class="ti ${PRJ_STATUS[k].i}" style="color:${PRJ_STATUS[k].c};font-size:14px"></i>${PRJ_STATUS[k].l} <b style="color:var(--text)">${c[k]}</b></span>`).join('');
-  const attention = rows.filter(x => x.s.st === 'late' || x.s.st === 'risk')
-    .sort((a, b) => PRJ_ORDER.indexOf(a.s.st) - PRJ_ORDER.indexOf(b.s.st)).slice(0, 2);
-  const list = attention.map(x => `<div class="pj-ovli"><span style="--c:${PRJ_STATUS[x.s.st].c}">${prjPill(x.s.st)}</span><span>${escapeHtml(x.p.name)}</span><span class="why">${escapeHtml(x.s.why)}</span></div>`).join('');
-  box.innerHTML = `<div class="ov-mini-card-top"><span class="ov-mini-card-lab">Projects (${active} aktif)</span>${badge}</div>
-    <div class="pj-ovbar">${segs}</div><div>${legend}</div>${list ? `<div style="margin-top:8px">${list}</div>` : ''}`;
+  const all = prjRows();
+  if(!all.length) return ovEmptyCard(box, 'Projects', 'Belum ada project. Klik untuk menambahkan.');
+  const live = all.filter(x => x.s.st !== 'done')
+    .sort((a, b) => PRJ_ORDER.indexOf(a.s.st) - PRJ_ORDER.indexOf(b.s.st) || String(a.p.target || '9999').localeCompare(String(b.p.target || '9999')));
+  const tone = { late:OV_TONE.red, risk:OV_TONE.yellow, ok:OV_TONE.green, hold:OV_TONE.grey, plan:OV_TONE.purple };
+  const label = { late:'Delayed', risk:'At risk', ok:'On track', hold:'Hold', plan:'Planned' };
+  const count = k => live.filter(x => x.s.st === k).length;
+  ovRenderCard(box, {
+    key:'projects', title:'Projects', note:live.length + ' aktif',
+    tiles:['late','risk','ok','hold','plan'].filter(k => k !== 'risk' || count(k)).map(k => ({ k, label:label[k], count:count(k), style:tone[k] })),
+    rows:live.map(x => ({ group:x.s.st, name:x.p.name, sub:x.s.why, pill:PRJ_STATUS[x.s.st].l, pillStyle:tone[x.s.st] })),
+    emptyText:'Tidak ada project aktif'
+  });
 }
 
 async function renderTaskList(){
