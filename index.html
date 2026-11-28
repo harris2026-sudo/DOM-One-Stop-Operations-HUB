@@ -1490,30 +1490,81 @@
     transition:color .18s ease, border-color .18s ease;
   }
   /* ---- Overview: Highlight Roster (versi lite, di dalam kartu grid) ---- */
-  /* Overview: satu pola kartu (judul, kotak ringkasan, 3 baris, sisa) */
-  #view-overview .summary.ov-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px;}
+  /* Overview v94: bar chart, panel rincian, tampilan penuh */
+  .content:has(> #view-overview.active){max-width:1760px;padding:10px 20px 4px;}
+  .content:has(> #view-overview.active) > footer{margin:6px 0 0;padding-top:0;padding-bottom:0;}
+  #view-overview.active{display:flex;flex-direction:column;}
+  .ovx-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px;}
+  .ovx-bar .stamp{flex:1;min-width:150px;font-size:12px;color:#4E5E63;}
+  .ovx-bar .stamp.warn{color:#6E4A00;font-weight:700;}
+  .ovx-bar input,.ovx-bar button,.ovx-dr input{font:inherit;font-size:13px;height:36px;border-radius:9px;border:1px solid #BFC9C5;background:#fff;color:#0F1B2C;padding:0 12px;}
+  .ovx-bar input{width:240px;max-width:100%;}
+  .ovx-bar button{cursor:pointer;}
+  .ovx-bar button.pri{background:#0F1B2C;color:#fff;border-color:#0F1B2C;}
+  .ovx-att{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:4px 12px;margin-bottom:8px;font-size:13px;color:#0F1B2C;}
+  .ovx-att button{font:inherit;font-size:13px;border:0;border-radius:999px;min-height:30px;padding:0 13px;cursor:pointer;}
+  #view-overview .summary.ov-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:10px;margin-bottom:10px;flex:1;}
   @media (max-width:1100px){ #view-overview .summary.ov-grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
-  @media (max-width:700px){ #view-overview .summary.ov-grid{grid-template-columns:minmax(0,1fr);} }
-  .ov-grid > .card{display:flex;flex-direction:column;min-width:0;}
-  .ov-u{display:flex;flex-direction:column;flex:1;min-width:0;}
+  @media (max-width:700px){ #view-overview .summary.ov-grid{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;} }
+  .ov-grid > .card{display:flex;flex-direction:column;min-width:0;padding:9px 13px;}
+  .ov-u{display:flex;flex-direction:column;flex:1;min-width:0;gap:5px;}
   .ov-u-top{display:flex;justify-content:space-between;align-items:center;gap:8px;}
-  .ov-u-title{font-size:12px;color:var(--text-secondary);}
-  .ov-u-note{font-size:10.5px;color:var(--text-secondary);white-space:nowrap;}
-  .ov-u-tiles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-top:10px;}
-  .ov-u-tiles button{font:inherit;font-size:10px;font-weight:700;padding:5px 2px;border-radius:8px;border:2px solid transparent;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .ov-u-tiles button b{display:block;font-size:18px;line-height:1.2;}
-  .ov-u-tiles button.on{border-color:currentColor;}
-  .ov-u-row{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;margin-top:5px;padding:5px 9px;border:0;border-radius:8px;background:var(--zebra);font:inherit;text-align:left;color:inherit;}
-  button.ov-u-row{cursor:pointer;}
+  .ov-u-head{min-width:0;}
+  .ov-u-title{display:block;font-size:15px;font-weight:800;color:var(--navy);}
+  .ov-u-hint{display:block;font-size:11px;color:#4E5E63;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .ov-u-acts{display:flex;gap:6px;flex:none;}
+  .ov-u-btn{font:inherit;font-size:12px;min-height:30px;padding:0 10px;border-radius:8px;border:0;background:#E6EEF4;color:#1F4E70;cursor:pointer;}
+  .ov-u-btn.line{background:#fff;color:#0F1B2C;border:1px solid #BFC9C5;}
+  .ov-u-seg{display:flex;gap:2px;height:22px;flex:none;border-radius:7px;overflow:hidden;background:#EEF1EE;}
+  .ov-u-seg button{border:0;padding:0;min-width:14px;flex-basis:0;color:#fff;font:inherit;font-size:11px;font-weight:800;cursor:pointer;overflow:hidden;transition:flex-grow .5s ease,opacity .2s;}
+  .ov-u-leg{display:flex;flex-wrap:wrap;gap:5px;}
+  .ov-u-leg button{font:inherit;font-size:12px;display:flex;align-items:center;gap:5px;min-height:28px;padding:0 8px;border-radius:8px;border:2px solid #E1E6E3;background:#fff;color:#0F1B2C;cursor:pointer;}
+  .ov-u-leg button.on{border-color:#0F1B2C;}
+  .ov-u-leg i{width:9px;height:9px;border-radius:3px;}
+  .ov-u-rows{display:flex;flex-direction:column;flex:1;gap:3px;}
+  .ov-u-row{display:flex;align-items:center;gap:8px;width:100%;flex:1 0 auto;min-height:37px;max-height:62px;padding:3px 9px;border:0;border-radius:8px;background:var(--zebra);font:inherit;text-align:left;color:inherit;cursor:pointer;}
+  .ov-u-row.live{background:#E3F1E8;}
   .ov-u-row .roster-avatar{flex:none;margin:0;font-size:9px;}
   .ov-u-row .tx{flex:1;min-width:0;display:flex;flex-direction:column;}
   .ov-u-row .nm,.ov-u-row .sb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .ov-u-row .nm{font-size:11px;font-weight:700;color:var(--navy);}
-  .ov-u-row .sb{font-size:9.5px;color:var(--text-secondary);}
-  .ov-u-pill{flex:none;font-size:9.5px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;}
-  .ov-u-empty{font-size:11px;color:var(--text-muted);font-weight:600;margin-top:10px;}
-  .ov-u-foot{display:block;width:100%;margin-top:auto;padding:7px 0 0;border:0;background:none;font:inherit;font-size:10.5px;text-align:center;color:var(--text-secondary);}
-  button.ov-u-foot{cursor:pointer;}
+  .ov-u-row .nm{font-size:12.5px;font-weight:700;color:var(--navy);}
+  .ov-u-row .sb{font-size:11px;color:#4E5E63;}
+  .ov-u-pill{flex:none;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap;}
+  .ov-u-empty{font-size:12px;color:#4E5E63;font-weight:600;text-align:center;padding:14px 6px;}
+  .ov-u-foot{font:inherit;font-size:12px;flex:none;width:100%;min-height:28px;margin-top:auto;border:1px solid #C5D3DE;border-radius:8px;background:#fff;color:#1F4E70;cursor:pointer;}
+  .ov-u-warn{font-size:12.5px;background:#FBF0D5;color:#6E4A00;border-radius:9px;padding:10px 12px;}
+  .ov-u-week{display:flex;gap:5px;flex:1;min-height:122px;}
+  .ov-u-week button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;padding:3px 0;font:inherit;font-size:11px;color:#0F1B2C;background:#fff;border:2px solid transparent;border-radius:8px;cursor:pointer;}
+  .ov-u-week button.on{border-color:#0F1B2C;}
+  .ov-u-week span.c{width:70%;border-radius:4px 4px 0 0;}
+  .ov-u-info{font-size:11.5px;color:#33454A;line-height:1.35;}
+  .ov-u-clock{display:flex;align-items:center;gap:8px;font-size:12px;color:#33454A;white-space:nowrap;}
+  .ov-u-clock input{flex:1;min-width:0;}
+  .ov-u-lanes{position:relative;display:flex;flex-direction:column;gap:2px;flex:none;}
+  .ov-u-lane{position:relative;height:6px;background:#EEF1EE;border-radius:3px;}
+  .ov-u-lane i{position:absolute;top:0;bottom:0;background:#B9C5C1;border-radius:3px;}
+  .ov-u-lane.live i{background:#237047;}
+  .ov-u-now{position:absolute;top:-2px;bottom:-2px;width:2px;background:#C4452D;}
+  #view-overview .ovx-sa{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:0;padding:7px 14px;}
+  #view-overview .ovx-sa .progress-bar{flex:1;min-width:160px;margin:0;}
+  .ovx-sa b{font-size:14px;color:var(--navy);}
+  .ovx-sa #ovUptimeLabel{font-size:18px;}
+  .ovx-ov{position:fixed;inset:0;z-index:900;background:rgba(15,27,44,.45);display:flex;justify-content:flex-end;}
+  .ovx-ov[hidden]{display:none;}
+  .ovx-ov .shade{flex:1;border:0;background:transparent;}
+  .ovx-dr{width:min(100%,460px);height:100%;background:#fff;color:#0F1B2C;display:flex;flex-direction:column;gap:10px;padding:18px;}
+  .ovx-dr h2{margin:0;font-size:18px;}
+  .ovx-dr .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+  .ovx-dr .chips{display:flex;flex-wrap:wrap;gap:6px;}
+  .ovx-dr .chips button{font:inherit;font-size:12.5px;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid #BFC9C5;background:#fff;color:#0F1B2C;cursor:pointer;}
+  .ovx-dr .chips button.on{background:#0F1B2C;color:#fff;}
+  .ovx-dr .list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:5px;}
+  .ovx-dr .list .ov-u-row{flex:0 0 auto;max-height:none;min-height:50px;}
+  .ovx-dr .list .ov-u-row .nm,.ovx-dr .list .ov-u-row .sb{white-space:normal;}
+  .ovx-dr .kv{display:flex;justify-content:space-between;gap:14px;border-top:1px solid #EEF1EE;padding:9px 0;font-size:13.5px;}
+  .ovx-dr .kv span:first-child{color:#4E5E63;}
+  .ovx-dr .kv span:last-child{text-align:right;overflow-wrap:anywhere;}
+  .ovx-dr .cta{font:inherit;min-height:42px;border:0;border-radius:10px;background:#0F1B2C;color:#fff;cursor:pointer;}
   .ov-mini-card{display:flex;flex-direction:column;height:100%;}
   .ov-mini-card-top{display:flex;justify-content:space-between;align-items:center;gap:6px;}
   .ov-mini-card-lab{font-size:12px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -2184,31 +2235,38 @@
 
   <!-- ================= VIEW: OVERVIEW (DSO Hub) ================= -->
   <div class="view active" id="view-overview">
+    <div class="ovx-bar">
+      <span class="stamp" id="ovStamp" role="status">Memuat data…</span>
+      <input type="search" id="ovSearch" placeholder="Cari item, orang, task…" aria-label="Cari di semua kartu Overview" autocomplete="off">
+      <button type="button" id="ovUnitBtn">Tampil: Jumlah</button>
+      <button type="button" class="pri" id="ovReloadBtn">Muat ulang</button>
+    </div>
+    <div class="ovx-att" id="ovAttention"></div>
     <div class="summary ov-grid">
-      <div class="card clickable" id="ovCardStock">
+      <div class="card" id="ovCardStock">
         <div class="ov-u" id="ovStockCard"></div>
       </div>
-      <div class="card clickable" id="ovCardPob">
+      <div class="card" id="ovCardPob">
         <div class="ov-u" id="ovPobCard"></div>
       </div>
-      <div class="card clickable" id="ovCardInspection">
+      <div class="card" id="ovCardInspection">
         <div class="ov-u" id="ovInspectionCard"></div>
       </div>
-      <div class="card clickable" id="ovCardRoster">
+      <div class="card" id="ovCardRoster">
         <div class="ov-u" id="ovRosterCard"></div>
       </div>
-      <div class="card clickable" id="ovCardTasklist">
+      <div class="card" id="ovCardTasklist">
         <div class="ov-u" id="ovTasklistCard"></div>
       </div>
-      <div class="card clickable" id="ovCardOpenpoint" style="display:none" hidden>
+      <div class="card" id="ovCardOpenpoint" style="display:none" hidden>
         <div class="ov-mini-card" id="ovOpenpointCard"></div>
       </div>
-      <div class="card clickable" id="ovCardProjects">
+      <div class="card" id="ovCardProjects">
         <div class="ov-u" id="ovProjectsCard"></div>
       </div>
     </div>
-    <div class="progress-wrap">
-      <div class="top"><span>System Availability</span><span id="ovUptimeLabel">--%</span></div>
+    <div class="progress-wrap ovx-sa">
+      <b>System Availability</b><b id="ovUptimeLabel">--%</b>
       <div class="progress-bar"><div class="progress-fill" id="ovUptimeBar" style="width:0%;"></div></div>
     </div>
   </div>
@@ -8637,111 +8695,364 @@ async function renderOverview(){
 
   renderOverviewOpenpointCard();
 
-  document.getElementById('ovCardStock').onclick = () => document.querySelector('.tab[data-view="assetplant"]').click();
-  document.getElementById('ovCardPob').onclick = () => document.querySelector('.tab[data-view="pob"]').click();
-  document.getElementById('ovCardInspection').onclick = () => document.querySelector('.tab[data-view="harian"]').click();
-  document.getElementById('ovCardRoster').onclick = () => document.querySelector('.tab[data-view="roster"]').click();
-  document.getElementById('ovCardTasklist').onclick = () => document.querySelector('.tab[data-view="tasklist"]').click();
-  document.getElementById('ovCardOpenpoint').onclick = () => document.querySelector('.tab[data-view="openpoint"]').click();
-  document.getElementById('ovCardProjects').onclick = () => document.querySelector('.tab[data-view="projects"]').click();
+  ovLoadedAt = new Date();
+  ovRefreshFrame();
 }
 
-/* ---------- Overview: pembuat kartu seragam ---------- */
+/* ---------- Overview v94: model kartu, bar chart, panel rincian ---------- */
 const OV_MAX_ROWS = 3;
-const ovFilters = {};
 const OV_TONE = {
   green:'background:#D6E9DA;color:#17572C;', yellow:'background:#FFE3A3;color:#5C4200;',
   red:'background:#F4CCCC;color:#8F1D1D;', blue:'background:#D8E7F6;color:#123F73;',
   grey:'background:#E8EBEA;color:#3F4A50;', purple:'background:#E6DFF3;color:#432A6E;',
   solidRed:'background:#C00000;color:#fff;'
 };
-function ovEmptyCard(box, title, text){
-  box.innerHTML = `<div class="ov-u-top"><span class="ov-u-title">${title}</span></div><div class="ov-u-empty">${text}</div>`;
+/* warna batang: cukup gelap agar angka putih terbaca */
+const OV_BAR = { green:'#237047', yellow:'#8F6500', red:'#B23A26', blue:'#2E6690', grey:'#5F7076', purple:'#6A4CA3', solidRed:'#7A0000' };
+/* var (bukan let/const): renderOverview() bisa berjalan sebelum baris ini selesai dievaluasi. */
+var ovModels = {}, ovFilters = {}, ovHooked = false, ovQuery = '', ovPct = false, ovLoadedAt = null, ovReloading = false,
+    ovPobView = 'list', ovPobDay = 0, ovRosterSim = null, ovDrawer = null, ovPobFailed = false;
+const OV_ORDER = ['stock','pob','inspection','roster','task','projects'];
+const OV_BOX = { stock:'ovStockCard', pob:'ovPobCard', inspection:'ovInspectionCard', roster:'ovRosterCard', task:'ovTasklistCard', projects:'ovProjectsCard' };
+const OV_VIEW = { stock:'assetplant', pob:'pob', inspection:'harian', roster:'roster', task:'tasklist', projects:'projects' };
+
+function ovOpenMenu(key){
+  ovCloseDrawer();
+  if(key === 'stock') return ovStockOpenInventory();
+  const tab = document.querySelector(`.tab[data-view="${OV_VIEW[key]}"]`);
+  if(tab) tab.click();
 }
-/* cfg: { key, title, note, tiles:[{k,label,count,style}], rows:[{group,name,sub,pill,pillStyle,avatar}],
-          defaultFilter(row), emptyText, onOpen() }
-   onOpen diisi hanya kalau baris punya tujuan sendiri; kalau tidak, klik diteruskan ke kartu induk. */
-function ovRenderCard(box, cfg){
-  let f = ovFilters[cfg.key] || '';
-  if(f && !cfg.tiles.some(t => t.k === f)) f = ovFilters[cfg.key] = '';
-  const list = cfg.rows.filter(r => f ? r.group === f : (!cfg.defaultFilter || cfg.defaultFilter(r)));
-  const tiles = cfg.tiles.map(t => `<button type="button" data-ovf="${t.k}" class="${f === t.k ? 'on' : ''}" aria-pressed="${f === t.k}" style="${t.style}"><b>${t.count}</b>${t.label}</button>`).join('');
-  const tag = cfg.onOpen ? 'button type="button" data-ovgo="1"' : 'div';
-  const end = cfg.onOpen ? 'button' : 'div';
-  let body = list.slice(0, OV_MAX_ROWS).map(r => `<${tag} class="ov-u-row" title="${escapeHtml(r.name)}">${r.avatar || ''}<span class="tx"><span class="nm">${escapeHtml(r.name)}</span><span class="sb">${escapeHtml(r.sub || '')}</span></span><span class="ov-u-pill" style="${r.pillStyle}">${escapeHtml(r.pill)}</span></${end}>`).join('');
-  if(!list.length) body = `<div class="ov-u-empty">${(f && cfg.filterEmpty && cfg.filterEmpty(f)) || (f ? 'Tidak ada item pada filter ini' : cfg.emptyText)}</div>`;
-  const rest = list.length - OV_MAX_ROWS;
-  box.innerHTML = `<div class="ov-u-top"><span class="ov-u-title">${cfg.title}</span><span class="ov-u-note">${cfg.note || ''}</span></div>
-    <div class="ov-u-tiles">${tiles}</div>${body}
-    <${tag} class="ov-u-foot">${rest > 0 ? '+' + rest + ' lainnya' : '&nbsp;'}</${end}>`;
-  box.querySelectorAll('[data-ovf]').forEach(b => b.onclick = e => {
-    e.stopPropagation();
-    ovFilters[cfg.key] = ovFilters[cfg.key] === b.dataset.ovf ? '' : b.dataset.ovf;
-    ovRenderCard(box, cfg);
+function ovMatch(it){
+  return !ovQuery || [it.name, it.sub, it.pill].join(' ').toLowerCase().includes(ovQuery);
+}
+function ovSet(model){
+  ovHook();
+  ovModels[model.key] = model;
+  ovPaint(model.key);
+  ovPaintAttention();
+  if(ovDrawer && ovDrawer.key === model.key && !ovDrawer.item) ovPaintDrawerList();
+}
+function ovEmptyCard(key, title, text){ ovSet({ key, title, segs:[], items:[], emptyText:text }); }
+function ovRowHtml(it, attr){
+  return `<button type="button" class="ov-u-row${it.live ? ' live' : ''}" ${attr} title="${escapeHtml(it.name)}">${it.avatar || ''}<span class="tx"><span class="nm">${escapeHtml(it.name)}</span><span class="sb">${escapeHtml(it.sub || '')}</span></span><span class="ov-u-pill" style="${it.pillStyle}">${escapeHtml(it.pill)}</span></button>`;
+}
+function ovPaint(key){
+  const m = ovModels[key], box = document.getElementById(OV_BOX[key]);
+  if(!m || !box) return;
+  const focusKey = box.contains(document.activeElement) ? document.activeElement.getAttribute('data-fk') : null;
+  const f = ovFilters[key] && m.segs.some(g => g.k === ovFilters[key]) ? ovFilters[key] : (ovFilters[key] = '');
+  const total = m.segs.reduce((a, g) => a + g.n, 0);
+  const baseHint = m.hint || (f ? 'Disaring: ' + f + '. Klik lagi untuk batal.' : (m.segs.length ? (m.note ? m.note + ' · ' : '') + 'klik batang untuk menyaring' : (m.note || '')));
+  const acts = (m.toggle ? `<button type="button" class="ov-u-btn line" data-act="toggle" data-fk="tg">${m.toggle}</button>` : '')
+    + `<button type="button" class="ov-u-btn" data-act="detail" data-fk="dt">Rincian →</button>`;
+  let h = `<div class="ov-u-top"><div class="ov-u-head"><span class="ov-u-title">${m.title}</span><span class="ov-u-hint" aria-live="polite">${escapeHtml(baseHint)}</span></div><div class="ov-u-acts">${acts}</div></div>`;
+  if(m.fail){
+    h += `<div class="ov-u-warn" role="alert">${escapeHtml(m.fail)}</div><button type="button" class="ov-u-foot" data-act="reload">Coba muat ulang</button>`;
+  }else{
+    if(m.segs.length){
+      const val = g => ovPct ? (total ? Math.round(g.n / total * 100) : 0) + '%' : g.n;
+      const attrs = g => `data-seg="${escapeHtml(g.k)}" aria-pressed="${f === g.k}" aria-label="${escapeHtml(g.label + ': ' + g.n)}" data-tip="${escapeHtml(g.label + ': ' + g.n + ' dari ' + total + ' (' + (total ? Math.round(g.n / total * 100) : 0) + '%)')}"`;
+      h += `<div class="ov-u-seg">${m.segs.filter(g => g.n).map(g => `<button type="button" tabindex="-1" ${attrs(g)} style="flex-grow:${g.n};background:${OV_BAR[g.tone]};opacity:${f && f !== g.k ? .3 : 1}">${g.n / total >= .14 ? val(g) : ''}</button>`).join('')}</div>
+        <div class="ov-u-leg">${m.segs.map(g => `<button type="button" class="${f === g.k ? 'on' : ''}" data-fk="s-${escapeHtml(g.k)}" ${attrs(g)}><i style="background:${g.n ? OV_BAR[g.tone] : '#C9D1CE'}"></i>${escapeHtml(g.label)} <b>${val(g)}</b></button>`).join('')}</div>`;
+    }
+    h += m.extra || '';
+    if(m.body !== undefined){ h += m.body; }
+    else{
+      const list = m.items.filter(it => (f ? it.group === f : (!m.defaultFilter || m.defaultFilter(it))) && ovMatch(it));
+      const shown = list.slice(0, OV_MAX_ROWS), rest = list.length - shown.length;
+      h += `<div class="ov-u-rows">${shown.map(it => ovRowHtml(it, `data-id="${m.items.indexOf(it)}" data-fk="r-${m.items.indexOf(it)}"`)).join('')}`
+        + (shown.length ? '' : `<div class="ov-u-empty">${escapeHtml(ovQuery ? 'Tidak ada hasil untuk pencarian ini' : f ? 'Tidak ada item pada saringan ini' : (m.emptyText || 'Tidak ada data'))}</div>`) + '</div>';
+      if(rest > 0) h += `<button type="button" class="ov-u-foot" data-act="more" data-fk="mr">Lihat ${rest} lainnya →</button>`;
+    }
+  }
+  box.innerHTML = h;
+  const hint = box.querySelector('.ov-u-hint');
+  box.querySelectorAll('[data-tip]').forEach(b => {
+    b.onmouseenter = b.onfocus = () => { hint.textContent = b.dataset.tip; };
+    b.onmouseleave = b.onblur = () => { hint.textContent = baseHint; };
   });
-  if(cfg.onOpen) box.querySelectorAll('[data-ovgo]').forEach(b => b.onclick = e => { e.stopPropagation(); cfg.onOpen(); });
+  box.querySelectorAll('[data-seg]').forEach(b => b.onclick = () => {
+    ovFilters[key] = ovFilters[key] === b.dataset.seg ? '' : b.dataset.seg;
+    if(key === 'pob') ovPobView = 'list';
+    if(key === 'pob') renderOverviewPobCard(); else ovPaint(key);
+  });
+  box.querySelectorAll('[data-id]').forEach(b => b.onclick = () => ovOpenDrawer(key, { filter:ovFilters[key], item:m.items[+b.dataset.id] }));
+  box.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
+    const a = b.dataset.act;
+    if(a === 'detail') ovOpenDrawer(key, {});
+    else if(a === 'more') ovOpenDrawer(key, { filter:ovFilters[key], q:ovQuery });
+    else if(a === 'reload') ovReload();
+    else if(a === 'toggle' && m.onToggle) m.onToggle();
+  });
+  if(m.bind) m.bind(box);
+  if(focusKey){ const el = box.querySelector(`[data-fk="${CSS.escape(focusKey)}"]`); if(el) el.focus({ preventScroll:true }); }
 }
 
+/* ---- baris "Perlu perhatian" ---- */
+function ovPaintAttention(){
+  const el = document.getElementById('ovAttention');
+  if(!el) return;
+  const defs = [
+    { key:'stock', pick:it => it.urgent, text:n => n + ' stok Critical kosong', filter:'__urgent', bad:'Stok tidak terbaca' },
+    { key:'task', pick:it => it.group === 'od', text:n => n + ' task Overdue', filter:'od', bad:'Task tidak terbaca' },
+    { key:'projects', pick:it => it.group === 'late', text:n => n + ' project Delayed', filter:'late', bad:'Projects tidak terbaca' }
+  ];
+  let chips = '', waiting = false;
+  defs.forEach(d => {
+    const m = ovModels[d.key];
+    if(!m){ waiting = true; return; }
+    if(m.fail){ chips += `<button type="button" data-att="reload" style="${OV_TONE.yellow}">${d.bad} · muat ulang</button>`; return; }
+    const n = m.items.filter(d.pick).length;
+    if(n) chips += `<button type="button" data-att="${d.key}" data-f="${d.filter}" style="${OV_TONE.red}">${d.text(n)} →</button>`;
+  });
+  el.innerHTML = '<b>Perlu perhatian</b>' + (chips || `<span>${waiting ? 'Memuat…' : 'Tidak ada stok Critical kosong, task Overdue, atau project Delayed'}</span>`);
+  el.querySelectorAll('[data-att]').forEach(b => b.onclick = () => b.dataset.att === 'reload' ? ovReload() : ovOpenDrawer(b.dataset.att, { filter:b.dataset.f }));
+}
+
+/* ---- panel rincian ---- */
+function ovDrawerEl(){
+  let el = document.getElementById('ovDrawer');
+  if(el) return el;
+  el = document.createElement('div');
+  el.className = 'ovx-ov'; el.id = 'ovDrawer'; el.hidden = true;
+  el.innerHTML = '<button type="button" class="shade" tabindex="-1" aria-label="Tutup panel"></button><div class="ovx-dr" role="dialog" aria-modal="true" aria-labelledby="ovDrTitle"><div class="hd"><h2 id="ovDrTitle"></h2><button type="button" class="ov-u-btn line" data-close="1">Tutup</button></div><div id="ovDrBody" style="display:contents"></div></div>';
+  document.body.appendChild(el);
+  el.querySelector('.shade').onclick = el.querySelector('[data-close]').onclick = ovCloseDrawer;
+  document.addEventListener('keydown', e => { if(ovDrawer && e.key === 'Escape') ovCloseDrawer(); });
+  return el;
+}
+function ovOpenDrawer(key, o){
+  if(!ovModels[key]) return;
+  const el = ovDrawerEl();
+  if(el.hidden) ovDrawerReturn = document.activeElement;
+  ovDrawer = { key, filter:o.filter || '', q:o.q || '', item:o.item || null };
+  el.hidden = false;
+  el.querySelector('#ovDrTitle').textContent = ovModels[key].title.replace(/&amp;/g, '&');
+  if(ovDrawer.item) ovPaintDrawerDetail(); else ovPaintDrawerFrame();
+  el.querySelector('[data-close]').focus();
+}
+var ovDrawerReturn = null;
+function ovCloseDrawer(){
+  const el = document.getElementById('ovDrawer');
+  if(el) el.hidden = true;
+  ovDrawer = null;
+  if(ovDrawerReturn && ovDrawerReturn.isConnected) ovDrawerReturn.focus({ preventScroll:true });
+}
+function ovPaintDrawerFrame(){
+  const body = document.getElementById('ovDrBody');
+  body.innerHTML = '<input type="search" id="ovDrQ" placeholder="Cari di daftar ini…" aria-label="Cari di daftar ini"><div class="chips"></div><div class="ov-u-hint" id="ovDrCount"></div><div class="list"></div>';
+  const q = body.querySelector('#ovDrQ');
+  q.value = ovDrawer.q;
+  q.oninput = () => { ovDrawer.q = q.value; ovPaintDrawerList(); };
+  ovPaintDrawerList();
+}
+function ovPaintDrawerList(){
+  const body = document.getElementById('ovDrBody'), m = ovModels[ovDrawer.key];
+  if(!body || !body.querySelector('.list')) return;
+  const f = ovDrawer.filter, q = ovDrawer.q.trim().toLowerCase();
+  const chips = [['', 'Semua']].concat(m.segs.map(g => [g.k, g.label]));
+  if(f === '__urgent') chips.push(['__urgent', 'Critical kosong']);
+  body.querySelector('.chips').innerHTML = chips.length > 1 && !m.fail ? chips.map(c => `<button type="button" class="${f === c[0] ? 'on' : ''}" aria-pressed="${f === c[0]}" data-c="${escapeHtml(c[0])}">${escapeHtml(c[1])}</button>`).join('') : '';
+  body.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { ovDrawer.filter = b.dataset.c; ovPaintDrawerList(); });
+  const list = m.fail ? [] : m.items.filter(it => (!f || (f === '__urgent' ? it.urgent : it.group === f)) && (!q || [it.name, it.sub, it.pill].join(' ').toLowerCase().includes(q)));
+  body.querySelector('#ovDrCount').textContent = m.fail ? m.fail : list.length + ' item';
+  body.querySelector('.list').innerHTML = list.map(it => ovRowHtml(it, `data-d="${m.items.indexOf(it)}"`)).join('') || `<div class="ov-u-empty">${escapeHtml(m.fail ? 'Data tidak bisa ditampilkan' : (m.items.length ? 'Tidak ada item yang cocok' : (m.emptyText || 'Tidak ada data')))}</div>`;
+  body.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { ovDrawer.item = m.items[+b.dataset.d]; ovPaintDrawerDetail(); });
+}
+function ovPaintDrawerDetail(){
+  const body = document.getElementById('ovDrBody'), it = ovDrawer.item, key = ovDrawer.key;
+  body.innerHTML = `<button type="button" class="ov-u-btn" style="align-self:flex-start" data-back="1">← Kembali ke daftar</button>
+    <div style="font-size:16px;font-weight:700;overflow-wrap:anywhere">${escapeHtml(it.name)}</div>
+    <div><span class="ov-u-pill" style="${it.pillStyle}">${escapeHtml(it.pill)}</span></div>
+    <div style="overflow-y:auto">${(it.fields || []).filter(x => x[1] !== '' && x[1] != null).map(x => `<div class="kv"><span>${escapeHtml(x[0])}</span><span>${escapeHtml(String(x[1]))}</span></div>`).join('')}</div>
+    <button type="button" class="cta" data-menu="1">Buka menu ${ovModels[key].title}</button>`;
+  body.querySelector('[data-back]').onclick = () => { ovDrawer.item = null; ovPaintDrawerFrame(); };
+  body.querySelector('[data-menu]').onclick = () => ovOpenMenu(key);
+  body.querySelector('[data-back]').focus();
+}
+
+/* ---- toolbar, stempel waktu, tinggi penuh ---- */
+function ovHook(){
+  if(ovHooked) return;
+  const s = document.getElementById('ovSearch');
+  if(!s) return;
+  ovHooked = true;
+  s.oninput = () => { ovQuery = s.value.trim().toLowerCase(); OV_ORDER.forEach(ovPaint); };
+  const u = document.getElementById('ovUnitBtn');
+  u.onclick = () => { ovPct = !ovPct; u.textContent = 'Tampil: ' + (ovPct ? 'Persen' : 'Jumlah'); OV_ORDER.forEach(ovPaint); };
+  document.getElementById('ovReloadBtn').onclick = () => ovReload();
+  window.addEventListener('resize', ovFit);
+}
+function ovFit(){
+  const v = document.getElementById('view-overview');
+  if(!v || !v.classList.contains('active')) return;
+  const top = v.getBoundingClientRect().top + window.scrollY;
+  /* sisakan ruang untuk padding .content dan footer di bawah Overview */
+  let below = parseFloat(getComputedStyle(v.parentElement).paddingBottom) || 0;
+  for(let n = v.nextElementSibling; n; n = n.nextElementSibling){
+    if(!n.offsetHeight) continue;
+    const c = getComputedStyle(n);
+    below += n.offsetHeight + (parseFloat(c.marginTop) || 0) + (parseFloat(c.marginBottom) || 0);
+  }
+  v.style.minHeight = window.innerWidth > 700 ? Math.max(0, Math.floor(window.innerHeight - top - below)) + 'px' : '';
+}
+function ovRefreshFrame(){
+  ovHook();
+  const el = document.getElementById('ovStamp');
+  if(el){
+    const bad = OV_ORDER.filter(k => ovModels[k] && ovModels[k].fail).map(k => ovModels[k].title.replace(/&amp;/g, '&'));
+    if(ovPobFailed) bad.push('Personnel On Board');
+    [[!followUpLoadOk, 'Inspection & Control'], [tlLoadFailed, 'Task List'], [prjLoadFailed, 'Projects']].forEach(x => { if(x[0] && !bad.includes(x[1])) bad.push(x[1]); });
+    const t = ovLoadedAt ? String(ovLoadedAt.getHours()).padStart(2, '0') + ':' + String(ovLoadedAt.getMinutes()).padStart(2, '0') : '';
+    el.textContent = bad.length ? '⚠ Gagal memuat: ' + bad.join(', ') + (t ? ' (dicoba ' + t + ')' : '') : (t ? 'Diperbarui ' + t : 'Memuat data…');
+    el.classList.toggle('warn', !!bad.length);
+  }
+  ovFit();
+}
+async function ovReload(){
+  if(ovReloading) return;
+  ovReloading = true;
+  const btn = document.getElementById('ovReloadBtn');
+  if(btn){ btn.disabled = true; btn.textContent = 'Memuat…'; }
+  try{
+    await wmEnsureLoaded(true);
+    await prjLoad(true);
+    /* POB: hanya diganti kalau pembacaan benar-benar berhasil, agar tidak tertukar data awal. */
+    try{
+      const res = await store.get(DSO_POBR_KEY, true);
+      if(res && res.value){ await pobrLoadOverlay(); pobrBase = JSON.parse(res.value); pobrData = pobrMerge(pobrBase); }
+      ovPobFailed = false;
+    }catch(e){ ovPobFailed = !(e && e.message === 'not found'); }
+    if(typeof loadRoster === 'function') loadRoster();
+    await renderOverview();
+  }catch(e){
+    console.error('Overview: gagal muat ulang', e);
+    if(typeof showToast === 'function') showToast('Gagal memuat ulang Overview', 'error');
+  }finally{
+    ovReloading = false;
+    if(btn){ btn.disabled = false; btn.textContent = 'Muat ulang'; }
+  }
+}
+
+/* ---- Roster ---- */
+function ovHHMM(min){ return String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0'); }
 function renderOverviewRosterCard(){
-  const box = document.getElementById('ovRosterCard');
-  if(!box) return;
-  if(!rosterLoaded || !Array.isArray(rosterDays) || !rosterDays.length) return ovEmptyCard(box, 'Roster', 'Belum ada data shift aktif');
-  const now = new Date();
+  if(!rosterLoaded || !Array.isArray(rosterDays) || !rosterDays.length) return ovEmptyCard('roster', 'Roster hari ini', 'Belum ada data shift aktif');
+  const real = new Date();
+  const nowMin = ovRosterSim === null ? real.getHours() * 60 + real.getMinutes() : ovRosterSim;
+  const at = new Date(); at.setHours(Math.floor(nowMin / 60), nowMin % 60, 0, 0);
   const today = new Date(); today.setHours(0,0,0,0);
   const rec = rosterDays.find(d => sameDay(d.date, today));
-  const shifts = rosterShiftDefsFor(rec).map((def, i) => {
+  const shifts = rosterShiftDefsFor(rec).map(def => {
     const code = rec ? rec[def.key] : '-';
-    const hasPerson = !!code && code !== '-';
-    return { def, code, hasPerson, live: hasPerson && isShiftActiveNow(def.key, now, def), tag: 'S' + (i+1) };
+    const has = !!code && code !== '-';
+    return { def, code, has, live: has && isShiftActiveNow(def.key, at, def), wait:(timeStrToMinutes(def.start) - nowMin + 1440) % 1440 };
   });
-  ovRenderCard(box, {
-    key:'roster', title:'Roster', note:'Hari ini',
-    tiles: shifts.slice(0, 4).map(s => ({ k:s.tag, label:s.tag + (s.live ? ' live' : ''), count:s.hasPerson ? 1 : 0, style:s.live ? OV_TONE.green : OV_TONE.grey })),
-    rows: shifts.map(s => ({
-      group:s.tag, name:s.hasPerson ? rosterPersonName(s.code) : '–',
+  const next = shifts.filter(s => s.has && !s.live).sort((a, b) => a.wait - b.wait)[0];
+  const items = shifts.map(s => {
+    const name = s.has ? rosterPersonName(s.code) : '–';
+    return {
+      group:s.def.key, name, live:s.live,
       sub:`${s.def.label} · ${s.def.start}–${s.def.end}`,
-      pill:s.live ? 'LIVE' : s.tag, pillStyle:s.live ? OV_TONE.green : OV_TONE.grey,
-      avatar:rosterAvatarHTML(s.hasPerson ? s.code : '-', 26)
-    })),
-    emptyText:'Belum ada shift'
+      pill:s.live ? '● LIVE' : (s === next ? 'Berikutnya' : s.def.label), pillStyle:s.live ? OV_TONE.green : OV_TONE.grey,
+      avatar:rosterAvatarHTML(s.has ? s.code : '-', 26),
+      fields:[['Nama', name], ['Shift', s.def.label], ['Jam', s.def.start + '–' + s.def.end]]
+    };
+  });
+  const lanes = shifts.map(s => {
+    const a = timeStrToMinutes(s.def.start), b = timeStrToMinutes(s.def.end);
+    const part = (x, y) => `<i style="left:${x / 14.4}%;width:${(y - x) / 14.4}%"></i>`;
+    return `<div class="ov-u-lane${s.live ? ' live' : ''}" title="${escapeHtml(s.def.label + ' ' + s.def.start + '–' + s.def.end)}">${a < b ? part(a, b) : part(a, 1440) + part(0, b)}</div>`;
+  }).join('');
+  const sim = ovRosterSim !== null;
+  ovSet({
+    key:'roster', title:'Roster hari ini', segs:[], items, emptyText:'Belum ada shift',
+    hint:sim ? 'Simulasi jam ' + ovHHMM(nowMin) + ' (jadwal hari ini)' : 'Geser jam untuk melihat pergantian shift',
+    extra:`<label class="ov-u-clock">Jam <b data-clk>${ovHHMM(nowMin)}</b><input type="range" min="0" max="1425" step="15" value="${Math.min(1425, nowMin)}" data-fk="clk" aria-label="Simulasi jam">${sim ? '<button type="button" class="ov-u-btn line" data-now="1">Sekarang</button>' : ''}</label>
+      <div class="ov-u-lanes">${lanes}<span class="ov-u-now" style="left:${nowMin / 14.4}%"></span></div>`,
+    bind:box => {
+      const r = box.querySelector('input[type=range]');
+      if(!r) return;
+      r.oninput = () => { box.querySelector('[data-clk]').textContent = ovHHMM(+r.value); };
+      r.onchange = () => { ovRosterSim = +r.value; renderOverviewRosterCard(); };
+      const n = box.querySelector('[data-now]');
+      if(n) n.onclick = () => { ovRosterSim = null; renderOverviewRosterCard(); };
+    }
   });
 }
 
+/* ---- Personnel On Board ---- */
+function ovPobNext(p, dates, idx){
+  const v = p.statuses[idx] || 0;
+  if(!v) return { text:'Belum ada jadwal', days:9999 };
+  const tr = pobrNextTransition(p, dates, idx);
+  if(!tr) return { text:'Belum ada pergantian terjadwal', days:9998 };
+  const when = tr.days === 1 ? 'Besok' : tr.days + ' hari lagi';
+  if(tr.toOn) return { text:when + ' kembali ON', days:tr.days };
+  const base = new Date(dates[idx] + 'T00:00:00Z').getTime() + tr.days * 86400000;
+  const j = dates.indexOf(new Date(base).toISOString().slice(0, 10));
+  const nv = j < 0 ? 0 : (p.statuses[j] || 0);
+  if(!nv) return { text:'Jadwal berikutnya belum diisi (' + when.toLowerCase() + ')', days:tr.days };
+  return { text:when + ' mulai ' + POBR_STATUS_MAP[nv].label, days:tr.days };
+}
+function ovPobWeek(){
+  const dates = pobrData.dates, people = pobrData.people;
+  const start = new Date(pobrTodayIso() + 'T00:00:00Z').getTime();
+  return [0,1,2,3,4,5,6].map(n => {
+    const d = new Date(start + n * 86400000), i = dates.indexOf(d.toISOString().slice(0, 10));
+    const val = p => i < 0 ? 0 : (p.statuses[i] || 0);
+    const filled = people.filter(p => val(p)).length;
+    const names = list => people.filter(p => list.includes(val(p))).map(p => p.name);
+    return { label:POBR_DAY_ID[d.getUTCDay()], date:d.getUTCDate(), filled, total:people.length, on:names([1]).length, away:names([2,4]), ho:names([3]), blank:people.length - filled };
+  });
+}
 function renderOverviewPobCard(){
-  const box = document.getElementById('ovPobCard');
-  if(!box) return;
-  if(!pobrData || !Array.isArray(pobrData.people) || !pobrData.people.length) return ovEmptyCard(box, 'POB', 'Belum ada data kehadiran');
+  const title = 'Personnel On Board';
+  if(!pobrData || !Array.isArray(pobrData.people) || !pobrData.people.length) return ovEmptyCard('pob', title, 'Belum ada data kehadiran');
   const idx = pobrTodayIdx(pobrData.dates);
-  const groupOf = v => v === 1 ? 'on' : v === 2 ? 'off' : (v === 3 || v === 4) ? 'hol' : 'none';
-  const order = { on:0, off:1, hol:2, none:3 };
-  const tone = { 1:OV_TONE.green, 2:OV_TONE.yellow, 3:OV_TONE.blue, 4:OV_TONE.red };
-  const rows = pobrData.people.map(p => {
-    const v = p.statuses[idx] || 0;
-    const tr = v ? pobrNextTransition(p, pobrData.dates, idx) : null;
+  const groupOf = v => ['none','on','off','ho','leave'][v] || 'none';
+  const rank = { on:0, off:1, ho:2, leave:3, none:4 };
+  const tone = { 0:OV_TONE.grey, 1:OV_TONE.green, 2:OV_TONE.yellow, 3:OV_TONE.blue, 4:OV_TONE.red };
+  const items = pobrData.people.map(p => {
+    const v = p.statuses[idx] || 0, nx = ovPobNext(p, pobrData.dates, idx);
     const photo = pobrResolvePhoto(p.name);
+    const label = v ? POBR_STATUS_MAP[v].label : '-';
     return {
-      group:groupOf(v), name:p.name,
-      sub:tr ? `H-${tr.days} menuju ${tr.toOn ? 'ON site' : 'OFF'}` : (v ? '' : 'Belum ada jadwal'),
-      pill:v ? POBR_STATUS_MAP[v].label : '-', pillStyle:tone[v] || OV_TONE.grey,
+      group:groupOf(v), name:p.name, sub:nx.text, days:nx.days, pill:label, pillStyle:tone[v],
       avatar:photo
         ? `<span class="roster-avatar" style="width:26px;height:26px;"><img src="${photo}" alt=""></span>`
-        : `<span class="roster-avatar roster-avatar-initial" style="width:26px;height:26px;background:#2F6690;">${pobrInitials(p.name)}</span>`
+        : `<span class="roster-avatar roster-avatar-initial" style="width:26px;height:26px;background:#2F6690;">${pobrInitials(p.name)}</span>`,
+      fields:[['Status hari ini', v ? label : 'Belum ada jadwal'], ['Berikutnya', nx.text]]
     };
-  }).sort((a, b) => order[a.group] - order[b.group]);
-  const n = g => rows.filter(r => r.group === g).length;
-  ovRenderCard(box, {
-    key:'pob', title:'POB', note:rows.length + ' personel',
-    tiles:[
-      { k:'on', label:'ON', count:n('on'), style:OV_TONE.green },
-      { k:'off', label:'OFF', count:n('off'), style:OV_TONE.yellow },
-      { k:'hol', label:'HO/Leave', count:n('hol'), style:OV_TONE.blue }
-    ],
-    rows, emptyText:'Belum ada data kehadiran'
-  });
+  }).sort((a, b) => a.days - b.days || rank[a.group] - rank[b.group]);
+  const n = g => items.filter(r => r.group === g).length;
+  const segs = [['on','ON','green'],['off','OFF','yellow'],['ho','HO','blue'],['leave','Leave','red']].map(x => ({ k:x[0], label:x[1], tone:x[2], n:n(x[0]) }));
+  if(n('none')) segs.push({ k:'none', label:'Kosong', tone:'grey', n:n('none') });
+  const week = ovPobView === 'week';
+  const model = {
+    key:'pob', title, note:items.length + ' personel', segs, items, emptyText:'Belum ada data kehadiran',
+    toggle:week ? 'Daftar' : 'Proyeksi 7 hari',
+    onToggle:() => { ovPobView = week ? 'list' : 'week'; ovFilters.pob = ''; renderOverviewPobCard(); }
+  };
+  if(week){
+    const days = ovPobWeek();
+    if(ovPobDay > 6) ovPobDay = 0;
+    const known = days.filter(d => d.filled);
+    const low = known.length ? Math.min(...known.map(d => d.on)) : null;
+    const max = Math.max(1, ...days.map(d => d.on));
+    const sel = days[ovPobDay];
+    const info = !sel.filled ? `${sel.label} ${sel.date}: jadwal belum diisi`
+      : `${sel.label} ${sel.date}: ${sel.on} ON${sel.away.length ? ' · OFF/Leave: ' + sel.away.join(', ') : ''}${sel.ho.length ? ' · HO: ' + sel.ho.join(', ') : ''}${sel.blank ? ' · ' + sel.blank + ' belum diisi' : ''}`;
+    model.body = `<div class="ov-u-week">${days.map((d, i) => `<button type="button" class="${i === ovPobDay ? 'on' : ''}" aria-pressed="${i === ovPobDay}" data-day="${i}" data-fk="d${i}" aria-label="${d.label} ${d.date}: ${d.filled ? d.on + ' ON' : 'jadwal belum diisi'}"><b>${d.filled ? d.on + (d.blank ? '*' : '') : '–'}</b><span class="c" style="height:${d.filled ? Math.round(d.on / max * 70) : 0}px;background:${d.filled && d.on === low ? '#C98F0C' : '#2F8F5B'}"></span><span>${d.label}<br>${d.date}</span></button>`).join('')}</div>
+      <div class="ov-u-info" aria-live="polite">${escapeHtml(info)}</div>`;
+    model.hint = 'Jumlah ON per hari · kuning = paling sedikit' + (days.some(d => d.filled && d.blank) ? ' · * jadwal belum lengkap' : '');
+    model.bind = box => box.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { ovPobDay = +b.dataset.day; renderOverviewPobCard(); });
+  }
+  ovSet(model);
 }
 
-/* Kartu Stock: status sama dengan Stock Management (kolom Alert di Inventory). */
-const OV_STOCK_STYLE = { 'Stok Negatif':OV_TONE.solidRed, 'Kosong':OV_TONE.red, 'Reorder':OV_TONE.yellow, 'Aman':OV_TONE.green };
+/* ---- Stock: status sama dengan Stock Management (kolom Alert di Inventory). ---- */
+const OV_STOCK_TONE = { 'Stok Negatif':'solidRed', 'Kosong':'red', 'Reorder':'yellow', 'Aman':'green' };
 const OV_STOCK_RANK = { 'Stok Negatif':0, 'Kosong':1, 'Reorder':2, 'Aman':3 };
 const OV_STOCK_CRIT = { 'Critical':0, 'Medium':1, 'Low':2 };
 function ovStockOpenInventory(){
@@ -8750,67 +9061,84 @@ function ovStockOpenInventory(){
   wmGo('inv'); // tab Inventory, filter "Perlu tindakan"
 }
 function renderOverviewStockCard(assets){
-  const box = document.getElementById('ovStockCard');
-  if(!box) return;
-  if(!Array.isArray(assets) || !assets.length) return ovEmptyCard(box, 'Stock', 'Belum ada data stock');
+  if(wmLoaded && !wmLoadOk) return ovSet({ key:'stock', title:'Stock', segs:[], items:[], fail:'Data stok gagal dimuat dari server. Angka disembunyikan supaya tidak menyesatkan.' });
+  if(!Array.isArray(assets) || !assets.length) return ovEmptyCard('stock', 'Stock', 'Belum ada data stock');
   const count = {};
   assets.forEach(a => { count[a.label] = (count[a.label] || 0) + 1; });
   const rank = (o, k) => o[k] === undefined ? 9 : o[k];
   const sorted = assets.slice().sort((a, b) => rank(OV_STOCK_RANK, a.label) - rank(OV_STOCK_RANK, b.label)
     || rank(OV_STOCK_CRIT, a.crit) - rank(OV_STOCK_CRIT, b.crit)
     || String(a.cat).localeCompare(String(b.cat)));
-  ovRenderCard(box, {
+  ovSet({
     key:'stock', title:'Stock', note:assets.length + ' kode barang',
-    tiles:Object.keys(OV_STOCK_RANK).filter(k => k !== 'Stok Negatif' || count[k]).map(k => ({ k, label:k, count:count[k] || 0, style:OV_STOCK_STYLE[k] })),
-    rows:sorted.map(a => ({ group:a.label, name:a.cat, sub:`${a.crit ? a.crit + ' · ' : ''}stok / min: ${a.real} / ${a.min}`, pill:a.label, pillStyle:OV_STOCK_STYLE[a.label] || OV_TONE.grey })),
-    defaultFilter:r => r.group !== 'Aman',
-    emptyText:'Tidak ada item yang perlu tindakan',
-    onOpen:ovStockOpenInventory
+    segs:Object.keys(OV_STOCK_RANK).filter(k => k !== 'Stok Negatif' || count[k]).map(k => ({ k, label:k, tone:OV_STOCK_TONE[k], n:count[k] || 0 })),
+    items:sorted.map(a => ({
+      group:a.label, name:a.cat, sub:`${a.crit ? a.crit + ' · ' : ''}stok / min: ${a.real} / ${a.min}`, pill:a.label,
+      pillStyle:OV_TONE[OV_STOCK_TONE[a.label] || 'grey'], urgent:a.crit === 'Critical' && (a.label === 'Kosong' || a.label === 'Stok Negatif'),
+      fields:[['Stok', a.real], ['Minimum', a.min], ['Kekritisan', a.crit || '-'], ['Status', a.label]]
+    })),
+    defaultFilter:r => r.group !== 'Aman', emptyText:'Tidak ada item yang perlu tindakan'
   });
 }
 
+/* ---- Inspection & Control ---- */
 function renderOverviewInspectionCard(){
-  const box = document.getElementById('ovInspectionCard');
-  if(!box) return;
-  const tone = { Open:OV_TONE.blue, Onprogress:OV_TONE.yellow, Hold:OV_TONE.grey };
-  const items = (followUpItems || []).filter(it => tone[it.status]).slice()
-    .sort((a,b) => (a.status === 'Hold') - (b.status === 'Hold') || String(b.orderTs || b.date || '').localeCompare(String(a.orderTs || a.date || '')));
-  const rows = items.map(it => {
+  const title = 'Inspection &amp; Control';
+  if(!followUpLoadOk && !(followUpItems || []).length) return ovSet({ key:'inspection', title, segs:[], items:[], fail:'Data Follow Up gagal dimuat dari server.' });
+  const tone = { Open:'blue', Onprogress:'yellow', Hold:'purple', Close:'grey' };
+  const labels = { Open:'Open', Onprogress:'Onprogress', Hold:'On hold', Close:'Close' };
+  const stamp = it => String(it.orderTs || it.date || '');
+  const rankOf = it => it.status === 'Close' ? 2 : it.status === 'Hold' ? 1 : 0;
+  const src = (followUpItems || []).filter(it => tone[it.status]).slice().sort((a, b) => rankOf(a) - rankOf(b) || stamp(b).localeCompare(stamp(a)));
+  const items = src.map(it => {
     const jam = it.source === 'orderform' && it.orderTs ? `${formatDateID(it.orderTs.slice(0,10))} ${it.orderTs.slice(11,16)} ${ORDER_TZ_LABEL}` : '';
+    const name = String(it.desc || '-').replace(/^Permintaan Tag:/i, 'Permintaan Tag :');
     return {
-      group:it.status, name:String(it.desc || '-').replace(/^Permintaan Tag:/i, 'Permintaan Tag :'),
-      sub:[it.pic ? 'PIC: ' + it.pic : '', jam].filter(Boolean).join(' · '),
-      pill:it.status, pillStyle:tone[it.status]
+      group:it.status, name,
+      sub:[it.status === 'Close' ? 'Sudah Close' : '', it.pic ? 'PIC: ' + it.pic : '', jam].filter(Boolean).join(' · '),
+      pill:labels[it.status], pillStyle:OV_TONE[tone[it.status]],
+      fields:[['PIC', it.pic || '-'], ['Vendor', it.vendor || ''], ['Waktu order', jam], ['Tanggal', !jam && it.date ? formatDateID(it.date) : ''], ['Status', labels[it.status]]]
     };
   });
-  ovRenderCard(box, {
-    key:'inspection', title:'Inspection &amp; Control', note:'',
-    tiles:Object.keys(tone).map(k => ({ k, label:k, count:items.filter(i => i.status === k).length, style:tone[k] })),
-    rows, emptyText:'Tidak ada item yang berjalan'
+  /* Bar chart hanya item berjalan; item Close hanya mengisi baris kosong. */
+  ovSet({
+    key:'inspection', title, note:followUpLoadOk ? '' : '⚠ gagal diperbarui, data lama',
+    segs:['Open','Onprogress','Hold'].map(k => ({ k, label:labels[k], tone:tone[k], n:items.filter(i => i.group === k).length })),
+    items, emptyText:'Belum ada data Follow Up'
   });
 }
 
+/* ---- Task List ---- */
+function ovDaysFromToday(ds){ return Math.round((tlParseDate(ds) - tlParseDate(todayStr())) / 86400000); }
+function ovTaskWhen(it, eff){
+  if(!it.deadline) return 'Tanpa deadline';
+  const d = ovDaysFromToday(it.deadline);
+  if(eff === 'Overdue') return d < 0 ? 'Telat ' + (-d) + ' hari' : 'Lewat jam deadline';
+  if(d > 0) return d + ' hari lagi';
+  if(d === 0) return 'Hari ini' + (it.time ? ' ' + it.time : '');
+  return 'Deadline lewat';
+}
 function renderOverviewTasklistCard(){
-  const box = document.getElementById('ovTasklistCard');
-  if(!box) return;
+  if(tlLoadFailed && !taskListItems.length) return ovSet({ key:'task', title:'Task List', segs:[], items:[], fail:'Data Task List gagal dimuat dari server.' });
   const withEff = taskListItems.filter(it => !tlIsSapTask(it)).map(it => ({ it, eff: tlEffectiveStatus(it) }));
-  const overdue = withEff.filter(x => x.eff === 'Overdue');
-  const active = withEff.filter(x => x.eff !== 'Overdue' && !taskStatusManager.isDone(x.it.status));
-  const rows = [...overdue, ...active].map(({ it, eff }) => {
-    const c = eff === 'Overdue' ? OP_STATUS_COLORS.red : opStatusColor((taskStatusManager.find(eff) || {}).color);
+  const byDate = (a, b) => String(a.it.deadline || '9999').localeCompare(String(b.it.deadline || '9999'));
+  const overdue = withEff.filter(x => x.eff === 'Overdue').sort(byDate);
+  const active = withEff.filter(x => x.eff !== 'Overdue' && !taskStatusManager.isDone(x.it.status)).sort(byDate);
+  const items = [...overdue, ...active].map(({ it, eff }) => {
+    const od = eff === 'Overdue';
+    const c = od ? null : opStatusColor((taskStatusManager.find(eff) || {}).color);
+    const when = ovTaskWhen(it, eff), sp = tlSubProgressText(it);
     return {
-      group:eff === 'Overdue' ? 'od' : 'act', name:it.desc || '-',
-      sub:(it.pic ? 'PIC: ' + it.pic : '—') + (tlSubProgressText(it) ? ' · ' + tlSubProgressText(it) : '') + (it.rec ? ' · Weekly' : '') + (it.time ? ' · ' + tlFmtDate(it.deadline) + ' ' + it.time : ''),
-      pill:tlStatusLabel(eff), pillStyle:`background:${c.bg};color:${c.fg};`
+      group:od ? 'od' : 'act', name:it.desc || '-',
+      sub:[when, it.pic ? 'PIC: ' + it.pic : '', sp, it.rec ? 'Weekly' : ''].filter(Boolean).join(' · '),
+      pill:tlStatusLabel(eff), pillStyle:od ? OV_TONE.red : `background:${c.bg};color:${c.fg};`,
+      fields:[['PIC', it.pic || '-'], ['Deadline', it.deadline ? tlFmtDate(it.deadline) + (it.time ? ' ' + it.time : '') : '-'], ['Keterangan', when], ['Sub task', sp], ['Status', tlStatusLabel(eff)]]
     };
   });
-  ovRenderCard(box, {
-    key:'task', title:'Task List', note:'',
-    tiles:[
-      { k:'od', label:'Overdue', count:overdue.length, style:OV_TONE.red },
-      { k:'act', label:'Aktif', count:active.length, style:OV_TONE.yellow }
-    ],
-    rows, emptyText:'Tidak ada task aktif'
+  ovSet({
+    key:'task', title:'Task List', note:tlLoadFailed ? '⚠ gagal diperbarui, data lama' : '',
+    segs:[{ k:'od', label:'Overdue', tone:'red', n:overdue.length }, { k:'act', label:'Aktif', tone:'blue', n:active.length }],
+    items, emptyText:'Tidak ada task aktif'
   });
 }
 
@@ -13911,6 +14239,7 @@ const PRJ_STATUS = {
 const PRJ_ORDER = ['late', 'risk', 'ok', 'hold', 'plan', 'done'];
 const PRJ_SEV = { h: 'High', m: 'Medium', l: 'Low' };
 const PRJ_LATE_PTS = 15, PRJ_RISK_PTS = 8;   // ambang selisih progres (poin)
+var prjLoadFailed = false;
 let prjItems = [], prjLoaded = false, prjLoadedAt = 0, prjMode = 'plan', prjFilter = null, prjSel = null, prjPicPending = null;
 const prjTimers = {};
 const prjStore = createItemStore('projects:list', () => prjItems);
@@ -13941,6 +14270,7 @@ function prjMsFix(p){
 async function prjLoad(force){
   if(!force && prjLoaded && Date.now() - prjLoadedAt < 15000) return;
   const items = await prjStore.load();
+  prjLoadFailed = !items;
   if(!items) return;   // gagal konek: pertahankan data yang ada di layar, jangan menimpa server
   prjItems = items.map(prjNormalize);
   prjLoaded = true;
@@ -15068,20 +15398,31 @@ function tlProjectOptionsHtml(selected){
 
 /* ---- kartu di Overview ---- */
 function renderOverviewProjectsCard(){
-  const box = document.getElementById('ovProjectsCard');
-  if(!box) return;
+  if(prjLoadFailed && !prjItems.length) return ovSet({ key:'projects', title:'Projects', segs:[], items:[], fail:'Data Projects gagal dimuat dari server.' });
   const all = prjRows();
-  if(!all.length) return ovEmptyCard(box, 'Projects', 'Belum ada project. Klik untuk menambahkan.');
+  if(!all.length) return ovEmptyCard('projects', 'Projects', 'Belum ada project');
   const live = all.filter(x => x.s.st !== 'done')
     .sort((a, b) => PRJ_ORDER.indexOf(a.s.st) - PRJ_ORDER.indexOf(b.s.st) || String(a.p.target || '9999').localeCompare(String(b.p.target || '9999')));
-  const tone = { late:OV_TONE.red, risk:OV_TONE.yellow, ok:OV_TONE.green, hold:OV_TONE.grey, plan:OV_TONE.purple };
-  const label = { late:'Delayed', risk:'At risk', ok:'On track', hold:'Hold', plan:'Planned' };
-  const count = k => live.filter(x => x.s.st === k).length;
-  ovRenderCard(box, {
-    key:'projects', title:'Projects', note:live.length + ' aktif',
-    tiles:['late','risk','ok','hold','plan'].filter(k => k !== 'risk' || count(k)).map(k => ({ k, label:label[k], count:count(k), style:tone[k] })),
-    rows:live.map(x => ({ group:x.s.st, name:x.p.name, sub:x.s.why, pill:PRJ_STATUS[x.s.st].l, pillStyle:tone[x.s.st] })),
-    emptyText:'Tidak ada project aktif'
+  const tone = { late:'red', risk:'yellow', ok:'green', hold:'purple', plan:'grey' };
+  const items = live.map(({ p, s }) => {
+    const prog = prjProgress(p), today = todayStr();
+    let when;
+    if(p.target && today > p.target) when = 'Telat ' + prjDays(p.target, today) + ' hari';
+    else if(s.st === 'plan' && p.start && p.start > today) when = 'Mulai ' + prjFd(p.start);
+    else if(!p.target) when = 'Target belum diisi';
+    else {
+      const left = prjDays(today, p.target), behind = prjExpected(p) - prog;
+      when = (s.st === 'late' || s.st === 'risk') && behind > 0 ? 'Tertinggal ' + behind + ' poin' : (left > 0 ? left + ' hari lagi' : 'Target hari ini');
+    }
+    return {
+      group:s.st, name:p.name, sub:when + ' · progres ' + prog + '%', pill:PRJ_STATUS[s.st].l, pillStyle:OV_TONE[tone[s.st]],
+      fields:[['Status', PRJ_STATUS[s.st].l + (s.manual ? ' (diatur manual)' : '')], ['Jadwal', when], ['Progres', prog + '%'], ['Target', p.target ? tlFmtDate(p.target) : '-'], ['PIC', (p.pics || []).join(', ') || '-'], ['Milestone berikutnya', prjNextMs(p)]]
+    };
+  });
+  ovSet({
+    key:'projects', title:'Projects', note:live.length + ' aktif' + (prjLoadFailed ? ' · ⚠ gagal diperbarui' : ''),
+    segs:['late','risk','ok','hold','plan'].map(k => ({ k, label:PRJ_STATUS[k].l, tone:tone[k], n:live.filter(x => x.s.st === k).length })).filter(g => g.k !== 'risk' || g.n),
+    items, emptyText:'Tidak ada project aktif'
   });
 }
 
