@@ -1525,18 +1525,17 @@
   .ov-stock-card{display:flex;flex-direction:column;height:100%;}
   .ov-stock-card-top{display:flex;justify-content:space-between;align-items:center;}
   .ov-stock-card-lab{font-size:12px;color:var(--text-secondary);}
-  .ov-stock-card-badge{font-size:9px;font-weight:700;padding:2px 8px;border-radius:999px;background:#B23A3A;color:#fff;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
-  .ov-stock-card-badge .dot{width:5px;height:5px;border-radius:50%;background:#fff;animation:rosterPulse 1.4s infinite;}
-  .ov-stock-card-badge.ok{background:#1E7A34;}
-  .ov-stock-card-items{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:10px;}
-  .ov-stock-card-item{text-align:center;padding:6px 3px;border-radius:7px;background:#F4CCCC;border:1.3px solid #B23A3A;}
-  .ov-stock-card-item .ic{font-size:14px;margin-bottom:3px;color:#B23A3A;}
-  .ov-stock-card-item .nm{font-size:9.5px;font-weight:700;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .ov-stock-card-item .st{font-size:7.5px;color:#B23A3A;}
-  .ov-stock-card-item.more{background:var(--zebra);border-color:transparent;}
-  .ov-stock-card-item.more .ic{color:var(--text-secondary);}
-  .ov-stock-card-item.more .nm{color:var(--text-secondary);}
-  .ov-stock-card-item.more .st{color:var(--text-muted);}
+  .ov-stock-card-total{font-size:10.5px;color:var(--text-secondary);}
+  .ov-stock-card-tiles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-top:10px;}
+  .ov-stock-card-tiles button{font:inherit;font-size:10px;font-weight:700;padding:6px 3px;border-radius:8px;border:2px solid transparent;cursor:pointer;}
+  .ov-stock-card-tiles button b{display:block;font-size:18px;line-height:1.2;}
+  .ov-stock-card-tiles button.on{border-color:currentColor;}
+  .ov-stock-card-row{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin-top:5px;padding:5px 9px;border:0;border-radius:8px;background:var(--zebra);font:inherit;text-align:left;color:inherit;cursor:pointer;}
+  .ov-stock-card-row .tx{min-width:0;display:flex;flex-direction:column;}
+  .ov-stock-card-row .nm{font-size:11px;font-weight:700;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .ov-stock-card-row .sb{font-size:9.5px;color:var(--text-secondary);}
+  .ov-stock-card-al{flex:none;font-size:9.5px;font-weight:700;padding:2px 8px;border-radius:999px;}
+  .ov-stock-card-more{display:block;width:100%;margin-top:7px;border:0;background:none;font:inherit;font-size:10.5px;color:var(--text-secondary);cursor:pointer;}
   .ov-stock-card-empty{font-size:11px;color:var(--text-muted);margin-top:8px;font-weight:600;}
   .ov-inspect-card{display:flex;flex-direction:column;height:100%;}
   .ov-inspect-card-top{display:flex;justify-content:space-between;align-items:center;gap:6px;}
@@ -6373,7 +6372,7 @@ async function wmLegacyAssets(){
   await wmEnsureLoaded();
   const md = wmModel();
   return md.inv.map(r => ({
-    cat: r.nama, real: r.stok, dummy: 0, label: r.alert,
+    cat: r.nama, real: r.stok, dummy: 0, label: r.alert, crit: r.crit, min: r.min,
     status: (r.alert === 'Kosong' || r.alert === 'Stok Negatif') ? 'red' : (r.alert === 'Reorder' ? 'grey' : 'green')
   }));
 }
@@ -8785,6 +8784,23 @@ function renderOverviewPobCard(){
     <div class="ov-pob-card-people">${peopleHtml}</div>`;
 }
 
+/* Kartu Stock Overview: status sama dengan Stock Management (kolom Alert di Inventory). */
+const OV_STOCK_STYLE = {
+  'Stok Negatif': { bg:'#C00000', fg:'#fff' },
+  'Kosong':       { bg:'#F4CCCC', fg:'#8F1D1D' },
+  'Reorder':      { bg:'#FFE3A3', fg:'#5C4200' },
+  'Aman':         { bg:'#D6E9DA', fg:'#17572C' }
+};
+const OV_STOCK_RANK = { 'Stok Negatif':0, 'Kosong':1, 'Reorder':2, 'Aman':3 };
+const OV_STOCK_CRIT = { 'Critical':0, 'Medium':1, 'Low':2 };
+const OV_STOCK_MAX = 5;
+let ovStockFilter = '';
+
+function ovStockOpenInventory(){
+  const tab = document.querySelector('.tab[data-view="assetplant"]');
+  if(tab) tab.click();
+  wmGo('inv'); // tab Inventory, filter "Perlu tindakan"
+}
 function renderOverviewStockCard(assets){
   const box = document.getElementById('ovStockCard');
   if(!box) return;
@@ -8793,42 +8809,49 @@ function renderOverviewStockCard(assets){
       <div class="ov-stock-card-empty">Belum ada data stock</div>`;
     return;
   }
-  // prioritaskan kategori 'red' (habis) dulu, lalu 'grey' (belum ada data),
-  // sisanya (mis. 'green'/Ready) ditumpuk jadi tile "Lainnya"
-  const urgent = assets.filter(a => a.status === 'red' || a.status === 'grey');
-  const rest = assets.filter(a => a.status !== 'red' && a.status !== 'grey');
-  const habisCount = assets.filter(a => a.status === 'red').length;
+  const count = {};
+  assets.forEach(a => { count[a.label] = (count[a.label] || 0) + 1; });
+  const keys = Object.keys(OV_STOCK_RANK).filter(k => k !== 'Stok Negatif' || count[k]);
+  if(ovStockFilter && !count[ovStockFilter]) ovStockFilter = '';
+  const rank = (o, k) => o[k] === undefined ? 9 : o[k];
+  const list = assets
+    .filter(a => ovStockFilter ? a.label === ovStockFilter : a.label !== 'Aman')
+    .slice()
+    .sort((a, b) => rank(OV_STOCK_RANK, a.label) - rank(OV_STOCK_RANK, b.label)
+      || rank(OV_STOCK_CRIT, a.crit) - rank(OV_STOCK_CRIT, b.crit)
+      || String(a.cat).localeCompare(String(b.cat)));
+  const style = k => { const c = OV_STOCK_STYLE[k]; return `background:${c.bg};color:${c.fg};`; };
 
-  const badgeHtml = habisCount > 0
-    ? `<span class="ov-stock-card-badge"><span class="dot"></span>${habisCount} Habis</span>`
-    : `<span class="ov-stock-card-badge ok">Semua Tersedia</span>`;
+  const tiles = keys.map(k => `<button type="button" data-ovsf="${k}" class="${ovStockFilter === k ? 'on' : ''}" aria-pressed="${ovStockFilter === k}" style="${style(k)}"><b>${count[k] || 0}</b>${k}</button>`).join('');
 
-  const MAX_SHOW = 2;
-  const shown = urgent.slice(0, MAX_SHOW);
-  const remaining = assets.length - shown.length;
-
-  let itemsHtml = shown.map(a => `
-    <div class="ov-stock-card-item" title="${escapeHtml(a.cat)} \u00b7 ${escapeHtml(a.label||'')}">
-      <div class="ic"><i class="ti ti-alert-triangle" aria-hidden="true"></i></div>
-      <div class="nm">${escapeHtml(a.cat)}</div>
-      <div class="st">${a.real||0} pcs</div>
-    </div>`).join('');
-
-  if(remaining > 0){
-    itemsHtml += `
-    <div class="ov-stock-card-item more">
-      <div class="ic"><i class="ti ti-check" aria-hidden="true"></i></div>
-      <div class="nm">${remaining} Lainnya</div>
-      <div class="st">Ready</div>
-    </div>`;
+  let body;
+  if(ovStockFilter === 'Aman'){
+    body = `<div class="ov-stock-card-empty">${count.Aman} item aman. Daftarnya ada di tab Inventory.</div>`;
+  } else if(!list.length){
+    body = '<div class="ov-stock-card-empty">Tidak ada item yang perlu tindakan</div>';
+  } else {
+    body = list.slice(0, OV_STOCK_MAX).map(a => `<button type="button" class="ov-stock-card-row" data-ovsgo="1" title="${escapeHtml(a.cat)}">
+        <span class="tx"><span class="nm">${escapeHtml(a.cat)}</span><span class="sb">${a.crit ? escapeHtml(a.crit) + ' · ' : ''}stok / min: ${a.real} / ${a.min}</span></span>
+        <span class="ov-stock-card-al" style="${style(a.label)}">${escapeHtml(a.label)}</span>
+      </button>`).join('');
+    if(list.length > OV_STOCK_MAX) body += `<button type="button" class="ov-stock-card-more" data-ovsgo="1">+${list.length - OV_STOCK_MAX} item lainnya</button>`;
   }
 
   box.innerHTML = `
     <div class="ov-stock-card-top">
       <span class="ov-stock-card-lab">Stock</span>
-      ${badgeHtml}
+      <span class="ov-stock-card-total">${assets.length} kode barang</span>
     </div>
-    <div class="ov-stock-card-items">${itemsHtml}</div>`;
+    <div class="ov-stock-card-tiles">${tiles}</div>
+    ${body}`;
+
+  // stopPropagation: kartu induk punya klik sendiri (buka menu Stock Management)
+  box.querySelectorAll('[data-ovsf]').forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    ovStockFilter = ovStockFilter === b.dataset.ovsf ? '' : b.dataset.ovsf;
+    renderOverviewStockCard(assets);
+  });
+  box.querySelectorAll('[data-ovsgo]').forEach(b => b.onclick = e => { e.stopPropagation(); ovStockOpenInventory(); });
 }
 
 function renderOverviewInspectionCard(){
