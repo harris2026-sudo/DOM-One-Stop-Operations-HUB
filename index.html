@@ -1547,6 +1547,12 @@
   .ov-u-now{position:absolute;top:-2px;bottom:-2px;width:2px;background:#C4452D;}
   #view-overview .ovx-sa{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:0;padding:7px 14px;}
   #view-overview .ovx-sa .progress-bar{flex:1;min-width:160px;margin:0;}
+  .ov-u-sap{display:flex;flex-direction:column;flex:1;justify-content:space-between;gap:2px;}
+  .ov-u-sap button{display:grid;grid-template-columns:minmax(0,1.2fr) 1fr 34px;gap:8px;align-items:center;flex:1;min-height:24px;padding:0 6px;border:0;border-radius:6px;background:var(--zebra);font:inherit;font-size:12px;text-align:left;color:var(--navy);cursor:pointer;}
+  .ov-u-sap .n{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .ov-u-sap .tr{display:flex;height:9px;border-radius:4px;overflow:hidden;background:#D5DCD9;}
+  .ov-u-sap .v{text-align:right;font-weight:700;}
+  .ov-u-sapfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:12px;color:#33454A;}
   .ovx-sa b{font-size:14px;color:var(--navy);}
   .ovx-sa #ovUptimeLabel{font-size:18px;}
   .ovx-ov{position:fixed;inset:0;z-index:900;background:rgba(15,27,44,.45);display:flex;justify-content:flex-end;}
@@ -2241,7 +2247,7 @@
       <button type="button" id="ovUnitBtn">Tampil: Jumlah</button>
       <button type="button" class="pri" id="ovReloadBtn">Muat ulang</button>
     </div>
-    <div class="ovx-att" id="ovAttention"></div>
+    <div class="ovx-att" id="ovAttention" role="group" aria-label="Peringatan"></div>
     <div class="summary ov-grid">
       <div class="card" id="ovCardStock">
         <div class="ov-u" id="ovStockCard"></div>
@@ -2263,6 +2269,15 @@
       </div>
       <div class="card" id="ovCardProjects">
         <div class="ov-u" id="ovProjectsCard"></div>
+      </div>
+      <div class="card" id="ovCardOpenIssue">
+        <div class="ov-u" id="ovOpenIssueCard"></div>
+      </div>
+      <div class="card" id="ovCardSap">
+        <div class="ov-u" id="ovSapCard"></div>
+      </div>
+      <div class="card" id="ovCardHandover">
+        <div class="ov-u" id="ovHandoverCard"></div>
       </div>
     </div>
     <div class="progress-wrap ovx-sa">
@@ -8697,6 +8712,8 @@ async function renderOverview(){
 
   ovLoadedAt = new Date();
   ovRefreshFrame();
+
+  await ovRenderExtraCards();
 }
 
 /* ---------- Overview v94: model kartu, bar chart, panel rincian ---------- */
@@ -8712,9 +8729,9 @@ const OV_BAR = { green:'#237047', yellow:'#8F6500', red:'#B23A26', blue:'#2E6690
 /* var (bukan let/const): renderOverview() bisa berjalan sebelum baris ini selesai dievaluasi. */
 var ovModels = {}, ovFilters = {}, ovHooked = false, ovQuery = '', ovPct = false, ovLoadedAt = null, ovReloading = false,
     ovPobView = 'list', ovPobDay = 0, ovRosterSim = null, ovDrawer = null, ovPobFailed = false;
-const OV_ORDER = ['stock','pob','inspection','roster','task','projects'];
-const OV_BOX = { stock:'ovStockCard', pob:'ovPobCard', inspection:'ovInspectionCard', roster:'ovRosterCard', task:'ovTasklistCard', projects:'ovProjectsCard' };
-const OV_VIEW = { stock:'assetplant', pob:'pob', inspection:'harian', roster:'roster', task:'tasklist', projects:'projects' };
+const OV_ORDER = ['stock','pob','inspection','roster','task','projects','openissue','sap','handover'];
+const OV_BOX = { stock:'ovStockCard', pob:'ovPobCard', inspection:'ovInspectionCard', roster:'ovRosterCard', task:'ovTasklistCard', projects:'ovProjectsCard', openissue:'ovOpenIssueCard', sap:'ovSapCard', handover:'ovHandoverCard' };
+const OV_VIEW = { stock:'assetplant', pob:'pob', inspection:'harian', roster:'roster', task:'tasklist', projects:'projects', openissue:'openissue', sap:'sap', handover:'handover' };
 
 function ovOpenMenu(key){
   ovCloseDrawer();
@@ -8774,7 +8791,7 @@ function ovPaint(key){
   box.querySelectorAll('[data-seg]').forEach(b => b.onclick = () => {
     ovFilters[key] = ovFilters[key] === b.dataset.seg ? '' : b.dataset.seg;
     if(key === 'pob') ovPobView = 'list';
-    if(key === 'pob') renderOverviewPobCard(); else ovPaint(key);
+    if(key === 'pob') renderOverviewPobCard(); else if(m.repaint) m.repaint(); else ovPaint(key);
   });
   box.querySelectorAll('[data-id]').forEach(b => b.onclick = () => ovOpenDrawer(key, { filter:ovFilters[key], item:m.items[+b.dataset.id] }));
   box.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
@@ -8805,7 +8822,7 @@ function ovPaintAttention(){
     const n = m.items.filter(d.pick).length;
     if(n) chips += `<button type="button" data-att="${d.key}" data-f="${d.filter}" style="${OV_TONE.red}">${d.text(n)} →</button>`;
   });
-  el.innerHTML = '<b>Perlu perhatian</b>' + (chips || `<span>${waiting ? 'Memuat…' : 'Tidak ada stok Critical kosong, task Overdue, atau project Delayed'}</span>`);
+  el.innerHTML = (chips || `<span>${waiting ? 'Memuat…' : 'Tidak ada stok Critical kosong, task Overdue, atau project Delayed'}</span>`);
   el.querySelectorAll('[data-att]').forEach(b => b.onclick = () => b.dataset.att === 'reload' ? ovReload() : ovOpenDrawer(b.dataset.att, { filter:b.dataset.f }));
 }
 
@@ -8877,7 +8894,13 @@ function ovHook(){
   const s = document.getElementById('ovSearch');
   if(!s) return;
   ovHooked = true;
-  s.oninput = () => { ovQuery = s.value.trim().toLowerCase(); OV_ORDER.forEach(ovPaint); };
+  s.oninput = () => {
+    ovQuery = s.value.trim().toLowerCase();
+    OV_ORDER.forEach(k => {
+      const m = ovModels[k];
+      if(k === 'sap' && m && !m.fail) renderOverviewSapCard(m.data, m.now); else if(m && m.repaint) m.repaint(); else ovPaint(k);
+    });
+  };
   const u = document.getElementById('ovUnitBtn');
   u.onclick = () => { ovPct = !ovPct; u.textContent = 'Tampil: ' + (ovPct ? 'Persen' : 'Jumlah'); OV_ORDER.forEach(ovPaint); };
   document.getElementById('ovReloadBtn').onclick = () => ovReload();
@@ -9140,6 +9163,150 @@ function renderOverviewTasklistCard(){
     segs:[{ k:'od', label:'Overdue', tone:'red', n:overdue.length }, { k:'act', label:'Aktif', tone:'blue', n:active.length }],
     items, emptyText:'Tidak ada task aktif'
   });
+}
+
+/* ---------- Overview v95: Open Issue, SAP, Handover Job ----------
+   Dibaca sendiri (hanya baca) ke variabel lokal. oiData / sapData / hoPeriod milik menu TIDAK disentuh,
+   supaya menu tidak memakai salinan lama lalu menimpa perubahan dari perangkat lain saat disimpan. */
+async function ovReadStore(key, shared){
+  try{
+    const r = await store.get(key, shared);
+    return { ok:true, data:(r && r.value) ? JSON.parse(r.value) : null };
+  }catch(e){
+    if(e && e.message === 'not found') return { ok:true, data:null };
+    console.error('Overview: gagal memuat ' + key, e);
+    return { ok:false, data:null };
+  }
+}
+function ovNormIssues(d){
+  const list = d && Array.isArray(d.items) ? d.items.filter(Boolean) : [];
+  list.forEach(x => {
+    if(!Array.isArray(x.pics)) x.pics = x.pic ? [String(x.pic)] : [];
+    ['by','lok','vendor','na','nd','why','prj'].forEach(k => { if(typeof x[k] !== 'string') x[k] = ''; });
+    if(!Array.isArray(x.log)) x.log = [];
+    x.st = Math.max(0, Math.min(3, +x.st || 0));
+    if(!OI_PRI[x.pri]) x.pri = 'm';
+  });
+  return list;
+}
+var ovExtraRun = 0;
+async function ovRenderExtraCards(){
+  /* beri kesempatan seluruh skrip selesai dievaluasi (konstanta Open Issue/SAP ada di bagian bawah) */
+  await new Promise(r => setTimeout(r, 0));
+  const run = ++ovExtraRun;
+  const now = new Date();
+  const [oi, sap, per] = await Promise.all([
+    ovReadStore(OI_KEY, true),
+    ovReadStore(sapKey(now.getFullYear()), true),
+    hoPeriodLoaded && hoPeriod ? Promise.resolve({ ok:true, data:hoPeriod }) : ovReadStore(HO_PERIOD_KEY)
+  ]);
+  if(run !== ovExtraRun) return;   /* ada pemuatan yang lebih baru */
+  const issues = oi.ok ? ovNormIssues(oi.data) : null;
+  renderOverviewOpenIssueCard(issues);
+  renderOverviewSapCard(sap.ok ? (sap.data && sap.data.m ? sap.data : { pic:'DGT', m:{} }) : null, now);
+  renderOverviewHandoverCard(issues, per.ok ? per.data : null);
+  ovRefreshFrame();
+}
+
+function renderOverviewOpenIssueCard(issues){
+  const title = 'Open Issue';
+  if(!issues) return ovSet({ key:'openissue', title, segs:[], items:[], fail:'Data Open Issue gagal dimuat dari server.' });
+  const tone = ['blue','yellow','purple'], rank = { h:0, m:1, l:2 };
+  const open = issues.filter(x => x.st < 3).sort((a, b) => rank[a.pri] - rank[b.pri] || (oiOverdue(b) ? 1 : 0) - (oiOverdue(a) ? 1 : 0) || oiAge(b) - oiAge(a));
+  const items = open.map(x => {
+    const od = !!oiOverdue(x), last = x.log.filter(l => l && l.tx).slice(-1)[0];
+    return {
+      group:String(x.st), name:x.t || '(tanpa judul)',
+      sub:['Prioritas ' + OI_PRI[x.pri], oiAge(x) + ' hari', od ? 'Aksi lewat batas' : '', x.st === 2 && x.why ? 'Menunggu: ' + x.why : '', x.pics.length ? 'PIC: ' + x.pics.join(', ') : ''].filter(Boolean).join(' · '),
+      pill:OI_COLS[x.st], pillStyle:OV_TONE[tone[x.st]],
+      fields:[['Prioritas', OI_PRI[x.pri]], ['Sistem', x.sys || ''], ['Area', x.lok], ['Mitra', x.vendor], ['PIC', x.pics.join(', ') || '-'],
+        ['Dilaporkan', x.rep ? oiFmt(x.rep) : ''], ['Umur', oiAge(x) + ' hari'], ['Aksi berikutnya', x.na], ['Batas aksi', x.nd ? oiFmt(x.nd) + (od ? ' (lewat)' : '') : ''],
+        ['Menunggu', x.st === 2 ? x.why : ''], ['Update terakhir', last ? last.tx : '']]
+    };
+  });
+  ovSet({
+    key:'openissue', title, note:open.length + ' belum Closed',
+    segs:[0,1,2].map(i => ({ k:String(i), label:OI_COLS[i], tone:tone[i], n:open.filter(x => x.st === i).length })),
+    items, emptyText:'Tidak ada Open Issue aktif'
+  });
+}
+
+/* Hitungan sama dengan menu SAP: Day Off tidak masuk target; YTD melewati bulan tanpa data (kecuali bulan ini). */
+function ovSapStat(data, mi, k, t){
+  const a = (data.m[mi] && data.m[mi].s && data.m[mi].s[k]) || [];
+  let done = 0, off = 0;
+  for(let i = 0; i < t; i++){ if(a[i] === 1) done++; else if(a[i] === 2) off++; }
+  return { done, off, eff:t - off, left:t - off - done };
+}
+function renderOverviewSapCard(data, now){
+  const title = 'SAP';
+  if(!data) return ovSet({ key:'sap', title, segs:[], items:[], fail:'Data SAP gagal dimuat dari server.' });
+  const cm = now.getMonth(), mo = data.m[cm] || {};
+  let mDone = 0, mEff = 0, yDone = 0, yEff = 0;
+  const items = SAP_CATS.map(([name, k, t]) => {
+    const s = ovSapStat(data, cm, k, t), p = sapPct(s.done, s.eff);
+    mDone += s.done; mEff += s.eff;
+    for(let m = 0; m <= cm; m++){ if(!data.m[m] && m !== cm) continue; const y = ovSapStat(data, m, k, t); yDone += y.done; yEff += y.eff; }
+    const dates = ((mo.d && mo.d[k]) || []).filter((d, i) => d && mo.s && mo.s[k] && mo.s[k][i] === 1).map(sapFmt).join(', ');
+    const notes = [];
+    for(let i = 0; i < t; i++) if(mo.s && mo.s[k] && mo.s[k][i] === 2 && mo.n && mo.n[k + '_' + i]) notes.push(mo.n[k + '_' + i]);
+    const state = p === null ? 'Day Off' : (s.left ? 'Belum lengkap' : 'Selesai');
+    return {
+      group:state, name, s, pct:p, sub:`${s.done} dari ${s.eff} selesai${s.off ? ' · Day Off ' + s.off : ''}`,
+      pill:sapPctTxt(p), pillStyle:OV_TONE[p === null ? 'grey' : p >= 100 ? 'green' : p >= 50 ? 'yellow' : 'red'],
+      fields:[['Selesai', s.done], ['Belum', s.left], ['Day Off', s.off], ['Capaian', sapPctTxt(p)], ['Tanggal cek', dates], ['Catatan Day Off', notes.join('; ')]]
+    };
+  });
+  const shown = items.filter(ovMatch);
+  const body = `<div class="ov-u-sap">${shown.map(it => {
+      const total = it.s.done + it.s.left + it.s.off || 1;
+      return `<button type="button" data-id="${items.indexOf(it)}" data-fk="r-${items.indexOf(it)}" aria-label="${escapeHtml(it.name + ': ' + it.sub)}"><span class="n">${escapeHtml(it.name)}</span><span class="tr"><i style="width:${it.s.done / total * 100}%;background:#237047"></i><i style="width:${it.s.left / total * 100}%"></i><i style="width:${it.s.off / total * 100}%;background:#9AA8AC"></i></span><span class="v">${it.pct === null ? 'DO' : it.s.done + '/' + it.s.eff}</span></button>`;
+    }).join('') || '<div class="ov-u-empty">Tidak ada hasil untuk pencarian ini</div>'}</div>
+    <div class="ov-u-sapfoot"><span>Bulan ini <b>${sapPctTxt(sapPct(mDone, mEff))}</b> (${mDone}/${mEff})</span><span>YTD <b>${sapPctTxt(sapPct(yDone, yEff))}</b> (${yDone}/${yEff})</span></div>
+    <div class="ov-u-info">Hijau selesai · abu muda belum · abu tua Day Off</div>`;
+  ovSet({
+    key:'sap', title, data, now, segs:[], items, body, hint:`${SAP_MON[cm]} ${now.getFullYear()} · PIC: ${data.pic || 'DGT'}`,
+    bind:box => box.querySelectorAll('[data-id]').forEach(b => b.onclick = () => ovOpenDrawer('sap', { item:items[+b.dataset.id] }))
+  });
+}
+
+/* Isi mengikuti report Handover Job: A. Task aktif (tanpa task SAP), B. Open Issue belum Closed, C. Project belum Done. */
+function renderOverviewHandoverCard(issues, period){
+  const title = 'Handover Job';
+  const bad = [tlLoadFailed ? 'Task List' : '', !issues ? 'Open Issue' : '', prjLoadFailed ? 'Projects' : ''].filter(Boolean);
+  if(bad.length) return ovSet({ key:'handover', title, segs:[], items:[], fail:'Rangkuman tidak ditampilkan karena sumber gagal dimuat: ' + bad.join(', ') + '.' });
+  const hasText = list => (list || []).some(n => n && n.tx);
+  const flat = g => g.reduce((a, x) => a.concat(x[1]), []);
+  const parts = [
+    { k:'task', label:'Task', head:'A. Task List', tone:'blue', miss:'belum ada update', rows:flat(hoGroups()).map(it => ({ name:it.desc || '-', has:hasText(it.notes), pic:it.pic || '', status:hoStatus(it) })) },
+    { k:'issue', label:'Open Issue', head:'B. Open Issue', tone:'yellow', miss:'belum ada update', rows:issues.filter(x => x.st < 3).map(x => ({ name:x.t || '(tanpa judul)', has:hasText(x.log), pic:x.pics.join(', '), status:OI_COLS[x.st] })) },
+    { k:'project', label:'Project', head:'C. Project', tone:'green', miss:'belum ada catatan', rows:flat(hpGroups()).map(r => ({ name:r.p.name || '-', has:!!String(r.p.note || '').trim(), pic:(r.p.pics || []).join(', '), status:PRJ_STATUS[r.st] ? PRJ_STATUS[r.st].l : '' })) }
+  ];
+  const items = [];
+  parts.forEach(s => s.rows.slice().sort((a, b) => a.has - b.has).forEach(r => {
+    const note = r.has ? (s.k === 'project' ? 'Ada catatan' : 'Ada update') : s.miss.charAt(0).toUpperCase() + s.miss.slice(1);
+    items.push({
+      group:s.k, name:r.name, sub:[s.head, note, r.pic ? 'PIC: ' + r.pic : ''].filter(Boolean).join(' · '),
+      pill:r.status || '-', pillStyle:OV_TONE[r.has ? 'grey' : 'yellow'],
+      fields:[['Bagian report', s.head], ['Status', r.status], ['PIC', r.pic || '-'], ['Kelengkapan', note]]
+    });
+  }));
+  const day = d => d ? hoDs(d) : '…';
+  const model = {
+    key:'handover', title, items, emptyText:'Tidak ada item untuk report',
+    note:period && (period.from || period.to) ? 'Periode ' + day(period.from) + ' – ' + day(period.to) : 'Periode belum disimpan',
+    segs:parts.map(s => ({ k:s.k, label:s.label, tone:s.tone, n:s.rows.length }))
+  };
+  /* Tanpa saringan/pencarian: ringkasan per bagian. Kalau disaring: daftar itemnya. */
+  if(!ovFilters.handover && !ovQuery){
+    model.body = `<div class="ov-u-rows">${parts.map(s => {
+      const m = s.rows.filter(r => !r.has).length;
+      return ovRowHtml({ name:s.head, sub:m ? m + ' item ' + s.miss : (s.rows.length ? 'Semua item sudah ada ' + (s.k === 'project' ? 'catatan' : 'update') : 'Tidak ada item'), pill:s.rows.length + ' item', pillStyle:OV_TONE[m ? 'yellow' : 'green'] }, `data-part="${s.k}" data-fk="p-${s.k}"`);
+    }).join('')}</div>`;
+    model.bind = box => box.querySelectorAll('[data-part]').forEach(b => b.onclick = () => ovOpenDrawer('handover', { filter:b.dataset.part }));
+  }
+  model.repaint = () => renderOverviewHandoverCard(issues, period);
+  ovSet(model);
 }
 
 function renderOverviewOpenpointCard(){
@@ -15407,7 +15574,9 @@ function renderOverviewProjectsCard(){
   const items = live.map(({ p, s }) => {
     const prog = prjProgress(p), today = todayStr();
     let when;
-    if(p.target && today > p.target) when = 'Telat ' + prjDays(p.target, today) + ' hari';
+    const done100 = prog >= 100;
+    if(done100 && p.target && today > p.target) when = 'target lewat ' + prjDays(p.target, today) + ' hari';
+    else if(p.target && today > p.target) when = 'Telat ' + prjDays(p.target, today) + ' hari';
     else if(s.st === 'plan' && p.start && p.start > today) when = 'Mulai ' + prjFd(p.start);
     else if(!p.target) when = 'Target belum diisi';
     else {
@@ -15415,7 +15584,7 @@ function renderOverviewProjectsCard(){
       when = (s.st === 'late' || s.st === 'risk') && behind > 0 ? 'Tertinggal ' + behind + ' poin' : (left > 0 ? left + ' hari lagi' : 'Target hari ini');
     }
     return {
-      group:s.st, name:p.name, sub:when + ' · progres ' + prog + '%', pill:PRJ_STATUS[s.st].l, pillStyle:OV_TONE[tone[s.st]],
+      group:s.st, name:p.name, sub:done100 && p.target && today > p.target ? 'Progres ' + prog + '% · ' + when : when + ' · progres ' + prog + '%', pill:PRJ_STATUS[s.st].l, pillStyle:OV_TONE[tone[s.st]],
       fields:[['Status', PRJ_STATUS[s.st].l + (s.manual ? ' (diatur manual)' : '')], ['Jadwal', when], ['Progres', prog + '%'], ['Target', p.target ? tlFmtDate(p.target) : '-'], ['PIC', (p.pics || []).join(', ') || '-'], ['Milestone berikutnya', prjNextMs(p)]]
     };
   });
