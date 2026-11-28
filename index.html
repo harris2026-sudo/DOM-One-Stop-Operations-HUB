@@ -1379,6 +1379,29 @@
   .pobr-search-wrap input{padding:8px 12px 8px 30px;border:1px solid var(--border);border-radius:8px;font-size:12px;width:200px;font-family:var(--font-body);}
   .pobr-search-wrap i{position:absolute;left:10px;top:9px;color:var(--text-muted);font-size:13px;}
   .pobr-table-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--border);}
+  .pobr-table-wrap[hidden],.poby[hidden]{display:none;}
+  .poby{border:1px solid var(--border);border-radius:10px;padding:12px;}
+  .poby-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;}
+  .poby-bar select,.poby-bar button{font:inherit;font-size:12px;padding:6px 10px;border-radius:7px;border:1px solid var(--border);background:var(--surface-alt);color:inherit;cursor:pointer;}
+  .poby-bar .poby-chip{border:2px solid transparent;border-radius:99px;font-weight:700;padding:5px 12px;}
+  .poby-bar .poby-chip.on{border-color:currentColor;}
+  .poby-bar .poby-right{margin-left:auto;display:flex;gap:8px;}
+  .poby-scroll{overflow-x:auto;}
+  .poby-tb{width:100%;border-collapse:separate;border-spacing:2px;font-size:12px;}
+  .poby-tb th{font-weight:700;padding:5px 2px;text-align:center;color:var(--text-secondary);}
+  .poby-tb td{text-align:center;padding:0;}
+  .poby-tb .poby-nm{text-align:left;white-space:nowrap;padding:0 10px 0 2px;font-weight:600;}
+  .poby-rc{min-width:780px;}
+  .poby-rc td button{width:100%;height:34px;border:2px solid transparent;border-radius:5px;font:inherit;font-weight:700;cursor:pointer;}
+  .poby-rc td button.now{border-color:var(--navy);}
+  .poby-rc td button.empty{background:transparent;color:var(--text-secondary);border:1px dashed var(--border);font-weight:400;}
+  .poby-cal{min-width:760px;table-layout:fixed;}
+  .poby-cal .poby-mh{width:40px;}
+  .poby-day{height:22px;border-radius:3px;font-size:9px;font-weight:700;line-height:22px;overflow:hidden;cursor:pointer;}
+  .poby-day.empty{border:1px dashed var(--border);line-height:20px;}
+  .poby-day.dim{opacity:.18;}
+  .poby-day.now{box-shadow:0 0 0 2px var(--navy);}
+  .poby-info{font-size:12px;color:var(--text-secondary);margin-top:8px;min-height:18px;}
   table.pobr-table{border-collapse:collapse;width:100%;font-size:11.5px;min-width:600px;}
   table.pobr-table th, table.pobr-table td{padding:7px 9px;text-align:center;white-space:nowrap;border-bottom:1px solid var(--zebra);}
   table.pobr-table thead th{background:var(--navy);color:#fff;font-weight:700;position:sticky;top:0;}
@@ -2536,12 +2559,14 @@
 
       <div class="pobr-toolbar">
         <div class="pobr-mode-select" id="pobrModeSelect">
-          <button type="button" data-mode="week" class="active">Minggu Ini</button>
-          <button type="button" data-mode="month">Bulan Ini</button>
+          <button type="button" data-mode="week" class="active">Minggu</button>
+          <button type="button" data-mode="month">Bulan</button>
+          <button type="button" data-mode="year">Tahun</button>
         </div>
         <div class="pobr-search-wrap"><i class="ti ti-search"></i><input type="text" id="pobrSearchInput" placeholder="Cari nama personel..."></div>
       </div>
 
+      <div class="poby" id="pobrYearPanel" hidden></div>
       <div class="pobr-table-wrap">
         <table class="pobr-table" id="pobrTable"></table>
       </div>
@@ -9254,6 +9279,9 @@ const POBR_STATUS_MAP = {
 };
 const POBR_DAY_ID = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
 let pobrMode = 'week';
+// Tampilan Tahun: rekap 12 bulan -> klik sel -> kalender per orang (hanya baca)
+const pobrYearState = { year: 0, view: 'recap', metric: 1, only: 0, person: '' };
+const POBR_MON_ID = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 /* ============ v18: KELOLA MEMBER POB (lapisan terpisah, TIDAK menulis ke Google Sheet) ============
    - Member dari sheet Rooster_BIB tetap mengikuti sheet; di sini hanya bisa disembunyikan / diubah tampilannya.
    - Member manual: ditambah, diubah, dihapus, dan status ON/OFF/HO/Leave per hari diisi manual.
@@ -9685,6 +9713,7 @@ async function renderPobRoster(){
       const btn = e.target.closest('button');
       if(!btn) return;
       pobrMode = btn.dataset.mode;
+      if(pobrMode === 'year') pobrYearState.view = 'recap';
       modeSelect.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
       const q = document.getElementById('pobrSearchInput').value.toLowerCase().trim();
       pobrRenderTable(q);
@@ -9801,8 +9830,119 @@ function pobrGetRangeIdx(){
   return [start, end];
 }
 
+function pobrYearList(){
+  return Array.from(new Set(pobrData.dates.filter(Boolean).map(d => d.slice(0,4)))).sort().map(Number);
+}
+function pobrDaysIn(y, m){ return new Date(y, m + 1, 0).getDate(); }
+function pobrIsoOf(y, m, d){ return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
+// Jumlah hari per status dalam satu bulan; filled = hari yang sudah punya jadwal.
+function pobrMonthStat(person, dateIdx, y, m){
+  const r = { 1:0, 2:0, 3:0, 4:0, filled:0, total:pobrDaysIn(y, m) };
+  for(let d = 1; d <= r.total; d++){
+    const i = dateIdx[pobrIsoOf(y, m, d)];
+    const v = i === undefined ? 0 : person.statuses[i];
+    if(r[v] !== undefined && v > 0){ r[v]++; r.filled++; }
+  }
+  return r;
+}
+function pobrRenderYear(filterQ){
+  const box = document.getElementById('pobrYearPanel');
+  if(!box) return;
+  const Y = pobrYearState;
+  const people = pobrData.people.filter(p => !filterQ || p.name.toLowerCase().includes(filterQ));
+  const years = pobrYearList();
+  const todayIso = pobrTodayIso(), nowY = +todayIso.slice(0,4), nowM = +todayIso.slice(5,7) - 1;
+  if(!years.includes(Y.year)) Y.year = years.includes(nowY) ? nowY : years[years.length - 1];
+  if(!people.length || !years.length){ box.innerHTML = '<div class="pobr-empty">Tidak ada personel yang cocok.</div>'; return; }
+  const dateIdx = {};
+  pobrData.dates.forEach((d,i) => { if(d) dateIdx[d] = i; });
+  const isCal = Y.view === 'cal';
+  const person = people.find(p => p.name === Y.person) || people[0];
+  if(isCal) Y.person = person.name;
+
+  const yearTotal = {1:0,2:0,3:0,4:0};
+  if(isCal) for(let m = 0; m < 12; m++){ const r = pobrMonthStat(person, dateIdx, Y.year, m); [1,2,3,4].forEach(k => yearTotal[k] += r[k]); }
+  const chips = [1,2,3,4].map(k => {
+    const st = POBR_STATUS_MAP[k], on = isCal ? Y.only === k : Y.metric === k;
+    return `<button type="button" class="poby-chip ${on?'on':''}" data-yk="${k}" aria-pressed="${on}" style="background:${st.bg};color:${st.fg};">${st.label}${isCal ? ' ' + yearTotal[k] + ' hari' : ''}</button>`;
+  }).join('');
+  const yearSel = `<select data-ysel="year" aria-label="Tahun">${years.map(y => `<option value="${y}" ${y===Y.year?'selected':''}>${y}</option>`).join('')}</select>`;
+  const personSel = isCal ? `<select data-ysel="person" aria-label="Personel">${people.map(p => `<option ${p===person?'selected':''} value="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`).join('')}</select>` : '';
+  const bar = `<div class="poby-bar">${isCal ? '<button type="button" data-yback="1">← Rekap</button>' : ''}${chips}<span class="poby-right">${personSel}${yearSel}</span></div>`;
+
+  let body, info;
+  if(!isCal){
+    const k = Y.metric, st = POBR_STATUS_MAP[k];
+    let partial = false;
+    const rows = people.map(p => {
+      let total = 0, any = false;
+      const cells = POBR_MON_ID.map((mn, m) => {
+        const r = pobrMonthStat(p, dateIdx, Y.year, m);
+        const isPart = r.filled > 0 && r.filled < r.total;
+        if(isPart) partial = true;
+        if(r.filled){ any = true; total += r[k]; }
+        const tip = r.filled ? `${p.name}, ${mn} ${Y.year}: ${r[k]} hari ${st.label} (jadwal terisi ${r.filled} dari ${r.total} hari)` : `${p.name}, ${mn} ${Y.year}: belum ada jadwal`;
+        const cls = (r.filled ? '' : 'empty') + (Y.year === nowY && m === nowM ? ' now' : '');
+        return `<td><button type="button" class="${cls}" data-yp="${escapeHtml(p.name)}" title="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}"${r.filled ? ` style="background:${st.bg};color:${st.fg};"` : ''}>${r.filled ? r[k] + (isPart ? '*' : '') : '–'}</button></td>`;
+      }).join('');
+      return `<tr><td class="poby-nm">${escapeHtml(p.name)}</td>${cells}<td><b>${any ? total : '–'}</b></td></tr>`;
+    }).join('');
+    body = `<table class="poby-tb poby-rc"><thead><tr><th class="poby-nm">Personel (hari ${st.label})</th>${POBR_MON_ID.map(m => `<th>${m}</th>`).join('')}<th>Total</th></tr></thead><tbody>${rows}</tbody></table>`;
+    info = 'Klik angka untuk membuka kalender personel. – = belum ada jadwal.' + (partial ? ' * = jadwal bulan itu belum lengkap.' : '');
+  } else {
+    let rows = '';
+    for(let m = 0; m < 12; m++){
+      rows += `<tr><td class="poby-nm">${POBR_MON_ID[m]}</td>`;
+      for(let d = 1; d <= 31; d++){
+        if(d > pobrDaysIn(Y.year, m)){ rows += '<td></td>'; continue; }
+        const iso = pobrIsoOf(Y.year, m, d), i = dateIdx[iso];
+        const v = i === undefined ? 0 : (person.statuses[i] || 0);
+        const st = POBR_STATUS_MAP[v] || POBR_STATUS_MAP[0];
+        const tip = `${POBR_DAY_ID[new Date(Y.year, m, d).getDay()]}, ${d} ${POBR_MON_ID[m]} ${Y.year}: ${v ? st.label : 'belum ada jadwal'}`;
+        const cls = (v ? '' : 'empty') + (Y.only && Y.only !== v ? ' dim' : '') + (iso === todayIso ? ' now' : '');
+        const short = v === 4 ? 'L' : (v ? st.label : '');
+        rows += `<td><div class="poby-day ${cls}" data-ytip="${tip}" title="${tip}"${v ? ` style="background:${st.bg};color:${st.fg};"` : ''}>${short}</div></td>`;
+      }
+      rows += '</tr>';
+    }
+    body = `<table class="poby-tb poby-cal"><thead><tr><th class="poby-mh"></th>${Array.from({length:31}, (_,i) => `<th>${i+1}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
+    info = 'Ketuk kotak untuk melihat tanggal. L = Leave, kotak putus-putus = belum ada jadwal. Klik status di atas untuk menyorot.';
+  }
+  box.innerHTML = bar + `<div class="poby-scroll">${body}</div><div class="poby-info">${info}</div>`;
+}
+function pobrBindYear(){
+  const box = document.getElementById('pobrYearPanel');
+  if(!box || box.dataset.bound) return;
+  box.dataset.bound = '1';
+  const redraw = () => pobrRenderYear(((document.getElementById('pobrSearchInput')||{}).value || '').toLowerCase().trim());
+  box.addEventListener('change', e => {
+    const k = e.target.dataset.ysel; if(!k) return;
+    pobrYearState[k] = k === 'year' ? +e.target.value : e.target.value;
+    redraw();
+  });
+  box.addEventListener('click', e => {
+    const tip = e.target.closest('[data-ytip]');
+    if(tip){ box.querySelector('.poby-info').textContent = tip.dataset.ytip; return; }
+    const b = e.target.closest('button'); if(!b) return;
+    if(b.dataset.yk){
+      const k = +b.dataset.yk;
+      if(pobrYearState.view === 'cal') pobrYearState.only = pobrYearState.only === k ? 0 : k;
+      else pobrYearState.metric = k;
+    } else if(b.dataset.yp !== undefined){ pobrYearState.view = 'cal'; pobrYearState.person = b.dataset.yp; pobrYearState.only = 0; }
+    else if(b.dataset.yback){ pobrYearState.view = 'recap'; }
+    else return;
+    redraw();
+  });
+}
+
 function pobrRenderTable(filterQ){
   if(!pobrData) return;
+  const yearPanel = document.getElementById('pobrYearPanel');
+  const tableWrap = document.querySelector('#pobrTable') && document.getElementById('pobrTable').parentElement;
+  const isYear = pobrMode === 'year';
+  if(yearPanel) yearPanel.hidden = !isYear;
+  if(tableWrap) tableWrap.hidden = isYear;
+  if(isYear){ pobrBindYear(); pobrRenderYear(filterQ); return; }
   const table = document.getElementById('pobrTable');
   if(!table) return;
   const [start, end] = pobrGetRangeIdx();
