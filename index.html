@@ -15646,6 +15646,14 @@ aside{padding:12px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .km text{fill:#fff;stroke:#000;paint-order:stroke;stroke-linejoin:round;font-weight:500}
 .bdw{padding:4px 12px 12px;border-top:1px solid var(--border,#DCE1DD)}
 @container (max-width:760px){.gs,.gp{width:190px}}
+.km,.ic{transition:opacity .2s}
+svg.fo .km{opacity:.3}
+svg.fo .ic{opacity:.4}
+.ftip{position:absolute;z-index:7;pointer-events:none;background:#202124;color:#fff;border-radius:6px;padding:6px 9px;font-size:11px;line-height:1.45;white-space:nowrap}
+.ftip[hidden]{display:none}
+.fls .fr[data-hv]{background:#f1f3f4}
+.fls .ch{width:100%;justify-content:flex-start;border:0;border-radius:6px;padding:5px 6px;background:none;font-size:12px;color:#202124}
+.fls .ch[aria-pressed=true]{background:#e8f0fe;font-weight:500}
 .fc{cursor:pointer}
 .fc text{pointer-events:none;font-weight:500}
 .pop.fcard{right:56px;left:auto;top:10px;width:236px}
@@ -15674,7 +15682,7 @@ const LDR_MAP_HTML = `<div class="app">
 <div class="gs"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Cari GCP, contoh 45 atau GCP-45" aria-label="Cari GCP"></div>
 <div class="gp" id="gp"><button type="button" class="gh" data-gp="1" aria-expanded="true">Lapisan dan filter<span aria-hidden="true">&#9662;</span></button><div class="gb"><div class="fls" id="fls"></div><div class="row" id="chips" role="group" aria-label="Filter status"></div><div class="row" id="areas" role="group" aria-label="Fokus area"></div></div></div>
 <div class="zb"><button type="button" data-z="in" aria-label="Perbesar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-z="out" aria-label="Perkecil"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button type="button" data-z="fit" aria-label="Tampilkan semua" title="Tampilkan semua"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></button></div>
-<div class="hint" id="hint">Geser untuk menggeser · roda mouse, cubit 2 jari, atau klik ganda untuk zoom</div><div class="pop" id="pop" hidden></div><div class="pop fcard" id="fcard" hidden></div><div class="toast" id="toast" hidden></div><div class="tip" id="tip" hidden></div>
+<div class="hint" id="hint">Geser untuk menggeser · roda mouse, cubit 2 jari, atau klik ganda untuk zoom</div><div class="pop" id="pop" hidden></div><div class="pop fcard" id="fcard" hidden></div><div class="ftip" id="ftip" hidden></div><div class="toast" id="toast" hidden></div><div class="tip" id="tip" hidden></div>
 <div class="sb"><span id="co">&nbsp;</span><span class="sp"></span><span>Citra Google Earth · Data SIO, NOAA, U.S. Navy, NGA, GEBCO · Image &copy; 2026 Maxar Technologies, Airbus</span><span class="sc"><span id="sl"></span><i id="sbar"></i></span></div></div></div>
 <div id="info" style="display:none"></div></div>
 <div class="bdw"><div class="bd" id="bd"></div></div></div>`;
@@ -15691,7 +15699,7 @@ function ldrCreateMap(root){
   el('image', { href: LDR_MAP_IMG, x: 0, y: 0, width: W, height: H }, svg);
   gFl = el('g', { 'class': 'fl' }, svg);
   gKm = el('g', { 'class': 'km' }, svg);
-  gIc = el('g', {}, svg);
+  gIc = el('g', { 'class': 'ic' }, svg);
   var PIN = 'M0 0C-4-6-8-9-8-14a8 8 0 1 1 16 0C8-9 4-6 0 0z';
   var GL = ['M-2.2-16.2l4.4 4.4M2.2-16.2l-4.4 4.4', 'M-2.6-14h.01M0-14h.01M2.6-14h.01', 'M-2.4-14l1.8 2 3.4-4'];
   G.forEach(function(g){
@@ -15715,7 +15723,8 @@ function ldrCreateMap(root){
     var s = vpSize(), h = cam.w * s.h / s.w;
     svg.setAttribute('viewBox', cam.x.toFixed(2) + ' ' + cam.y.toFixed(2) + ' ' + cam.w.toFixed(2) + ' ' + h.toFixed(2));
     var k = cam.w / s.w, zoom = W / cam.w;
-    svg.setAttribute('class', zoom >= 2.4 || gclOn ? 'zl' : '');
+    svg.setAttribute('class', (zoom >= 2.4 || gclOn ? 'zl' : '') + (ffo && fsel ? ' fo' : ''));
+    curK = k;
     scaleBar(k);
     drawKm(k, base / cam.w);
     drawFlights(k);
@@ -15731,7 +15740,8 @@ function ldrCreateMap(root){
   }
   var FLT = [{ id: 1, a: 1, b: 1.5 }, { id: 2, a: 1.5, b: 5.5 }, { id: 3, a: 5.5, b: 9.5 }, { id: 4, a: 9.5, b: 14 }];
   var FSN = ['Belum terbang', 'Sedang terbang', 'Selesai'], FSC = ['#8a949b', '#f08a00', '#1f9d57'];
-  var fs = { 1: 0, 2: 0, 3: 0, 4: 0 }, fmeta = {}, fbusy = {}, fsel = null, fsim = null;
+  var fs = { 1: 0, 2: 0, 3: 0, 4: 0 }, fmeta = {}, fbusy = {}, fsel = null, fsim = null, fhov = null, ffo = true, fan = true, foff = 0, curK = 1;
+  var BC = ['#e8eaed', '#ff9100', '#00d26a'];
   var TRK = LDR_KM.filter(function(r){ return r[1].indexOf('P7') < 0 && r[0] <= 14.5; }).sort(function(p, q){ return p[0] - q[0]; }).map(function(r){ return { v: r[0], x: r[2], y: r[3] }; });
   if(TRK.length > 1 && TRK[0].v > 1){ var t0 = TRK[0], t1 = TRK[1], tf = (1 - t0.v) / (t1.v - t0.v); TRK.unshift({ v: 1, x: t0.x + (t1.x - t0.x) * tf, y: t0.y + (t1.y - t0.y) * tf }); }
   function trkAt(v){
@@ -15742,26 +15752,45 @@ function ldrCreateMap(root){
   function fkm(v){ return String(+v.toFixed(2)).replace('.', ','); }
   function fstr(p){ return p.map(function(q){ return q.x.toFixed(1) + ',' + q.y.toFixed(1); }).join(' '); }
   function drawFlights(k){
-    var o = '';
+    var o = '', ord = FLT.filter(function(f){ return f.id !== fsel && f.id !== fhov; });
+    if(fhov && fhov !== fsel) ord.push(FLT[fhov - 1]);
+    if(fsel) ord.push(FLT[fsel - 1]);
+    ord.forEach(function(f){
+      var pts = fstr(trkSub(f.a, f.b)), c = BC[fs[f.id]], on = fsel === f.id, hv = fhov === f.id, wd = (on ? 30 : hv ? 28 : 24) * k, op = fsel && !on ? .4 : 1;
+      o += '<g class="fc" data-fl="' + f.id + '" opacity="' + op + '">' +
+        '<polyline points="' + pts + '" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="' + (wd + 5 * k).toFixed(3) + '" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<polyline points="' + pts + '" fill="none" stroke="' + c + '" stroke-opacity="' + (fs[f.id] === 0 ? .55 : .92) + '" stroke-width="' + wd.toFixed(3) + '" stroke-linecap="round" stroke-linejoin="round"/>';
+      if(fs[f.id] === 1) o += '<polyline class="flow" points="' + pts + '" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="' + (4 * k).toFixed(3) + '" stroke-linecap="round" stroke-dasharray="' + (10 * k).toFixed(3) + ' ' + (14 * k).toFixed(3) + '" stroke-dashoffset="' + (foff * k).toFixed(3) + '"/>';
+      else if(fs[f.id] === 2) o += '<polyline points="' + pts + '" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="' + (2.5 * k).toFixed(3) + '" stroke-linecap="round"/>';
+      else o += '<polyline points="' + pts + '" fill="none" stroke="#5f6368" stroke-opacity=".8" stroke-width="' + (3 * k).toFixed(3) + '" stroke-linecap="round" stroke-dasharray="' + (6 * k).toFixed(3) + ' ' + (8 * k).toFixed(3) + '"/>';
+      o += '</g>';
+    });
     FLT.forEach(function(f){
-      var p = trkSub(f.a, f.b), c = FSC[fs[f.id]], on = fsel === f.id, pts = fstr(p), m = trkAt((f.a + f.b) / 2), lw = 64 * k, lh = 18 * k;
-      o += '<g class="fc" data-fl="' + f.id + '"><polyline points="' + pts + '" fill="none" stroke="' + c + '" stroke-opacity="' + (fs[f.id] ? .45 : .3) + '" stroke-width="' + ((on ? 20 : 15) * k).toFixed(3) + '" stroke-linecap="round" stroke-linejoin="round"/>' +
-        '<polyline points="' + pts + '" fill="none" stroke="' + c + '" stroke-width="' + ((on ? 3.2 : 2.2) * k).toFixed(3) + '"' + (fs[f.id] === 0 ? ' stroke-dasharray="' + (6 * k).toFixed(3) + ' ' + (4 * k).toFixed(3) + '"' : '') + ' stroke-linecap="round" stroke-linejoin="round"/>';
-      [p[0], p[p.length - 1]].forEach(function(q){ o += '<circle cx="' + q.x.toFixed(1) + '" cy="' + q.y.toFixed(1) + '" r="' + (3.2 * k).toFixed(3) + '" fill="#fff" stroke="' + c + '" stroke-width="' + (1.6 * k).toFixed(3) + '"/>'; });
-      o += '<g transform="translate(' + (m.x - 14 * k - lw).toFixed(1) + ' ' + m.y.toFixed(1) + ')"><rect x="0" y="' + (-lh / 2).toFixed(3) + '" width="' + lw.toFixed(3) + '" height="' + lh.toFixed(3) + '" rx="' + (9 * k).toFixed(3) + '" fill="' + c + '"/><text x="' + (lw / 2).toFixed(3) + '" y="' + (4 * k).toFixed(3) + '" text-anchor="middle" font-size="' + (11 * k).toFixed(3) + '" fill="#fff">Flight ' + f.id + '</text></g></g>';
+      var c = BC[fs[f.id]], op = fsel && f.id !== fsel ? .5 : 1, p = trkSub(f.a, f.b), m = trkAt((f.a + f.b) / 2), w = 78;
+      [p[0], p[p.length - 1]].forEach(function(q){ o += '<g opacity="' + op + '" transform="translate(' + q.x.toFixed(1) + ' ' + q.y.toFixed(1) + ') scale(' + k.toFixed(4) + ')" pointer-events="none"><circle r="7" fill="#fff" stroke="#202124" stroke-width="2"/><circle r="3.4" fill="' + (fs[f.id] === 0 ? '#9aa0a6' : c) + '"/></g>'; });
+      var ic = fs[f.id] === 2 ? 'M-4 0l3 3 5-6' : fs[f.id] === 1 ? 'M-3-4l7 4-7 4z' : 'M-4 0h8';
+      o += '<g class="fc" data-fl="' + f.id + '" opacity="' + op + '" transform="translate(' + (m.x - 18 * k - w * k).toFixed(1) + ' ' + m.y.toFixed(1) + ') scale(' + k.toFixed(4) + ')"><rect x="0" y="-11" width="' + w + '" height="22" rx="11" fill="#202124" stroke="' + c + '" stroke-width="2"/><g transform="translate(12 0)"><path d="' + ic + '" fill="' + (fs[f.id] === 1 ? c : 'none') + '" stroke="' + c + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><text x="' + (w / 2 + 6) + '" y="4" text-anchor="middle" font-size="11" font-weight="500" fill="#fff">Flight ' + f.id + '</text></g>';
     });
     if(fsim){
-      var q = fsim.pos, r = ['-8,-8', '8,-8', '-8,8', '8,8'];
-      o += '<g transform="translate(' + q.x.toFixed(1) + ' ' + q.y.toFixed(1) + ') scale(' + k.toFixed(4) + ')" pointer-events="none"><circle r="15" fill="#1a73e8" fill-opacity=".25"/><path d="M-8-8L8 8M8-8L-8 8" stroke="#fff" stroke-width="2" stroke-linecap="round"/>' +
-        r.map(function(c){ var a = c.split(','); return '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="4" fill="#1a73e8" stroke="#fff" stroke-width="1.5"/>'; }).join('') + '<circle r="4.5" fill="#fff" stroke="#1a73e8" stroke-width="2"/></g>';
+      var q = fsim.pos, r = ['-9,-9', '9,-9', '-9,9', '9,9'];
+      o += '<g transform="translate(' + q.x.toFixed(1) + ' ' + q.y.toFixed(1) + ') scale(' + k.toFixed(4) + ')" pointer-events="none"><circle r="17" fill="#fff" fill-opacity=".9" stroke="#1a73e8" stroke-width="2"/><path d="M-9-9L9 9M9-9L-9 9" stroke="#1a73e8" stroke-width="2.4" stroke-linecap="round"/>' +
+        r.map(function(c){ var a = c.split(','); return '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="4.5" fill="#1a73e8"/>'; }).join('') + '<circle r="4.5" fill="#202124"/></g>';
     }
     gFl.innerHTML = o;
   }
+  function flightTip(f, x, y){
+    var t = $('#ftip'); if(!f){ t.hidden = true; return; }
+    t.innerHTML = '<b>Flight ' + f.id + '</b> · ' + FSN[fs[f.id]] + '<br>KM ' + fkm(f.a) + ' - ' + fkm(f.b) + ' · ' + fkm(f.b - f.a) + ' km';
+    t.hidden = false; var r = vp.getBoundingClientRect(); t.style.left = Math.max(4, Math.min(x - r.left + 14, r.width - 170)) + 'px'; t.style.top = (y - r.top + 14) + 'px';
+  }
+  function setHover(id){ if(id === fhov) return; fhov = id; drawFlights(curK); renderFlights(); }
+  (function loop(){ foff -= .6; if(fan && !document.hidden && gFl.isConnected){ var fl = gFl.querySelectorAll('.flow'); for(var i = 0; i < fl.length; i++) fl[i].setAttribute('stroke-dashoffset', (foff * curK).toFixed(3)); } requestAnimationFrame(loop); })();
   function renderFlights(){
     var tot = 0, done = 0, run = 0, h = '';
     FLT.forEach(function(f){ var L = f.b - f.a; tot += L; if(fs[f.id] === 2) done += L; else if(fs[f.id] === 1) run += L; });
     h += '<div class="fh"><span>Flight drone</span><span>' + fkm(done) + ' dari ' + fkm(tot) + ' km</span></div><div class="fb"><i style="width:' + done / tot * 100 + '%;background:' + FSC[2] + '"></i><i style="width:' + run / tot * 100 + '%;background:' + FSC[1] + '"></i></div>';
-    FLT.forEach(function(f){ h += '<button type="button" class="fr" data-fpick="' + f.id + '" aria-pressed="' + (fsel === f.id) + '"><span class="sw" style="background:' + FSC[fs[f.id]] + '"></span><b>Flight ' + f.id + '</b><span class="bd" style="background:' + FSC[fs[f.id]] + '">' + FSN[fs[f.id]] + '</span><small>KM ' + fkm(f.a) + ' - ' + fkm(f.b) + ' \u00B7 ' + fkm(f.b - f.a) + ' km</small></button>'; });
+    FLT.forEach(function(f){ h += '<button type="button" class="fr" data-fpick="' + f.id + '" aria-pressed="' + (fsel === f.id) + '"' + (fhov === f.id ? ' data-hv="1"' : '') + '><span class="sw" style="background:' + FSC[fs[f.id]] + '"></span><b>Flight ' + f.id + '</b><span class="bd" style="background:' + FSC[fs[f.id]] + '">' + FSN[fs[f.id]] + '</span><small>KM ' + fkm(f.a) + ' - ' + fkm(f.b) + ' \u00B7 ' + fkm(f.b - f.a) + ' km</small></button>'; });
+    h += '<button type="button" class="ch" data-l="ffo" aria-pressed="' + ffo + '">Fokus flight (redupkan GCP)</button><button type="button" class="ch" data-l="fan" aria-pressed="' + fan + '">Animasi arah</button>';
     $('#fls').innerHTML = h;
     var c = $('#fcard'), f = fsel && FLT[fsel - 1];
     if(!f){ c.hidden = true; c.innerHTML = ''; return; }
@@ -15993,6 +16022,8 @@ function ldrCreateMap(root){
     var b = e.target.closest('button'); if(!b || !root.contains(b)) return; var d = b.dataset;
     if(d.l === 'km'){ kmOn = !kmOn; render(); }
     else if(d.l === 'gcl'){ gclOn = !gclOn; render(); }
+    else if(d.l === 'ffo'){ ffo = !ffo; render(); }
+    else if(d.l === 'fan'){ fan = !fan; render(); }
     else if(d.gp){ var gp = $('#gp'); gpOn = gp.classList.contains('off'); gp.classList.toggle('off', !gpOn); b.setAttribute('aria-expanded', String(gpOn)); }
     else if(d.f !== undefined){ flt = d.f === 'all' ? null : +d.f; render(); }
     else if(d.a !== undefined){ area = d.a; render(); if(area === 'all') fit(); else zoomTo(G.filter(function(g){ return g.grp === area; }), 280); }
@@ -16016,7 +16047,11 @@ function ldrCreateMap(root){
     if(m){ var n = +m[1]; g = byId[n <= 25 ? 'GCP' + ('0' + n).slice(-2) : 'GCP-' + n]; }
     if(g){ this.setCustomValidity(''); pick(g.id, true); } else { this.value = ''; this.placeholder = 'GCP tidak ditemukan'; }
   });
+  root.addEventListener('mouseover', function(e){ var b = e.target.closest && e.target.closest('[data-fpick]'); if(b) setHover(+b.dataset.fpick); });
+  root.addEventListener('mouseout', function(e){ var b = e.target.closest && e.target.closest('[data-fpick]'); if(b && !(e.relatedTarget && b.contains(e.relatedTarget))) setHover(null); });
+  vp.addEventListener('pointerleave', function(){ setHover(null); flightTip(null); });
   vp.addEventListener('pointermove', function(e){
+    if(!moved && !(e.buttons && e.pointerType !== 'mouse')){ var fg = e.target.closest && e.target.closest('.fc'), fid = fg ? +fg.dataset.fl : null; setHover(fid); flightTip(fid ? FLT[fid - 1] : null, e.clientX, e.clientY); } else flightTip(null);
     var r = vp.getBoundingClientRect(), k = cam.w / r.width, c = pxLL(cam.x + (e.clientX - r.left) * k, cam.y + (e.clientY - r.top) * k);
     $('#co').textContent = '\u2248 ' + dms(c.lat, 'N', 'S') + ' ' + dms(c.lon, 'E', 'W');
   });
