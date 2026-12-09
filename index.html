@@ -15488,7 +15488,7 @@ const PJX_LIDAR = {
     '- Jalan hauling jalur menerus KM 1,25 s.d. KM 30 (sekitar 28,8 km) dalam 8 blok terbang 4km-1 s.d. 4km-8, ditambah blok B1 di KM 28 s.d. 30.',
     '- 57 titik GCP: GCP01 s.d. GCP25 di area ROM, GCP-26 s.d. GCP-57 berpasangan di sepanjang jalan hauling. Titik kontrol tambahan BM01 dan BM02.',
     'Status awal: GCP-32 dan GCP-33 (KM 24) serta GCP-38 dan GCP-39 (KM 18) sudah selesai diambil datanya per 7 Des 2026.',
-    'Status per GCP (merah belum, orange on progress, hijau sudah dibuat) diubah di peta di bawah dan tersimpan di server.',
+    'Status per GCP (merah Not started, orange In progress, hijau Completed) diubah di peta di bawah dan tersimpan di server.',
     'Catatan peta: latar adalah snapshot Google Earth (Imagery 26 Sep 2026). Posisi icon dikalibrasi dari pin di snapshot, selisih beberapa piksel, bukan hasil ukur survey.'
   ].join('\n'),
   ms: [
@@ -15629,7 +15629,7 @@ aside{padding:12px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .sb .sp{flex:1}
 .sb .sc{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1}
 .sb .sc i{display:block;height:4px;border:1.5px solid #fff;border-top:0;margin-top:1px}
-.hint{bottom:32px}
+.hint{bottom:32px;max-width:232px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .toast{bottom:32px}
 .pop{width:236px;border:0;border-radius:8px;background:#fff;color:#202124;box-shadow:0 2px 8px #0009;padding:12px}
 .pop h2{font-size:16px;font-weight:500;padding-right:22px}
@@ -15672,17 +15672,62 @@ svg.fo .ic{opacity:.4}
 .fls .fr small{grid-column:2/4;color:#5f6368;font-size:11px;white-space:nowrap}
 .fls .fr .bd{font-size:10px;padding:2px 7px;border-radius:10px;color:#fff;white-space:nowrap}
 .fls{border-bottom:1px solid #e8eaed;padding-bottom:4px;margin-bottom:2px}
+.cap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px 16px;border-bottom:1px solid var(--border,#DCE1DD)}
+@container (max-width:640px){.cap{grid-template-columns:1fr}.rail{left:10px;bottom:64px}}
+.ccard{background:var(--surface,#fff);border:1px solid var(--border,#DCE1DD);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;min-width:0}
+.ctop{display:flex;align-items:center;gap:14px;height:76px}
+.ctop>div{min-width:0}
+.ctop svg{flex:none;width:76px;height:76px}
+.cttl{font-size:12px;color:var(--text-secondary,#5B6B70);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbig{font-size:15px;font-weight:600;margin-top:2px;white-space:nowrap}
+.csub{font-size:13px;color:var(--text-secondary,#5B6B70);margin-top:2px}
+.cb{display:flex;gap:3px;height:12px;margin:14px 0 4px}
+.cs{position:relative;height:100%;border-radius:3px;background:#e3e6e8;overflow:hidden;border:0;padding:0;min-width:4px}
+.cs i{position:absolute;left:0;top:0;bottom:0;display:block;transition:width .5s}
+.cs.on{outline:2px solid #1a73e8;outline-offset:1px}
+.cx{display:flex;gap:3px;font-size:11px;color:var(--text-secondary,#5B6B70);height:16px;line-height:16px;margin-bottom:6px}
+.cx span{text-align:center;overflow:hidden;white-space:nowrap;min-width:4px}
+.csp{flex:1}
+.cl{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--border,#DCE1DD);margin-top:10px}
+.cl button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 8px 6px;border:0;border-radius:0;background:none;text-align:left}
+.cl button+button{border-left:1px solid var(--border,#DCE1DD)}
+.cl button:hover{background:#f1f3f4}
+.cl button.on{background:#e8f0fe}
+.cl .l{font-size:12px;color:var(--text-secondary,#5B6B70);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.cl .l b{width:8px;height:8px;border-radius:50%;display:inline-block}
+.cl .n{font-size:22px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.cdt{font-size:13px;color:var(--text-secondary,#5B6B70);background:var(--surface-alt,#EEF1EE);border-radius:8px;padding:0 10px;margin-top:8px;height:36px;display:flex;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail{position:absolute;left:250px;right:60px;bottom:34px;z-index:4;display:flex;align-items:center;gap:10px;background:#fffffff2;color:#202124;border-radius:8px;box-shadow:0 1px 4px #0008;padding:8px 12px}
+.rail .rp{flex:none;border:1px solid #dadce0;background:#fff;border-radius:14px;padding:4px 10px;font-size:12px;color:#1a73e8;white-space:nowrap}
+.rail .rt{flex:1;min-width:0}
+.rail .rl{display:flex;gap:3px;font-size:10px;color:#5f6368;height:13px;line-height:13px}
+.rail .rl span{text-align:center;min-width:4px;overflow:hidden}
+.rail .rb{position:relative;display:flex;gap:3px;height:12px;margin:2px 0}
+.rail .rs{position:relative;height:100%;padding:0;border:0;border-radius:3px;background:#e3e6e8;overflow:hidden;min-width:4px}
+.rail .rs i{position:absolute;left:0;top:0;bottom:0;display:block}
+.rail .rs:hover,.rail .rs[data-hv]{outline:2px solid #1a73e8;outline-offset:1px}
+.rail .rs[aria-pressed=true]{outline:2px solid #202124;outline-offset:1px}
+.rail .rb u{position:absolute;top:-3px;bottom:-3px;width:2px;background:#202124;pointer-events:none;text-decoration:none}
+.rail .rk{position:relative;height:11px;font-size:9px;color:#5f6368}
+.rail .rk em{position:absolute;transform:translateX(-50%);font-style:normal}
+.pop .sg button{font-size:10.5px;white-space:nowrap;gap:4px}
+.pop.fcard .sg button{padding:5px 1px;font-size:10px;gap:0}
+.pop.fcard .sg button[aria-pressed=true]{padding:5px 1px}
+.pop.fcard .sg button i{display:none}
+.pop .pr{margin:8px 0 0;font-size:12px;color:#5f6368}
+.pop .pr div{display:flex;justify-content:space-between;margin-bottom:2px}
+.pop .pr input{width:100%;accent-color:#f08a00}
 `;
 const LDR_MAP_HTML = `<div class="app">
 <header><div><h1>Peta GCP Survey Plan BIB 2026</h1><small>Klik icon GCP untuk melihat detail dan mengubah status. Status tersimpan di server.</small></div>
-<div class="pg" id="pg" aria-live="polite"></div></header>
+</header><div class="cap" id="cap" aria-live="polite"></div>
 <div class="msg" id="msg" role="status" hidden></div>
 <div class="main"><div class="left">
 <div class="vp" id="vp"><svg id="svg" role="img" aria-label="Peta lokasi GCP di atas citra Google Earth"></svg>
 <div class="gs"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Cari GCP, contoh 45 atau GCP-45" aria-label="Cari GCP"></div>
 <div class="gp" id="gp"><button type="button" class="gh" data-gp="1" aria-expanded="true">Lapisan dan filter<span aria-hidden="true">&#9662;</span></button><div class="gb"><div class="fls" id="fls"></div><div class="row" id="chips" role="group" aria-label="Filter status"></div><div class="row" id="areas" role="group" aria-label="Fokus area"></div></div></div>
 <div class="zb"><button type="button" data-z="in" aria-label="Perbesar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-z="out" aria-label="Perkecil"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button type="button" data-z="fit" aria-label="Tampilkan semua" title="Tampilkan semua"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></button></div>
-<div class="hint" id="hint">Geser untuk menggeser · roda mouse, cubit 2 jari, atau klik ganda untuk zoom</div><div class="pop" id="pop" hidden></div><div class="pop fcard" id="fcard" hidden></div><div class="ftip" id="ftip" hidden></div><div class="toast" id="toast" hidden></div><div class="tip" id="tip" hidden></div>
+<div class="rail" id="rail"></div><div class="hint" id="hint">Geser untuk menggeser · roda mouse, cubit 2 jari, atau klik ganda untuk zoom</div><div class="pop" id="pop" hidden></div><div class="pop fcard" id="fcard" hidden></div><div class="ftip" id="ftip" hidden></div><div class="toast" id="toast" hidden></div><div class="tip" id="tip" hidden></div>
 <div class="sb"><span id="co">&nbsp;</span><span class="sp"></span><span>Citra Google Earth · Data SIO, NOAA, U.S. Navy, NGA, GEBCO · Image &copy; 2026 Maxar Technologies, Airbus</span><span class="sc"><span id="sl"></span><i id="sbar"></i></span></div></div></div>
 <div id="info" style="display:none"></div></div>
 <div class="bdw"><div class="bd" id="bd"></div></div></div>`;
@@ -15690,7 +15735,7 @@ function ldrCreateMap(root){
   var D = LDR_DATA, W = D.W, H = D.H, NS = 'http://www.w3.org/2000/svg';
   var G = D.g.map(function(a){ return { id: a[0], name: a[1], x: a[2], y: a[3], lon: a[4], lat: a[5], grp: a[6], blok: a[7] }; });
   var byId = {}; G.forEach(function(g){ byId[g.id] = g; });
-  var STN = ['Belum', 'On progress', 'Sudah dibuat'], STC = ['#d92d2d', '#f08a00', '#1f9d57'];
+  var STN = ['Not started', 'In progress', 'Completed'], STC = ['#d92d2d', '#f08a00', '#1f9d57'];
   var st = {}, meta = {}, busy = {}, ready = false, loading = null, loadedAt = 0, writes = 0, sel = null, flt = null, area = 'all';
   G.forEach(function(g){ st[g.id] = LDR_SEED[g.id] || 0; });
   var $ = function(s){ return root.querySelector(s); };
@@ -15728,6 +15773,7 @@ function ldrCreateMap(root){
     scaleBar(k);
     drawKm(k, base / cam.w);
     drawFlights(k);
+    gIc.style.display = pnOn ? '' : 'none';
     positionPop();
     G.forEach(function(g){
       var p = pins[g.id], on = sel === g.id, vis = flt === null || st[g.id] === flt;
@@ -15739,9 +15785,9 @@ function ldrCreateMap(root){
     });
   }
   var FLT = [{ id: 1, a: 1, b: 1.5 }, { id: 2, a: 1.5, b: 5.5 }, { id: 3, a: 5.5, b: 9.5 }, { id: 4, a: 9.5, b: 14 }];
-  var FSN = ['Belum terbang', 'Sedang terbang', 'Selesai'], FSC = ['#8a949b', '#f08a00', '#1f9d57'];
-  var fs = { 1: 0, 2: 0, 3: 0, 4: 0 }, fmeta = {}, fbusy = {}, fsel = null, fsim = null, fhov = null, ffo = true, fan = true, foff = 0, curK = 1;
-  var BC = ['#e8eaed', '#ff9100', '#00d26a'];
+  var FSN = ['Not started', 'In progress', 'Completed'], FSC = ['#8a949b', '#f08a00', '#1f9d57'];
+  var fs = { 1: 0, 2: 0, 3: 0, 4: 0 }, fp = { 1: 0, 2: 0, 3: 0, 4: 0 }, fdraft = null, fmeta = {}, fbusy = {}, fsel = null, fsim = null, fhov = null, ffo = true, fan = true, foff = 0, curK = 1, ffl = null, flOn = true, pnOn = true, rp = null;
+  var BC = ['#9aa0a6', '#ff9100', '#00d26a'];
   var TRK = LDR_KM.filter(function(r){ return r[1].indexOf('P7') < 0 && r[0] <= 14.5; }).sort(function(p, q){ return p[0] - q[0]; }).map(function(r){ return { v: r[0], x: r[2], y: r[3] }; });
   if(TRK.length > 1 && TRK[0].v > 1){ var t0 = TRK[0], t1 = TRK[1], tf = (1 - t0.v) / (t1.v - t0.v); TRK.unshift({ v: 1, x: t0.x + (t1.x - t0.x) * tf, y: t0.y + (t1.y - t0.y) * tf }); }
   function trkAt(v){
@@ -15749,87 +15795,167 @@ function ldrCreateMap(root){
     return { x: TRK[TRK.length - 1].x, y: TRK[TRK.length - 1].y };
   }
   function trkSub(a, b){ var p = [trkAt(a)]; TRK.forEach(function(q){ if(q.v > a + 1e-9 && q.v < b - 1e-9) p.push({ x: q.x, y: q.y }); }); p.push(trkAt(b)); return p; }
-  function fkm(v){ return String(+v.toFixed(2)).replace('.', ','); }
+  function fkm(v){ return String(+v.toFixed(2)); }
   function fstr(p){ return p.map(function(q){ return q.x.toFixed(1) + ',' + q.y.toFixed(1); }).join(' '); }
+  function pOf(id){ return fdraft && fdraft.id === id ? fdraft.p : (fp[id] || 0); }
+  function pct(id){ return fs[id] === 2 ? 100 : fs[id] === 1 ? pOf(id) : 0; }
+  var SGN = TRK[TRK.length - 1].y - TRK[0].y > 0 ? -1 : 1;
+  function lane(p, d){
+    var n = p.length, out = [], ns = [], i;
+    for(i = 0; i < n - 1; i++){ var dx = p[i + 1].x - p[i].x, dy = p[i + 1].y - p[i].y, L = Math.hypot(dx, dy) || 1; ns.push({ x: dy / L * SGN, y: -dx / L * SGN }); }
+    for(i = 0; i < n; i++){
+      var a = ns[Math.max(0, i - 1)], b = ns[Math.min(ns.length - 1, i)], mx = a.x + b.x, my = a.y + b.y, ml = Math.hypot(mx, my) || 1; mx /= ml; my /= ml;
+      var c = Math.max(.6, mx * b.x + my * b.y);
+      out.push({ x: p[i].x + mx * d / c, y: p[i].y + my * d / c });
+    }
+    return out;
+  }
+  function plen(p){ var c = [0]; for(var i = 1; i < p.length; i++) c.push(c[i - 1] + Math.hypot(p[i].x - p[i - 1].x, p[i].y - p[i - 1].y)); return c; }
+  function ptAt(p, t){ var c = plen(p), L = c[c.length - 1] * Math.max(0, Math.min(1, t)), j = 1; while(j < c.length - 1 && c[j] < L) j++; var u = (L - c[j - 1]) / ((c[j] - c[j - 1]) || 1); return { x: p[j - 1].x + (p[j].x - p[j - 1].x) * u, y: p[j - 1].y + (p[j].y - p[j - 1].y) * u }; }
+  function cutPts(p, t){ t = Math.max(0, Math.min(1, t)); if(t >= 1) return p; var c = plen(p), L = c[c.length - 1] * t, o = [p[0]], j = 1; while(j < c.length && c[j] <= L){ o.push(p[j]); j++; } o.push(ptAt(p, t)); return o; }
+  function droneG(q, k, sc, col){
+    return '<g transform="translate(' + q.x.toFixed(1) + ' ' + q.y.toFixed(1) + ') scale(' + (k * sc).toFixed(4) + ')" pointer-events="none"><circle r="17" fill="#fff" fill-opacity=".92" stroke="' + col + '" stroke-width="2.4"/><path d="M-9-9L9 9M9-9L-9 9" stroke="' + col + '" stroke-width="2.4" stroke-linecap="round"/>' +
+      ['-9,-9', '9,-9', '-9,9', '9,9'].map(function(c){ var a = c.split(','); return '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="4.5" fill="' + col + '"/>'; }).join('') + '<circle r="4.5" fill="#202124"/></g>';
+  }
   function drawFlights(k){
-    var o = '', ord = FLT.filter(function(f){ return f.id !== fsel && f.id !== fhov; });
+    if(!flOn){ gFl.innerHTML = ''; return; }
+    var o = '', lanes = {}, d = 34 * k, ord;
+    FLT.forEach(function(f){ var tp = trkSub(f.a, f.b); lanes[f.id] = { t: tp, l: lane(tp, d) }; });
+    ord = FLT.filter(function(f){ return f.id !== fsel && f.id !== fhov; });
     if(fhov && fhov !== fsel) ord.push(FLT[fhov - 1]);
     if(fsel) ord.push(FLT[fsel - 1]);
     ord.forEach(function(f){
-      var pts = fstr(trkSub(f.a, f.b)), c = BC[fs[f.id]], on = fsel === f.id, hv = fhov === f.id, wd = (on ? 30 : hv ? 28 : 24) * k, op = fsel && !on ? .4 : 1;
-      o += '<g class="fc" data-fl="' + f.id + '" opacity="' + op + '">' +
-        '<polyline points="' + pts + '" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="' + (wd + 5 * k).toFixed(3) + '" stroke-linecap="round" stroke-linejoin="round"/>' +
-        '<polyline points="' + pts + '" fill="none" stroke="' + c + '" stroke-opacity="' + (fs[f.id] === 0 ? .55 : .92) + '" stroke-width="' + wd.toFixed(3) + '" stroke-linecap="round" stroke-linejoin="round"/>';
-      if(fs[f.id] === 1) o += '<polyline class="flow" points="' + pts + '" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="' + (4 * k).toFixed(3) + '" stroke-linecap="round" stroke-dasharray="' + (10 * k).toFixed(3) + ' ' + (14 * k).toFixed(3) + '" stroke-dashoffset="' + (foff * k).toFixed(3) + '"/>';
-      else if(fs[f.id] === 2) o += '<polyline points="' + pts + '" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="' + (2.5 * k).toFixed(3) + '" stroke-linecap="round"/>';
-      else o += '<polyline points="' + pts + '" fill="none" stroke="#5f6368" stroke-opacity=".8" stroke-width="' + (3 * k).toFixed(3) + '" stroke-linecap="round" stroke-dasharray="' + (6 * k).toFixed(3) + ' ' + (8 * k).toFixed(3) + '"/>';
+      var ln = lanes[f.id], s = fs[f.id], on = fsel === f.id, hv = fhov === f.id, w = (on ? 14 : hv ? 13 : 11) * k, pts = fstr(ln.l),
+        op = ffl !== null && s !== ffl ? .25 : 1, tgt = pct(f.id) / 100,
+        eff = rp ? Math.min(tgt, Math.max(0, Math.min(1, (rp.v - f.a) / (f.b - f.a)))) : tgt;
+      o += '<g class="fc" data-fl="' + f.id + '" opacity="' + op + '">';
+      [0, .5, 1].forEach(function(t){ var a = ptAt(ln.t, t), b = ptAt(ln.l, t); o += '<line x1="' + a.x.toFixed(1) + '" y1="' + a.y.toFixed(1) + '" x2="' + b.x.toFixed(1) + '" y2="' + b.y.toFixed(1) + '" stroke="#fff" stroke-opacity=".8" stroke-width="' + (1.4 * k).toFixed(3) + '" stroke-dasharray="' + (3 * k).toFixed(3) + ' ' + (3 * k).toFixed(3) + '"/>'; });
+      o += '<polyline points="' + pts + '" fill="none" stroke="#000" stroke-opacity="0" stroke-width="' + (w + 16 * k).toFixed(3) + '" stroke-linecap="round" stroke-linejoin="round"/>';
+      if(on) o += '<polyline points="' + pts + '" fill="none" stroke="#fff" stroke-opacity=".95" stroke-width="' + (w + 10 * k).toFixed(3) + '" stroke-linecap="round" stroke-linejoin="round"/>';
+      o += '<polyline points="' + pts + '" fill="none" stroke="#000" stroke-opacity=".6" stroke-width="' + (w + 4 * k).toFixed(3) + '" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<polyline points="' + pts + '" fill="none" stroke="' + BC[0] + '" stroke-opacity=".85" stroke-width="' + w.toFixed(3) + '" stroke-linecap="butt" stroke-linejoin="round" stroke-dasharray="' + (7 * k).toFixed(3) + ' ' + (6 * k).toFixed(3) + '"/>';
+      if(eff > 0 && s > 0){
+        var fp2 = fstr(cutPts(ln.l, eff));
+        o += '<polyline points="' + fp2 + '" fill="none" stroke="' + BC[s] + '" stroke-opacity=".95" stroke-width="' + w.toFixed(3) + '" stroke-linecap="round" stroke-linejoin="round"/>';
+        if(s === 1) o += '<polyline class="flow" points="' + fp2 + '" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="' + (3.5 * k).toFixed(3) + '" stroke-linecap="round" stroke-dasharray="' + (9 * k).toFixed(3) + ' ' + (12 * k).toFixed(3) + '" stroke-dashoffset="' + (foff * k).toFixed(3) + '"/>';
+        else o += '<polyline points="' + fp2 + '" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="' + (2.2 * k).toFixed(3) + '" stroke-linecap="round" stroke-linejoin="round"/>';
+      }
       o += '</g>';
+      [0, 1].forEach(function(i){ var q = ln.l[i ? ln.l.length - 1 : 0]; o += '<g opacity="' + op + '" transform="translate(' + q.x.toFixed(1) + ' ' + q.y.toFixed(1) + ') scale(' + k.toFixed(4) + ')" pointer-events="none"><circle r="6" fill="#fff" stroke="#202124" stroke-width="2"/><circle r="2.8" fill="' + (s === 0 ? '#9aa0a6' : BC[s]) + '"/></g>'; });
+      if(s === 1 && !rp && eff > 0) o += '<g opacity="' + op + '">' + droneG(ptAt(ln.l, eff), k, .75, BC[1]) + '</g>';
     });
     FLT.forEach(function(f){
-      var c = BC[fs[f.id]], op = fsel && f.id !== fsel ? .5 : 1, p = trkSub(f.a, f.b), m = trkAt((f.a + f.b) / 2), w = 78;
-      [p[0], p[p.length - 1]].forEach(function(q){ o += '<g opacity="' + op + '" transform="translate(' + q.x.toFixed(1) + ' ' + q.y.toFixed(1) + ') scale(' + k.toFixed(4) + ')" pointer-events="none"><circle r="7" fill="#fff" stroke="#202124" stroke-width="2"/><circle r="3.4" fill="' + (fs[f.id] === 0 ? '#9aa0a6' : c) + '"/></g>'; });
+      var ln = lanes[f.id], c = BC[fs[f.id]], op = ffl !== null && fs[f.id] !== ffl ? .35 : 1, m = ptAt(ln.l, .5), w = 112, pc = pct(f.id);
       var ic = fs[f.id] === 2 ? 'M-4 0l3 3 5-6' : fs[f.id] === 1 ? 'M-3-4l7 4-7 4z' : 'M-4 0h8';
-      o += '<g class="fc" data-fl="' + f.id + '" opacity="' + op + '" transform="translate(' + (m.x - 18 * k - w * k).toFixed(1) + ' ' + m.y.toFixed(1) + ') scale(' + k.toFixed(4) + ')"><rect x="0" y="-11" width="' + w + '" height="22" rx="11" fill="#202124" stroke="' + c + '" stroke-width="2"/><g transform="translate(12 0)"><path d="' + ic + '" fill="' + (fs[f.id] === 1 ? c : 'none') + '" stroke="' + c + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><text x="' + (w / 2 + 6) + '" y="4" text-anchor="middle" font-size="11" font-weight="500" fill="#fff">Flight ' + f.id + '</text></g>';
+      o += '<g class="fc" data-fl="' + f.id + '" opacity="' + op + '" transform="translate(' + (m.x - 16 * k - w * k).toFixed(1) + ' ' + m.y.toFixed(1) + ') scale(' + k.toFixed(4) + ')"><rect x="0" y="-11" width="' + w + '" height="22" rx="11" fill="#202124" stroke="' + c + '" stroke-width="2"/><g transform="translate(12 0)"><path d="' + ic + '" fill="' + (fs[f.id] === 1 ? c : 'none') + '" stroke="' + c + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><text x="' + (w / 2 + 6) + '" y="4" text-anchor="middle" font-size="11" font-weight="500" fill="#fff">Flight ' + f.id + ' · ' + pc + '%</text></g>';
     });
-    if(fsim){
-      var q = fsim.pos, r = ['-9,-9', '9,-9', '-9,9', '9,9'];
-      o += '<g transform="translate(' + q.x.toFixed(1) + ' ' + q.y.toFixed(1) + ') scale(' + k.toFixed(4) + ')" pointer-events="none"><circle r="17" fill="#fff" fill-opacity=".9" stroke="#1a73e8" stroke-width="2"/><path d="M-9-9L9 9M9-9L-9 9" stroke="#1a73e8" stroke-width="2.4" stroke-linecap="round"/>' +
-        r.map(function(c){ var a = c.split(','); return '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="4.5" fill="#1a73e8"/>'; }).join('') + '<circle r="4.5" fill="#202124"/></g>';
-    }
+    if(rp){
+      var rf = FLT.filter(function(f){ return rp.v <= f.b + 1e-9; })[0] || FLT[3];
+      o += droneG(ptAt(lanes[rf.id].l, (rp.v - rf.a) / (rf.b - rf.a)), k, .9, '#1a73e8');
+    } else if(fsim && fsel) o += droneG(ptAt(lanes[fsel].l, fsim.t), k, 1, '#1a73e8');
     gFl.innerHTML = o;
   }
   function flightTip(f, x, y){
     var t = $('#ftip'); if(!f){ t.hidden = true; return; }
-    t.innerHTML = '<b>Flight ' + f.id + '</b> · ' + FSN[fs[f.id]] + '<br>KM ' + fkm(f.a) + ' - ' + fkm(f.b) + ' · ' + fkm(f.b - f.a) + ' km';
-    t.hidden = false; var r = vp.getBoundingClientRect(); t.style.left = Math.max(4, Math.min(x - r.left + 14, r.width - 170)) + 'px'; t.style.top = (y - r.top + 14) + 'px';
+    t.innerHTML = '<b>Flight ' + f.id + '</b> · ' + FSN[fs[f.id]] + (fs[f.id] === 1 ? ' · ' + pct(f.id) + '%' : '') + '<br>KM ' + fkm(f.a) + ' - ' + fkm(f.b) + ' · ' + fkm(f.b - f.a) + ' km';
+    t.hidden = false; var r = vp.getBoundingClientRect(); t.style.left = Math.max(4, Math.min(x - r.left + 14, r.width - 190)) + 'px'; t.style.top = (y - r.top + 14) + 'px';
   }
-  function setHover(id){ if(id === fhov) return; fhov = id; drawFlights(curK); renderFlights(); }
+  function markRail(){ var r = $('#rail'); if(!r) return; var b = r.querySelectorAll('.rs'); for(var i = 0; i < b.length; i++){ if(+b[i].dataset.rs === fhov) b[i].setAttribute('data-hv', '1'); else b[i].removeAttribute('data-hv'); } }
+  function setHover(id){ if(id === fhov) return; fhov = id; drawFlights(curK); renderFlights(); markRail(); }
   (function loop(){ foff -= .6; if(fan && !document.hidden && gFl.isConnected){ var fl = gFl.querySelectorAll('.flow'); for(var i = 0; i < fl.length; i++) fl[i].setAttribute('stroke-dashoffset', (foff * curK).toFixed(3)); } requestAnimationFrame(loop); })();
   function renderFlights(){
-    var tot = 0, done = 0, run = 0, h = '';
-    FLT.forEach(function(f){ var L = f.b - f.a; tot += L; if(fs[f.id] === 2) done += L; else if(fs[f.id] === 1) run += L; });
-    h += '<div class="fh"><span>Flight drone</span><span>' + fkm(done) + ' dari ' + fkm(tot) + ' km</span></div><div class="fb"><i style="width:' + done / tot * 100 + '%;background:' + FSC[2] + '"></i><i style="width:' + run / tot * 100 + '%;background:' + FSC[1] + '"></i></div>';
-    FLT.forEach(function(f){ h += '<button type="button" class="fr" data-fpick="' + f.id + '" aria-pressed="' + (fsel === f.id) + '"' + (fhov === f.id ? ' data-hv="1"' : '') + '><span class="sw" style="background:' + FSC[fs[f.id]] + '"></span><b>Flight ' + f.id + '</b><span class="bd" style="background:' + FSC[fs[f.id]] + '">' + FSN[fs[f.id]] + '</span><small>KM ' + fkm(f.a) + ' - ' + fkm(f.b) + ' \u00B7 ' + fkm(f.b - f.a) + ' km</small></button>'; });
-    h += '<button type="button" class="ch" data-l="ffo" aria-pressed="' + ffo + '">Fokus flight (redupkan GCP)</button><button type="button" class="ch" data-l="fan" aria-pressed="' + fan + '">Animasi arah</button>';
+    var tot = 0, done = 0, h = '';
+    FLT.forEach(function(f){ var L = f.b - f.a; tot += L; done += L * pct(f.id) / 100; });
+    h += '<span class="lbl">Layers</span><button type="button" class="ch" data-l="fl" aria-pressed="' + flOn + '">Flight lanes</button><button type="button" class="ch" data-l="pin" aria-pressed="' + pnOn + '">GCP pins</button>';
+    h += '<div class="fh"><span>Drone flights</span><span>' + fkm(Math.round(done * 10) / 10) + ' of ' + fkm(tot) + ' km</span></div><div class="fb"><i style="width:' + done / tot * 100 + '%;background:' + FSC[2] + '"></i></div>';
+    FLT.forEach(function(f){ h += '<button type="button" class="fr" data-fpick="' + f.id + '" aria-pressed="' + (fsel === f.id) + '"' + (fhov === f.id ? ' data-hv="1"' : '') + '><span class="sw" style="background:' + FSC[fs[f.id]] + '"></span><b>Flight ' + f.id + '</b><span class="bd" style="background:' + FSC[fs[f.id]] + '">' + FSN[fs[f.id]] + '</span><small>KM ' + fkm(f.a) + ' - ' + fkm(f.b) + ' · ' + fkm(f.b - f.a) + ' km' + (fs[f.id] === 1 ? ' · ' + pct(f.id) + '%' : '') + '</small></button>'; });
+    h += '<button type="button" class="ch" data-l="ffo" aria-pressed="' + ffo + '">Focus flight (dim GCP)</button><button type="button" class="ch" data-l="fan" aria-pressed="' + fan + '">Direction animation</button>';
     $('#fls').innerHTML = h;
     var c = $('#fcard'), f = fsel && FLT[fsel - 1];
     if(!f){ c.hidden = true; c.innerHTML = ''; return; }
     c.hidden = false;
-    c.innerHTML = '<button type="button" class="x" data-fclose="1" aria-label="Tutup">&times;</button><h2>Flight ' + f.id + '</h2><div class="s">KM ' + fkm(f.a) + ' sampai KM ' + fkm(f.b) + ' · ' + fkm(f.b - f.a) + ' km</div>' +
-      '<div class="sg" role="group" aria-label="Status Flight ' + f.id + '">' + [0, 1, 2].map(function(v){ return '<button type="button" data-fs="' + v + '" style="--c:' + FSC[v] + '" aria-pressed="' + (fs[f.id] === v) + '"><i></i>' + (v === 0 ? 'Belum' : v === 1 ? 'Terbang' : 'Selesai') + '</button>'; }).join('') + '</div>' +
-      '<div class="meta">' + (fmeta[f.id] ? 'Diubah ' + fmeta[f.id] : (fbusy[f.id] ? 'Menyimpan…' : 'Belum pernah diubah')) + '</div>' +
-      '<button type="button" class="go" data-sim="1">' + (fsim ? 'Hentikan simulasi' : 'Simulasikan terbang') + '</button><div class="lv" ' + (fsim ? '' : 'hidden') + '><i id="lvb"></i></div><div class="s" id="lvt" style="margin:4px 0 0"></div>';
+    c.innerHTML = '<button type="button" class="x" data-fclose="1" aria-label="Close">&times;</button><h2>Flight ' + f.id + '</h2><div class="s">KM ' + fkm(f.a) + ' to KM ' + fkm(f.b) + ' · ' + fkm(f.b - f.a) + ' km</div>' +
+      '<div class="sg" role="group" aria-label="Status Flight ' + f.id + '">' + [0, 1, 2].map(function(v){ return '<button type="button" data-fs="' + v + '" style="--c:' + FSC[v] + '" aria-pressed="' + (fs[f.id] === v) + '"><i></i>' + FSN[v] + '</button>'; }).join('') + '</div>' +
+      (fs[f.id] === 1 ? '<div class="pr"><div><span>Progress</span><b id="pv">' + pOf(f.id) + '%</b></div><input type="range" id="pslide" min="5" max="95" step="5" value="' + pOf(f.id) + '" aria-label="Flight ' + f.id + ' progress"></div>' : '') +
+      '<div class="meta">' + (fmeta[f.id] ? 'Updated ' + fmeta[f.id] : (fbusy[f.id] ? 'Saving…' : 'Not yet updated')) + '</div>' +
+      '<button type="button" class="go" data-sim="1">' + (fsim ? 'Stop simulation' : 'Simulate flight') + '</button><div class="lv" ' + (fsim ? '' : 'hidden') + '><i id="lvb"></i></div><div class="s" id="lvt" style="margin:4px 0 0"></div>';
+  }
+  function legBtn(attr, v, label, num, on, col){ return '<button type="button" ' + attr + '="' + v + '" class="' + (on ? 'on' : '') + '"><span class="l"><b style="background:' + col + '"></b>' + label + '</span><span class="n">' + num + '</span></button>'; }
+  function capCard(title, big, pcText, frac, bars, labs, leg, detail, aria){
+    return '<div class="ccard"><div class="ctop"><svg viewBox="0 0 76 76" role="img" aria-label="' + aria + '"><circle cx="38" cy="38" r="32" fill="none" stroke="#e3e6e8" stroke-width="8"/><circle cx="38" cy="38" r="32" fill="none" stroke="' + FSC[2] + '" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + (201.06 * frac).toFixed(2) + ' 201.06" transform="rotate(-90 38 38)" style="transition:stroke-dasharray .6s"/><text x="38" y="43" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">' + pcText + '</text></svg>' +
+      '<div><div class="cttl">' + title + '</div><div class="cbig">' + big + '</div><div class="csub">Completion</div></div></div>' +
+      '<div class="cb">' + bars + '</div><div class="cx">' + labs + '</div><div class="csp"></div><div class="cl">' + leg + '</div><div class="cdt">' + detail + '</div></div>';
+  }
+  function renderCap(){
+    var n = counts(), tot = G.length, gb = '', gx = '', gl = '', fb = '', fx = '', fl = '', done = 0, cnt = [0, 0, 0], T = 0, gd, fd, s;
+    [2, 1, 0].forEach(function(s){
+      if(n[s] > 0){ gb += '<button type="button" class="cs' + (flt === s ? ' on' : '') + '" data-cg="' + s + '" aria-label="' + STN[s] + ': ' + n[s] + '" style="flex:' + n[s] + '"><i style="width:100%;background:' + FSC[s] + '"></i></button>'; var p = Math.round(n[s] / tot * 100); gx += '<span style="flex:' + n[s] + '">' + (p >= 10 ? p + '%' : '') + '</span>'; }
+      gl += legBtn('data-cg', s, STN[s], n[s], flt === s, FSC[s]);
+    });
+    gd = flt === null ? 'Select a status to filter the map.' : STN[flt] + ': ' + n[flt] + ' of ' + tot + ' points (' + Math.round(n[flt] / tot * 100) + '%)';
+    FLT.forEach(function(f){
+      var L = f.b - f.a, pc = pct(f.id); T += L; done += L * pc / 100; cnt[fs[f.id]]++;
+      fb += '<button type="button" class="cs' + (fsel === f.id ? ' on' : '') + '" data-cf="' + f.id + '" aria-label="Flight ' + f.id + ', ' + FSN[fs[f.id]] + ', ' + pc + '%" style="flex:' + L + '"><i style="width:' + pc + '%;background:' + FSC[fs[f.id]] + '"></i></button>';
+      fx += '<span style="flex:' + L + '">F' + f.id + '</span>';
+    });
+    [2, 1, 0].forEach(function(s){ fl += legBtn('data-cfl', s, FSN[s], cnt[s], ffl === s, FSC[s]); });
+    if(fsel){ var f = FLT[fsel - 1]; fd = 'Flight ' + f.id + ' \u00B7 ' + fkm(f.b - f.a) + ' km \u00B7 ' + FSN[fs[f.id]] + (fs[f.id] === 1 ? ' · ' + fkm(Math.round((f.b - f.a) * pct(f.id)) / 100) + ' km (' + pct(f.id) + '%)' : ''); }
+    else if(ffl !== null) fd = FSN[ffl] + ': ' + cnt[ffl] + ' of ' + FLT.length + ' flights';
+    else fd = 'Select a flight for details.';
+    $('#cap').innerHTML = capCard('Control points (GCP survey)', n[2] + ' of ' + tot + ' points completed', Math.round(n[2] / tot * 100) + '%', n[2] / tot, gb, gx, gl, gd, 'GCP completion') +
+      capCard('Aerial acquisition (drone flights)', fkm(Math.round(done * 10) / 10) + ' km of ' + fkm(T) + ' km target', Math.round(done / T * 100) + '%', done / T, fb, fx, fl, fd, 'Flight completion');
+  }
+  function renderRail(){
+    var r = $('#rail'); r.hidden = !flOn; if(!flOn) return;
+    var seg = '', lab = '', tk = '', v;
+    FLT.forEach(function(f){
+      var L = f.b - f.a, pc = pct(f.id), dim = ffl !== null && fs[f.id] !== ffl;
+      seg += '<button type="button" class="rs" data-rs="' + f.id + '" aria-pressed="' + (fsel === f.id) + '" aria-label="Flight ' + f.id + ', ' + FSN[fs[f.id]] + ', ' + pc + '%" style="flex:' + L + (dim ? ';opacity:.35' : '') + '"><i style="width:' + pc + '%;background:' + FSC[fs[f.id]] + '"></i></button>';
+      lab += '<span style="flex:' + L + '">F' + f.id + '</span>';
+    });
+    for(v = 1; v <= 14; v++) tk += '<em style="left:' + ((v - 1) / 13 * 100).toFixed(2) + '%">' + v + '</em>';
+    r.innerHTML = '<button type="button" class="rp" data-replay="1">' + (rp ? 'Stop' : '▶ Replay') + '</button><div class="rt"><div class="rl">' + lab + '</div><div class="rb">' + seg + '<u id="rhead" hidden></u></div><div class="rk">' + tk + '</div></div>';
+    markRail();
+  }
+  function stopRp(){ if(rp){ cancelAnimationFrame(rp.raf); rp = null; } }
+  function replayToggle(){
+    if(rp){ stopRp(); renderRail(); drawFlights(curK); return; }
+    stopSim(); var t0 = performance.now(); rp = { v: 1, raf: 0 }; renderRail();
+    (function stp(n){
+      if(!rp) return;
+      var t = Math.min(1, (n - t0) / 9000), h = $('#rhead'); rp.v = 1 + 13 * t;
+      if(h){ h.hidden = false; h.style.left = (t * 100) + '%'; }
+      drawFlights(curK);
+      if(t < 1) rp.raf = requestAnimationFrame(stp); else { stopRp(); renderRail(); drawFlights(curK); }
+    })(t0);
   }
   function pickFlight(id){
-    stopSim(); fsel = id; sel = null; popOn = false;
-    var f = FLT[id - 1]; zoomTo(trkSub(f.a, f.b), 240); render();
+    stopSim(); stopRp(); fsel = id; sel = null; popOn = false;
+    var f = FLT[id - 1]; zoomTo(trkSub(f.a, f.b), 260); render();
   }
   function stopSim(){ if(fsim){ cancelAnimationFrame(fsim.raf); fsim = null; } }
   function simToggle(){
     if(fsim){ stopSim(); renderFlights(); apply(); return; }
     var f = FLT[(fsel || 0) - 1]; if(!f) return;
-    var p = trkSub(f.a, f.b), cum = [0], i;
-    for(i = 1; i < p.length; i++) cum.push(cum[i - 1] + Math.hypot(p[i].x - p[i - 1].x, p[i].y - p[i - 1].y));
-    var L = cum[cum.length - 1] || 1, t0 = performance.now(), D = 7000;
-    fsim = { pos: p[0], raf: 0 }; renderFlights();
+    stopRp(); var t0 = performance.now(), D = 7000;
+    fsim = { t: 0, raf: 0 }; renderFlights();
     (function stp(n){
       if(!fsim) return;
-      var t = Math.min(1, (n - t0) / D), d = t * L, j = 1; while(j < cum.length - 1 && cum[j] < d) j++;
-      var u = (d - cum[j - 1]) / ((cum[j] - cum[j - 1]) || 1);
-      fsim.pos = { x: p[j - 1].x + (p[j].x - p[j - 1].x) * u, y: p[j - 1].y + (p[j].y - p[j - 1].y) * u };
-      var b = $('#lvb'), tx = $('#lvt'); if(b) b.style.width = (t * 100) + '%'; if(tx) tx.textContent = 'Posisi drone: KM ' + fkm(f.a + (f.b - f.a) * t) + ' · ' + Math.round(t * 100) + '%';
+      var t = Math.min(1, (n - t0) / D); fsim.t = t;
+      var b = $('#lvb'), tx = $('#lvt'); if(b) b.style.width = (t * 100) + '%'; if(tx) tx.textContent = 'Drone position: KM ' + fkm(f.a + (f.b - f.a) * t) + ' · ' + Math.round(t * 100) + '%';
       apply();
-      if(t < 1) fsim.raf = requestAnimationFrame(stp); else { stopSim(); renderFlights(); apply(); toast('Simulasi selesai. Status flight tidak berubah.'); }
+      if(t < 1) fsim.raf = requestAnimationFrame(stp); else { stopSim(); renderFlights(); apply(); toast('Simulation finished. Flight status is unchanged.'); }
     })(t0);
   }
-  function setFlight(id, v){
-    if(!id || fbusy[id] || fs[id] === v) return;
+  function setFlight(id, v, p){
+    var np = v === 2 ? 100 : v === 1 ? (p !== undefined ? p : (fp[id] || 50)) : 0;
+    if(!id || fbusy[id] || (fs[id] === v && fp[id] === np)) return;
     if(!ready){ message('<b>Status belum bisa diubah.</b> Data dari server belum termuat. <button type="button" data-reload="1">Coba lagi</button>'); return; }
-    var old = fs[id], oldMeta = fmeta[id], rec = { s: v, t: Date.now(), by: tlAuthorName() };
-    writes++; fbusy[id] = true; fs[id] = v; message(''); render();
-    store.set(LDR_FLT_PREFIX + id, JSON.stringify(rec)).then(function(){ fmeta[id] = who(rec); toast('Flight ' + id + ' diubah ke ' + FSN[v] + ' dan tersimpan'); }).catch(function(err){
-      console.error('Gagal menyimpan status flight', err); fs[id] = old; if(oldMeta) fmeta[id] = oldMeta;
-      message('<b>Status Flight ' + id + ' gagal disimpan</b> dan dikembalikan ke "' + FSN[old] + '". Periksa koneksi lalu coba lagi.');
+    var old = fs[id], oldP = fp[id], oldMeta = fmeta[id], rec = { s: v, t: Date.now(), by: tlAuthorName(), p: np };
+    writes++; fbusy[id] = true; fs[id] = v; fp[id] = np; message(''); render();
+    store.set(LDR_FLT_PREFIX + id, JSON.stringify(rec)).then(function(){ fmeta[id] = who(rec, true); toast('Flight ' + id + ' set to ' + FSN[v] + (v === 1 ? ' (' + np + '%)' : '') + ' and saved'); }).catch(function(err){
+      console.error('Gagal menyimpan status flight', err); fs[id] = old; fp[id] = oldP; if(oldMeta) fmeta[id] = oldMeta;
+      message('<b>Flight ' + id + ' status could not be saved</b> and was reverted to "' + FSN[old] + '". Check your connection and try again.');
     }).then(function(){ fbusy[id] = false; render(); });
   }
   function kmStep(z){ return z < 1.8 ? 5 : z < 3.2 ? 1 : z < 6 ? .5 : .25; }
@@ -15841,7 +15967,7 @@ function ldrCreateMap(root){
     LDR_KM.forEach(function(p){ var o = kmNear(p[0], s); el('circle', { cx: p[2], cy: p[3], r: (o ? 2.6 : 1.5) * k, 'class': 'kd', 'stroke-width': k * .8 }, gKm); });
     LDR_KM.forEach(function(p){
       if(!(kmNear(p[0], s) || p[0] === minV || p[0] === maxV)) return;
-      var major = p[0] % 5 === 0 || p[0] === minV || p[0] === maxV, left = p[4] < 115.625 || p[0] >= 29;
+      var major = p[0] % 5 === 0 || p[0] === minV || p[0] === maxV, left = p[0] > 14.5 && (p[4] < 115.625 || p[0] >= 29);
       var tx = el('text', { x: p[2] + (left ? -7 : 7) * k, y: p[3] + 4 * k, 'text-anchor': left ? 'end' : 'start', 'font-size': (major ? 12.5 : 11) * k, 'stroke-width': 3 * k }, gKm); tx.textContent = p[1];
     });
   }
@@ -15938,22 +16064,22 @@ function ldrCreateMap(root){
     e.preventDefault(); var r = vp.getBoundingClientRect();
     zoomBy(Math.pow(1.0018, e.deltaY), (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); $('#hint').hidden = true;
   }, { passive: false });
-  function who(v){ var d = new Date(v.t); return (v.by ? 'oleh ' + v.by + ' · ' : '· ') + d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function who(v, en){ var d = new Date(v.t); return (v.by ? (en ? 'by ' : 'oleh ') + v.by + ' · ' : '· ') + d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
   function message(html, info){ var m = $('#msg'); m.hidden = !html; m.className = 'msg' + (info ? ' info' : ''); m.innerHTML = html || ''; }
   function counts(){ var n = [0, 0, 0]; G.forEach(function(g){ n[st[g.id]]++; }); return n; }
   function render(){
     var n = counts(), tot = G.length;
-    $('#pg').innerHTML = '<b>' + Math.round(n[2] / tot * 100) + '%</b><div style="flex:1"><div style="font-size:11px;color:var(--text-secondary,#5B6B70);margin-bottom:3px">' + n[2] + ' dari ' + tot + ' GCP sudah dibuat</div><div class="pgb">' + [2, 1, 0].map(function(s){ return '<i style="width:' + (n[s] / tot * 100) + '%;background:' + STC[s] + '"></i>'; }).join('') + '</div></div>';
+    renderCap();
     var ch = '<span class="lbl">Status GCP</span><button type="button" class="ch" data-f="all" aria-pressed="' + (flt === null) + '">Semua<b>' + tot + '</b></button>';
     [2, 1, 0].forEach(function(s){ ch += '<button type="button" class="ch" data-f="' + s + '" aria-pressed="' + (flt === s) + '"><i style="background:' + STC[s] + '"></i>' + STN[s] + '<b>' + n[s] + '</b></button>'; });
     ch += '<span class="lbl">Label</span><button type="button" class="ch" data-l="km" aria-pressed="' + kmOn + '">Kilometer (KM)</button><button type="button" class="ch" data-l="gcl" aria-pressed="' + gclOn + '">Nama GCP</button>';
     $('#chips').innerHTML = ch;
-    renderFlights();
+    renderFlights(); renderRail();
     var ar = '<span class="lbl">Fokus area</span>';
     ['all', 'ROM 1', 'ROM 2', 'ROM 3', 'ROM 4', 'ROM 5', 'Hauling'].forEach(function(a){ ar += '<button type="button" class="ar" data-a="' + a + '" aria-pressed="' + (area === a) + '">' + (a === 'all' ? 'Semua area' : a) + '</button>'; });
     $('#areas').innerHTML = ar;
     var g = sel && byId[sel], inf = $('#info');
-    if(!g) inf.innerHTML = '<div class="card empty">Klik icon GCP di peta, atau pilih dari daftar di bawah, untuk melihat detail dan mengubah status. GCP yang belum punya status dimulai dari merah (Belum).</div>';
+    if(!g) inf.innerHTML = '<div class="card empty">Klik icon GCP di peta, atau pilih dari daftar di bawah, untuk melihat detail dan mengubah status. GCP yang belum punya status dimulai dari merah (Not started).</div>';
     else {
       var ids = G.map(function(x){ return x.id; }), c = g.lat.toFixed(5) + ', ' + g.lon.toFixed(5);
       inf.innerHTML = '<div class="card"><h2>' + g.name + '</h2><div class="s">' + (g.grp === 'Hauling' ? 'Hauling, blok ' + g.blok + (kmOf(g) ? ', dekat ' + kmOf(g) : '') : g.grp) + '</div><div class="c">' + c + '</div>' +
@@ -16003,13 +16129,13 @@ function ldrCreateMap(root){
         if(key.indexOf(LDR_GCP_PREFIX) !== 0 || !(id in ns)) return;
         try{ var v = JSON.parse(r.value); if(v && (v.s === 0 || v.s === 1 || v.s === 2)){ ns[id] = v.s; if(v.t) nm[id] = who(v); } }catch(err){}
       });
-      var nf = { 1: 0, 2: 0, 3: 0, 4: 0 }, nfm = {};
+      var nf = { 1: 0, 2: 0, 3: 0, 4: 0 }, nfp = { 1: 0, 2: 0, 3: 0, 4: 0 }, nfm = {};
       (frows || []).forEach(function(r){
         var key = String(r.key || ''), id = key.slice(LDR_FLT_PREFIX.length);
         if(key.indexOf(LDR_FLT_PREFIX) !== 0 || !(id in nf)) return;
-        try{ var v = JSON.parse(r.value); if(v && (v.s === 0 || v.s === 1 || v.s === 2)){ nf[id] = v.s; if(v.t) nfm[id] = who(v); } }catch(err){}
+        try{ var v = JSON.parse(r.value); if(v && (v.s === 0 || v.s === 1 || v.s === 2)){ nf[id] = v.s; nfp[id] = v.s === 2 ? 100 : v.s === 1 ? (typeof v.p === 'number' && v.p >= 0 && v.p <= 100 ? v.p : 50) : 0; if(v.t) nfm[id] = who(v, true); } }catch(err){}
       });
-      FLT.forEach(function(f){ if(!fbusy[f.id]){ fs[f.id] = nf[f.id]; if(nfm[f.id]) fmeta[f.id] = nfm[f.id]; else delete fmeta[f.id]; } });
+      FLT.forEach(function(f){ if(!fbusy[f.id]){ fs[f.id] = nf[f.id]; fp[f.id] = nfp[f.id]; if(nfm[f.id]) fmeta[f.id] = nfm[f.id]; else delete fmeta[f.id]; } });
       G.forEach(function(g){ if(!busy[g.id]){ st[g.id] = ns[g.id]; if(nm[g.id]) meta[g.id] = nm[g.id]; else delete meta[g.id]; } });
       ready = true; loadedAt = Date.now(); message(''); render();
     }).catch(function(err){
@@ -16022,6 +16148,8 @@ function ldrCreateMap(root){
     var b = e.target.closest('button'); if(!b || !root.contains(b)) return; var d = b.dataset;
     if(d.l === 'km'){ kmOn = !kmOn; render(); }
     else if(d.l === 'gcl'){ gclOn = !gclOn; render(); }
+    else if(d.l === 'fl'){ flOn = !flOn; if(!flOn){ stopRp(); stopSim(); } render(); }
+    else if(d.l === 'pin'){ pnOn = !pnOn; render(); }
     else if(d.l === 'ffo'){ ffo = !ffo; render(); }
     else if(d.l === 'fan'){ fan = !fan; render(); }
     else if(d.gp){ var gp = $('#gp'); gpOn = gp.classList.contains('off'); gp.classList.toggle('off', !gpOn); b.setAttribute('aria-expanded', String(gpOn)); }
@@ -16031,6 +16159,10 @@ function ldrCreateMap(root){
     else if(d.fs !== undefined) setFlight(fsel, +d.fs);
     else if(d.fpick) pickFlight(+d.fpick);
     else if(d.sim) simToggle();
+    else if(d.cg !== undefined){ flt = flt === +d.cg ? null : +d.cg; render(); }
+    else if(d.cf || d.rs){ var fid = +(d.cf || d.rs); if(fsel === fid){ stopSim(); fsel = null; render(); } else pickFlight(fid); }
+    else if(d.cfl !== undefined){ ffl = ffl === +d.cfl ? null : +d.cfl; render(); }
+    else if(d.replay) replayToggle();
     else if(d.fclose){ stopSim(); fsel = null; render(); }
     else if(d.pick) pick(d.pick, true);
     else if(d.step){ var list = G.filter(function(g){ return area === 'all' || g.grp === area; }), i = list.indexOf(byId[sel]); pick(list[(i + +d.step + list.length) % list.length].id, true); }
@@ -16038,6 +16170,8 @@ function ldrCreateMap(root){
     else if(d.z){ if(d.z === 'fit'){ area = 'all'; render(); fit(); } else zoomBy(d.z === 'in' ? .6 : 1.6); }
     else if(d.reload) load(true);
   });
+  root.addEventListener('input', function(e){ if(e.target.id !== 'pslide' || !fsel) return; fdraft = { id: fsel, p: +e.target.value }; var pv = $('#pv'); if(pv) pv.textContent = fdraft.p + '%'; drawFlights(curK); renderCap(); renderRail(); });
+  root.addEventListener('change', function(e){ if(e.target.id !== 'pslide' || !fsel) return; var id = fsel, p = +e.target.value; setFlight(id, 1, p); fdraft = null; render(); });
   root.addEventListener('keydown', function(e){ if(e.key === 'Escape' && (sel || fsel)){ stopSim(); sel = null; fsel = null; popOn = false; render(); } });
   svg.addEventListener('click', function(e){ if(moved) return; var g = e.target.closest && e.target.closest('.fc'); if(g) pickFlight(+g.dataset.fl); });
   vp.addEventListener('click', function(e){ if(moved || e.target.closest('.pin') || e.target.closest('.pop') || e.target.closest('.zb')) return; if(popOn){ popOn = false; positionPop(); } });
@@ -16047,8 +16181,8 @@ function ldrCreateMap(root){
     if(m){ var n = +m[1]; g = byId[n <= 25 ? 'GCP' + ('0' + n).slice(-2) : 'GCP-' + n]; }
     if(g){ this.setCustomValidity(''); pick(g.id, true); } else { this.value = ''; this.placeholder = 'GCP tidak ditemukan'; }
   });
-  root.addEventListener('mouseover', function(e){ var b = e.target.closest && e.target.closest('[data-fpick]'); if(b) setHover(+b.dataset.fpick); });
-  root.addEventListener('mouseout', function(e){ var b = e.target.closest && e.target.closest('[data-fpick]'); if(b && !(e.relatedTarget && b.contains(e.relatedTarget))) setHover(null); });
+  root.addEventListener('mouseover', function(e){ var b = e.target.closest && e.target.closest('[data-fpick],[data-rs]'); if(b) setHover(+(b.dataset.fpick || b.dataset.rs)); });
+  root.addEventListener('mouseout', function(e){ var b = e.target.closest && e.target.closest('[data-fpick],[data-rs]'); if(b && !(e.relatedTarget && b.contains(e.relatedTarget))) setHover(null); });
   vp.addEventListener('pointerleave', function(){ setHover(null); flightTip(null); });
   vp.addEventListener('pointermove', function(e){
     if(!moved && !(e.buttons && e.pointerType !== 'mouse')){ var fg = e.target.closest && e.target.closest('.fc'), fid = fg ? +fg.dataset.fl : null; setHover(fid); flightTip(fid ? FLT[fid - 1] : null, e.clientX, e.clientY); } else flightTip(null);
