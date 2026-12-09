@@ -15225,7 +15225,7 @@ function afDetail(d){
   const t = d.s.reduce((a, b) => a + b, 0);
   let h = `<div class="af-dt"><h4>Detail aset ${d.k} • ${afFmt(d.u)} unit</h4><div class="af-tl">` +
     d.s.map((v, i) => `<div><small>${AF_ST[i]}</small><b>${afFmt(v)}</b></div>`).join('') +
-    `<div class="tot"><small>Total</small><b>${afFmt(d.u)}<em>${t === d.u ? 'Cocok' : 'Selisih ' + afFmt(d.u - t)}</em></b></div></div><div class="af-sb">` +
+    `<div class="tot"><small>Total</small><b>${afFmt(d.u)}${t === d.u ? '' : '<em>Selisih ' + afFmt(d.u - t) + '</em>'}</b></div></div><div class="af-sb">` +
     d.s.map((v, i) => `<span style="width:${(v / (t || 1) * 100).toFixed(2)}%;background:${AF_SC[i]}" title="${AF_ST[i]}: ${afFmt(v)}"></span>`).join('') + '</div>';
   if(d.k in AF_IDX){
     const mt = Object.keys(AF_MITRA).reduce((a, m) => a + AF_MITRA[m][AF_IDX[d.k]], 0);
