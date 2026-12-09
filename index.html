@@ -1127,6 +1127,36 @@
   .pjx-upd div{flex:1;min-width:200px;}
   .pjx-upd b{font-weight:600;display:block;}
   .pjx-upd span{color:var(--text-secondary);}
+  .pjx.af .pjx-tl,.pjx.af .pjx-ro,.pjx.af .pjx-tools,.pjx.af .pjx-seg{display:none !important;}
+  .afp{margin:10px 0 4px;}
+  .af-kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px;}
+  .af-kp>div{background:var(--surface-2,#f4f6f8);border:1px solid var(--border);border-radius:10px;padding:8px 12px;}
+  .af-kp small{display:block;font-size:11.5px;color:var(--text-secondary);white-space:nowrap;}
+  .af-kp b{font-size:19px;font-weight:600;white-space:nowrap;}
+  .af-rw{display:grid;grid-template-columns:18px 70px 56px minmax(120px,1fr) 44px 92px;gap:12px;align-items:center;padding:9px 8px;border-top:1px solid var(--border);font-size:13px;cursor:pointer;}
+  .af-rw>span,.af-rw>b{white-space:nowrap;}
+  .af-rw.af-h{border-top:none;font-size:11.5px;color:var(--text-secondary);cursor:default;padding-top:0;padding-bottom:4px;}
+  .af-rw.sel{background:#eef4ff;}
+  .af-rw:focus-visible{outline:2px solid #2f6fd0;outline-offset:-2px;}
+  .af-pc{text-align:right;font-weight:600;}
+  .af-st{font-size:11.5px;padding:2px 8px;border-radius:6px;text-align:center;white-space:nowrap;}
+  .af-st.d{background:#e3f5ea;color:#17703f;} .af-st.r{background:#fff0dc;color:#9a5a00;} .af-st.n{background:#eceff1;color:#5b6770;}
+  .af-sl{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:4px;margin:0;cursor:pointer;
+    background:linear-gradient(to right,#f08a00 var(--v,0%),#e3e7ea var(--v,0%));}
+  .af-sl::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid #f08a00;}
+  .af-sl::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #f08a00;}
+  .af-sl[value="100"]{background:#1f9d57;}
+  .af-dt{background:var(--surface-2,#f7f9fb);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:2px 0 8px;}
+  .af-dt h4{font-size:13px;margin:0 0 8px;white-space:nowrap;}
+  .af-tl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:8px;}
+  .af-tl>div{background:#fff;border:1px solid var(--border);border-radius:8px;padding:6px 10px;}
+  .af-tl small{display:block;font-size:11px;color:var(--text-secondary);white-space:nowrap;}
+  .af-tl b{font-size:15px;font-weight:600;}
+  .af-sb{display:flex;height:8px;border-radius:4px;overflow:hidden;background:#e3e7ea;margin-bottom:10px;}
+  .af-mg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 16px;font-size:12px;}
+  .af-mg>div{display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding:3px 0;}
+  .af-mg span{color:var(--text-secondary);} 
+  .af-ft{font-size:11.5px;color:var(--text-secondary);margin:8px 0 0;}
   .pjx-kp{background:#fff;border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin:8px 0 10px;font-size:12.5px;}
   .pjx-kp h5{margin:0 0 8px;font-size:12.5px;font-weight:600;color:var(--navy);}
   .pjx-kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:8px;}
@@ -14477,6 +14507,7 @@ function prjNormalize(p){
   p.statusMode = p.statusMode === 'manual' ? 'manual' : 'auto';
   p.progressMode = ['manual', 'tasks', 'acts', 'actsd'].includes(p.progressMode) ? p.progressMode : 'tasks';
   if(p.seed && p.progressMode === 'manual' && !p.pmSet) p.progressMode = 'acts';   // plan Okt-Des: progres dari aktivitas
+  if(p.af){ p.progressMode = 'manual'; p.pmSet = true; }
   prjMsFix(p);
   p.progress = Math.max(0, Math.min(100, +p.progress || 0));
   p.note = p.note || ''; p.phase = p.phase || '';
@@ -14520,6 +14551,7 @@ function prjTaskStats(p){
   return { n: ts.length, d: ts.filter(tlIsDone).length, od: ts.filter(t => tlEffectiveStatus(t) === 'Overdue').length };
 }
 function prjProgress(p){
+  if(p.af) return afTotal(p);
   if(p.progressMode === 'acts' || p.progressMode === 'actsd'){
     const a = prjActStats(p);
     if(a.n > 0) return p.progressMode === 'acts' ? Math.round(a.d / a.n * 100) : Math.round(a.wd / a.w * 100);
@@ -14751,6 +14783,7 @@ async function renderProjects(){
   await tlLoadAuthor();
   await prjLoad(true);
   await prjAutoSeedAebs();
+  await prjAutoSeedAf();
   if(prjSel && !prjById(prjSel)) prjSel = null;
   if(!prjSel){
     const first = prjVisible()[0];
@@ -14908,6 +14941,135 @@ async function prjAutoSeedAebs(){
     showToast('Project AEBS ditambahkan otomatis (5 aktivitas tanpa tanggal dan Peta input).', 'success');
   }catch(err){ console.error('Auto-seed AEBS gagal', err); }
 }
+/* ==================================================================
+   ASSET FAMOUS -- pengecekan ulang perangkat FMS 2.0
+   Progress per perangkat diatur dengan slider (langkah 5). Progress total = rata-rata 9 perangkat.
+   Data aset: Digitech Log Asset FMS 2.0 v3 (laporan 04 Des 2026). Disimpan di p.af.dev, satu project di storage Projects.
+   ================================================================== */
+const AF_SEED = 'asset-famous-recheck-fms2';
+const AF_ID = 'pjafamous001';
+const AF_FLAG = 'projects:afamous-seeded:v1';
+const AF_SRC = 'Sumber: Digitech Log Asset FMS 2.0 v3, laporan 04 Des 2026.';
+const AF_DEV = [
+  { k:'OBU',    u:1145, s:[79,34,788,184,60],   p:100 },
+  { k:'MDVR',   u:1175, s:[5,224,791,144,11],   p:90 },
+  { k:'GPS',    u:1145, s:[25,178,792,150,0],   p:80 },
+  { k:'DSM',    u:1275, s:[69,140,792,35,239],  p:0 },
+  { k:'ADAS',   u:1175, s:[111,179,792,93,0],   p:0 },
+  { k:'SSD',    u:1175, s:[176,175,792,32,0],   p:0 },
+  { k:'PTT',    u:1184, s:[27,171,783,194,0],   p:0, x:'9 unit terinstall belum tercatat BASTM' },
+  { k:'DOME',   u:1020, s:[36,126,791,67,0],    p:0 },
+  { k:'CANBUS', u:105,  s:[100,0,5,0,0],        p:0, x:'Rincian per mitra belum tersedia untuk CANBUS' }
+];
+const AF_ST = ['Onsite', 'Stock', 'Terinstall', 'Rusak', 'Return'];
+const AF_SC = ['#2f6fd0', '#f08a00', '#1f9d57', '#c0392b', '#8a949b'];
+const AF_IDX = { GPS:0, DSM:1, ADAS:2, MDVR:3, SSD:4, OBU:5, PTT:6, DOME:7 };
+const AF_MITRA = {
+  AEK:[153,153,153,153,153,152,153,153], BBS:[67,67,67,67,67,67,67,67], BKAE:[46,46,46,46,46,46,46,46], BMT:[89,89,89,90,89,89,89,89],
+  GECL:[90,90,90,90,90,90,90,90], KMB:[83,83,83,83,83,83,83,83], MAV:[59,59,59,59,59,59,59,59], MMS:[39,39,39,39,39,39,39,39],
+  MVM:[3,3,3,2,3,0,1,2], RAM:[31,31,31,31,31,31,31,31], RBT:[132,132,132,131,132,132,132,132]
+};
+const AF_NOTE = 'Pengecekan ulang perangkat Famous (FMS 2.0). Progress per perangkat diatur lewat slider. ' + AF_SRC;
+let afSel = 'GPS';
+function afVal(p, k){
+  const v = p.af && p.af.dev ? p.af.dev[k] : 0;
+  return Math.max(0, Math.min(100, Math.round(+v || 0)));
+}
+function afTotal(p){ return Math.round(AF_DEV.reduce((a, d) => a + afVal(p, d.k), 0) / AF_DEV.length); }
+function afCnt(p){
+  const c = { d:0, r:0, n:0 };
+  AF_DEV.forEach(d => { const v = afVal(p, d.k); if(v >= 100) c.d++; else if(v > 0) c.r++; else c.n++; });
+  return c;
+}
+function afSub(p){ const c = afCnt(p); return c.d + ' completed, ' + c.r + ' in progress'; }
+function afStat(v){ return v >= 100 ? ['Completed', 'd'] : (v > 0 ? ['In progress', 'r'] : ['Not started', 'n']); }
+function afFmt(n){ return Number(n).toLocaleString('id-ID'); }
+function afDetail(d){
+  const t = d.s.reduce((a, b) => a + b, 0) || 1;
+  let h = `<div class="af-dt"><h4>Detail aset ${d.k} • ${afFmt(d.u)} unit</h4><div class="af-tl">` +
+    d.s.map((v, i) => `<div><small>${AF_ST[i]}</small><b>${afFmt(v)}</b></div>`).join('') + '</div><div class="af-sb">' +
+    d.s.map((v, i) => `<span style="width:${(v / t * 100).toFixed(2)}%;background:${AF_SC[i]}" title="${AF_ST[i]}: ${afFmt(v)}"></span>`).join('') + '</div>';
+  if(d.k in AF_IDX){
+    h += '<div class="af-mg">' + Object.keys(AF_MITRA).map(m => `<div><span>${m}</span><b>${AF_MITRA[m][AF_IDX[d.k]]}</b></div>`).join('') +
+      `</div><p class="af-ft">Terinstall per mitra hauling${d.x ? ' • ' + d.x : ''}</p>`;
+  } else h += `<p class="af-ft">${d.x || ''}</p>`;
+  return h + '</div>';
+}
+function afPanel(p){
+  const c = afCnt(p), tot = afTotal(p);
+  let rows = '';
+  AF_DEV.forEach(d => {
+    const v = afVal(p, d.k), s = afStat(v), on = afSel === d.k;
+    rows += `<div class="af-rw${on ? ' sel' : ''}" data-af-k="${d.k}" role="button" tabindex="0" aria-expanded="${on}"><i class="ti ti-chevron-${on ? 'down' : 'right'}" aria-hidden="true"></i><span>${d.k}</span><span>${afFmt(d.u)}</span>` +
+      `<input type="range" class="af-sl" min="0" max="100" step="5" value="${v}" data-af-sl="${d.k}" aria-label="Progress ${d.k}" style="--v:${v}%"><span class="af-pc" data-af-pc="${d.k}">${v}%</span><span class="af-st ${s[1]}" data-af-st="${d.k}">${s[0]}</span></div>`;
+    if(on) rows += afDetail(d);
+  });
+  return `<div class="afp" id="afp"><div class="af-kp"><div><small>Progress total</small><b id="afK0">${tot}%</b></div><div><small>Completed</small><b id="afK1">${c.d} of ${AF_DEV.length}</b></div>` +
+    `<div><small>In progress</small><b id="afK2">${c.r}</b></div><div><small>Not started</small><b id="afK3">${c.n}</b></div></div>` +
+    `<div class="af-rw af-h"><span></span><span>Perangkat</span><span>Unit</span><span>Progress pengecekan (geser untuk ubah)</span><span class="af-pc">%</span><span></span></div>${rows}` +
+    `<p class="af-ft">Progress total = rata-rata ${AF_DEV.length} perangkat. Klik baris untuk membuka detail aset, geser slider untuk mengubah progress. Tersimpan otomatis. ${AF_SRC}</p></div>`;
+}
+function afBuild(){
+  const t0 = Date.now(), dev = {};
+  AF_DEV.forEach(d => { dev[d.k] = d.p; });
+  const p = prjNormalize({
+    id: AF_ID, seed: AF_SEED, name: 'Asset Famous', phase: 'Pengecekan ulang perangkat FMS 2.0', start: '', target: '',
+    progress: 0, progressMode: 'manual', pmSet: true, statusMode: 'auto', note: AF_NOTE, createdAt: t0, milestones: [], af: { v: 1, dev }
+  });
+  p.progress = afTotal(p);
+  p.updatedAt = t0; p.updatedBy = tlAuthorName();
+  return p;
+}
+async function prjAutoSeedAf(){
+  try{
+    if(prjStore.isFailed()) return;
+    if(prjItems.some(p => p.seed === AF_SEED)) return;
+    let seeded = false;
+    try{ const r = await store.get(AF_FLAG); seeded = !!(r && r.value); }
+    catch(e){ if(!tlIsNotFound(e)) return; }
+    if(seeded) return;
+    prjItems.unshift(afBuild());
+    await prjStore.save();
+    if(prjStore.isFailed()) return;
+    await store.set(AF_FLAG, new Date().toISOString());
+    showToast('Project Asset Famous ditambahkan otomatis (9 perangkat, progress OBU 100%, MDVR 90%, GPS 80%).', 'success');
+  }catch(err){ console.error('Auto-seed Asset Famous gagal', err); }
+}
+(function afBind(){
+  const box = document.getElementById('pjMain');
+  if(!box) return;
+  ['pointerdown', 'pointerup', 'pointermove', 'keydown'].forEach(n => box.addEventListener(n, e => { if(e.target.closest && e.target.closest('#afp')) e.stopPropagation(); }, true));
+  const cur = () => { const p = prjById(prjSel); return p && p.af ? p : null; };
+  function toggle(k){ afSel = afSel === k ? '' : k; prjRenderMain(); }
+  box.addEventListener('click', e => {
+    if(!(e.target.closest && e.target.closest('#afp')) || e.target.closest('input')) return;
+    const r = e.target.closest('.af-rw[data-af-k]'); if(r) toggle(r.dataset.afK);
+  });
+  box.addEventListener('keydown', e => {
+    if(e.target.matches && e.target.matches('.af-rw[data-af-k]') && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); toggle(e.target.dataset.afK); }
+  });
+  box.addEventListener('input', e => {
+    const k = e.target.dataset && e.target.dataset.afSl; if(!k) return;
+    const p = cur(); if(!p) return;
+    p.af.dev[k] = +e.target.value;
+    p.progress = afTotal(p);
+    e.target.style.setProperty('--v', e.target.value + '%');
+    const pc = box.querySelector('[data-af-pc="' + k + '"]'), st = box.querySelector('[data-af-st="' + k + '"]'), s = afStat(afVal(p, k));
+    if(pc) pc.textContent = afVal(p, k) + '%';
+    if(st){ st.textContent = s[0]; st.className = 'af-st ' + s[1]; }
+    const c = afCnt(p), set = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
+    set('afK0', p.progress + '%'); set('afK1', c.d + ' of ' + AF_DEV.length); set('afK2', c.r); set('afK3', c.n);
+    const pb = box.querySelector('.pjx-pb i'); if(pb) pb.style.width = p.progress + '%';
+    prjQueueSave(p);
+  });
+  box.addEventListener('change', e => {
+    if(!(e.target.dataset && e.target.dataset.afSl)) return;
+    const p = cur(); if(!p) return;
+    prjFlush(p);
+    prjRenderAll();
+  });
+})();
+
 async function prjImportAebs(){
   const btn = document.getElementById('pjAebsBtn'), label = btn.textContent;
   btn.textContent = 'Menambahkan...';
@@ -15047,10 +15209,10 @@ function pjxHtml(p, rows){
   const s = prjActStats(p), s0 = prjStatus(p), prog = prjProgress(p), ex = prjExpected(p);
   if(PJX.selA !== null && PJX.selA >= p.milestones.length) PJX.selA = null;
   const tabs = rows.map(x => {
-    const a = prjActStats(x.p), st = PRJ_STATUS[x.s.st] || PRJ_STATUS.ok, pc = a.n ? Math.round(a.d / a.n * 100) : 0;
-    const sub = a.o ? a.o + ' late' : (a.n2 ? a.n2 + ' running' : (a.n ? (a.d === a.n ? 'all done' : a.u + ' not started') : 'no activity'));
+    const a = prjActStats(x.p), st = PRJ_STATUS[x.s.st] || PRJ_STATUS.ok, pc = x.p.af ? afTotal(x.p) : (a.n ? Math.round(a.d / a.n * 100) : 0);
+    const sub = x.p.af ? afSub(x.p) : a.o ? a.o + ' late' : (a.n2 ? a.n2 + ' running' : (a.n ? (a.d === a.n ? 'all done' : a.u + ' not started') : 'no activity'));
     const tip = x.p.name + ' | ' + st.l + (x.s.why ? ': ' + x.s.why : '') + ' | ' + a.d + '/' + a.n + ' done, ' + a.o + ' late, ' + a.n2 + ' running';
-    return `<button type="button" data-pjid="${x.p.id}" class="${x.p.id === p.id ? 'on' : ''}${PJX.hl && PJX.hl !== x.s.st ? ' dim' : ''}" style="--c:${st.c}" title="${escapeHtml(tip)}" aria-pressed="${x.p.id === p.id}"><span class="r1"><i></i><b>${escapeHtml(x.p.name)}</b><em>${a.d}/${a.n}</em></span><span class="bar"><s style="width:${pc}%"></s></span><span class="r2">${st.l} <u>&middot; ${sub}</u></span></button>`;
+    return `<button type="button" data-pjid="${x.p.id}" class="${x.p.id === p.id ? 'on' : ''}${PJX.hl && PJX.hl !== x.s.st ? ' dim' : ''}" style="--c:${st.c}" title="${escapeHtml(tip)}" aria-pressed="${x.p.id === p.id}"><span class="r1"><i></i><b>${escapeHtml(x.p.name)}</b><em>${x.p.af ? afCnt(x.p).d + '/' + AF_DEV.length : a.d + '/' + a.n}</em></span><span class="bar"><s style="width:${pc}%"></s></span><span class="r2">${st.l} <u>&middot; ${sub}</u></span></button>`;
   }).join('');
   const lgc = {}; rows.forEach(x => { lgc[x.s.st] = (lgc[x.s.st] || 0) + 1; });
   const lg = PRJ_ORDER.filter(k => lgc[k]).map(k => `<button type="button" data-pjhl="${k}" class="${PJX.hl === k ? 'on' : ''}" style="--c:${PRJ_STATUS[k].c}" aria-pressed="${PJX.hl === k}" title="Highlight ${PRJ_STATUS[k].l} projects"><i></i>${PRJ_STATUS[k].l} ${lgc[k]}</button>`).join('');
@@ -15102,7 +15264,7 @@ function pjxHtml(p, rows){
     return r;
   }).join('');
   const seg = p.milestones.map(m => `<span class="${pjxSt(m)}" title="${escapeHtml(m.name)}: ${PJX_LBL[pjxSt(m)]}"></span>`).join('');
-  return `<div class="pjx" id="pjx">
+  return `<div class="pjx${p.af ? ' af' : ''}" id="pjx">
     <div class="pjx-lg"><span>Highlight</span>${lg}</div>
     <div class="pjx-tabs" role="tablist" aria-label="Pilih project">${tabs}</div>
     ${pjxSynovaPending(p) ? `<div class="pjx-upd"><i class="ti ti-file-import" aria-hidden="true"></i><div><b>${pjxSynovaWasOld(p) ? 'Koreksi data ' + escapeHtml(p.name) + ' tersedia' : 'Update dari report validasi tersedia untuk ' + escapeHtml(p.name)}</b><span>${pjxSynovaWasOld(p) ? 'Menghapus isi update PPT sebelumnya yang salah, lalu menggantinya dengan Report Validasi 23-25 Okt 2026 (' : 'Report Validasi 23-25 Okt 2026 ('}${PJX_SYNOVA.ms.length} aktivitas, catatan status, ${PJX_SYNOVA.risks.length} risiko). PIC, tanggal project, dan progres tidak diubah.</span></div><button type="button" class="btn" data-px-act="synova">${pjxSynovaWasOld(p) ? 'Terapkan koreksi' : 'Terapkan update'}</button><button type="button" class="btn btn-ghost" data-px-act="synovalater">Nanti</button></div>` : ''}
@@ -15110,7 +15272,7 @@ function pjxHtml(p, rows){
     ${pjxRfidMapPending(p) ? `<div class="pjx-upd"><i class="ti ti-map-pin" aria-hidden="true"></i><div><b>Update Synova RFID Map (Nov 2026) tersedia untuk ${escapeHtml(p.name)}</b><span>${PJX_RFIDMAP.ms.length} aktivitas tanpa tanggal, catatan tujuan dan aturan operasional, serta peta 35 RFID reader. Data yang sudah ada tidak diubah.</span></div><button type="button" class="btn" data-px-act="rfidmap">Terapkan update</button><button type="button" class="btn btn-ghost" data-px-act="rfidmaplater">Nanti</button></div>` : ''}
     ${pjxLidarPending(p) ? `<div class="pjx-upd"><i class="ti ti-map-pin" aria-hidden="true"></i><div><b>Update Survey Plan BIB 2026 tersedia untuk ${escapeHtml(p.name)}</b><span>${PJX_LIDAR.ms.length} aktivitas tanpa tanggal, catatan lingkup akuisisi, dan peta 57 GCP dengan status merah, orange, hijau di atas citra Google Earth. Status awal: 4 GCP (KM 24 dan KM 18) sudah dibuat. Data yang sudah ada tidak diubah.</span></div><button type="button" class="btn" data-px-act="lidar">Terapkan update</button><button type="button" class="btn btn-ghost" data-px-act="lidarlater">Nanti</button></div>` : ''}
     <div class="pjx-hd"><div><h4>${escapeHtml(p.name)} ${prjPill(s0.st)}</h4>
-      <p>${s.d} dari ${s.n} aktivitas selesai, ${s.o} terlambat, ${s.n2} berjalan. Progres ${prog}%, target hari ini ${ex}%.</p></div>
+      <p>${p.af ? 'Pengecekan ulang ' + AF_DEV.length + ' perangkat: ' + afSub(p) + '. Progres ' + prog + '%.' : `${s.d} dari ${s.n} aktivitas selesai, ${s.o} terlambat, ${s.n2} berjalan. Progres ${prog}%, target hari ini ${ex}%.`}</p></div>
       <div class="pjx-tools"><button type="button" class="btn btn-ghost" data-px-act="undo" title="Undo last change" ${PJX.hist.length ? '' : 'disabled'}>Undo</button><button type="button" class="btn btn-ghost" data-px-act="redo" title="Redo last undone change" ${PJX.fut.length ? '' : 'disabled'}>Redo</button><button type="button" class="btn btn-ghost" data-px-act="shiftm" title="Move all unfinished activities 1 day earlier">All -1 day</button><button type="button" class="btn btn-ghost" data-px-act="shiftp" title="Move all unfinished activities 1 day later">All +1 day</button><span class="pjx-zs" role="group" aria-label="Zoom timeline">${[['fit', 'Fit'], ['q', 'Quarter'], ['m', 'Month'], ['w', 'Week']].map(z => `<button type="button" data-px-zoom="${z[0]}" class="${PJX.zoom === z[0] ? 'on' : ''}" aria-pressed="${PJX.zoom === z[0]}" title="Zoom: ${z[1]}">${z[1]}</button>`).join('')}</span><button type="button" class="btn btn-ghost pjx-tdy" data-px-act="today" title="Scroll to today"><i class="ti ti-target-arrow" aria-hidden="true"></i> Today</button></div></div>
     ${s.n ? `<div class="pjx-seg" aria-label="Status per aktivitas">${seg}</div>` : ''}
     ${pjxKpiHtml(p)}
@@ -15118,6 +15280,7 @@ function pjxHtml(p, rows){
     <div class="pjx-ro" id="pjxRo" aria-live="polite">${s.n ? '' : 'Belum ada aktivitas. Seret di baris kosong paling bawah untuk membuat yang pertama.'}</div>
     <div class="pjx-tl" id="pjxTl"><div class="pjx-tli" id="pjxTli" ${tliStyle}><div class="pjx-ax" style="height:auto"><div></div><div class="pjx-axt" style="height:40px"><div class="pjx-mb">${mbh}</div><div style="position:relative;height:22px">${ax.replace(/<span style="left:([^"]+)">/g, '<span style="left:$1;top:4px">')}</div>${tdLbl}</div></div>${body}
       <div class="pjx-rw pjx-new"><div class="pjx-nm">+ Aktivitas baru</div><div class="pjx-trk" id="pjxNew">${cols}${tdHtml}<div class="pjx-hint">Seret di sini untuk membuat aktivitas</div></div></div><div class="pjx-ch" id="pjxCh"></div><div class="pjx-chl" id="pjxChl"></div></div></div>
+    ${p.af ? afPanel(p) : ''}
     ${pjxHasUpd(p, PJX_RFIDMAP_ID) ? '<div id="synMapSlot" style="margin-top:12px"></div>' : ''}
     ${pjxHasUpd(p, PJX_LIDAR_ID) ? '<div id="ldrMapSlot" style="margin-top:12px"></div>' : ''}
     ${pjxIoHtml(p)}
