@@ -15476,6 +15476,7 @@ function synMapMount(){
 }
 /* ---- v96: Update Akuisisi Data LiDAR Digital Twin + peta GCP (Survey Plan BIB 2026). Status per GCP disimpan di server, satu kunci per GCP. ---- */
 const LDR_GCP_PREFIX = 'lidar:gcp:v1:';
+const LDR_FLT_PREFIX = 'lidar:flt:v1:';
 const PJX_LIDAR_ID = 'lidar-gcp-dec26-1';
 const PJX_LIDAR = {
   phase: 'Survey GCP dan Akuisisi LiDAR',
@@ -15645,6 +15646,24 @@ aside{padding:12px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .km text{fill:#fff;stroke:#000;paint-order:stroke;stroke-linejoin:round;font-weight:500}
 .bdw{padding:4px 12px 12px;border-top:1px solid var(--border,#DCE1DD)}
 @container (max-width:760px){.gs,.gp{width:190px}}
+.fc{cursor:pointer}
+.fc text{pointer-events:none;font-weight:500}
+.pop.fcard{right:56px;left:auto;top:10px;width:236px}
+.pop .go{display:flex;align-items:center;justify-content:center;width:100%;height:32px;margin-top:8px;border:0;border-radius:16px;background:#1a73e8;color:#fff;font-size:12px;font-weight:500}
+.pop .go:hover{background:#1765cc}
+.pop .lv{height:5px;background:#e8eaed;border-radius:3px;overflow:hidden;margin-top:8px}
+.pop .lv i{display:block;height:100%;width:0;background:#1a73e8}
+.fls .fh{display:flex;justify-content:space-between;align-items:baseline;margin:6px 4px 2px;color:#5f6368;font-size:11px}
+.fls .fb{height:6px;border-radius:3px;background:#e8eaed;margin:2px 4px 6px;overflow:hidden;display:flex}
+.fls .fb i{display:block;height:100%}
+.fls .fr{display:grid;grid-template-columns:12px 1fr auto;column-gap:8px;row-gap:1px;align-items:center;width:100%;padding:6px;border:1px solid transparent;border-radius:6px;background:none;color:#202124;text-align:left;font-size:12px}
+.fls .fr:hover{background:#f1f3f4}
+.fls .fr[aria-pressed=true]{background:#e8f0fe;border-color:#c6dafc}
+.fls .fr .sw{width:12px;height:12px;border-radius:3px;flex:none}
+.fls .fr b{font-weight:500;white-space:nowrap}
+.fls .fr small{grid-column:2/4;color:#5f6368;font-size:11px;white-space:nowrap}
+.fls .fr .bd{font-size:10px;padding:2px 7px;border-radius:10px;color:#fff;white-space:nowrap}
+.fls{border-bottom:1px solid #e8eaed;padding-bottom:4px;margin-bottom:2px}
 `;
 const LDR_MAP_HTML = `<div class="app">
 <header><div><h1>Peta GCP Survey Plan BIB 2026</h1><small>Klik icon GCP untuk melihat detail dan mengubah status. Status tersimpan di server.</small></div>
@@ -15653,9 +15672,9 @@ const LDR_MAP_HTML = `<div class="app">
 <div class="main"><div class="left">
 <div class="vp" id="vp"><svg id="svg" role="img" aria-label="Peta lokasi GCP di atas citra Google Earth"></svg>
 <div class="gs"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Cari GCP, contoh 45 atau GCP-45" aria-label="Cari GCP"></div>
-<div class="gp" id="gp"><button type="button" class="gh" data-gp="1" aria-expanded="true">Lapisan dan filter<span aria-hidden="true">&#9662;</span></button><div class="gb"><div class="row" id="chips" role="group" aria-label="Filter status"></div><div class="row" id="areas" role="group" aria-label="Fokus area"></div></div></div>
+<div class="gp" id="gp"><button type="button" class="gh" data-gp="1" aria-expanded="true">Lapisan dan filter<span aria-hidden="true">&#9662;</span></button><div class="gb"><div class="fls" id="fls"></div><div class="row" id="chips" role="group" aria-label="Filter status"></div><div class="row" id="areas" role="group" aria-label="Fokus area"></div></div></div>
 <div class="zb"><button type="button" data-z="in" aria-label="Perbesar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-z="out" aria-label="Perkecil"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button type="button" data-z="fit" aria-label="Tampilkan semua" title="Tampilkan semua"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></button></div>
-<div class="hint" id="hint">Geser untuk menggeser · roda mouse, cubit 2 jari, atau klik ganda untuk zoom</div><div class="pop" id="pop" hidden></div><div class="toast" id="toast" hidden></div><div class="tip" id="tip" hidden></div>
+<div class="hint" id="hint">Geser untuk menggeser · roda mouse, cubit 2 jari, atau klik ganda untuk zoom</div><div class="pop" id="pop" hidden></div><div class="pop fcard" id="fcard" hidden></div><div class="toast" id="toast" hidden></div><div class="tip" id="tip" hidden></div>
 <div class="sb"><span id="co">&nbsp;</span><span class="sp"></span><span>Citra Google Earth · Data SIO, NOAA, U.S. Navy, NGA, GEBCO · Image &copy; 2026 Maxar Technologies, Airbus</span><span class="sc"><span id="sl"></span><i id="sbar"></i></span></div></div></div>
 <div id="info" style="display:none"></div></div>
 <div class="bdw"><div class="bd" id="bd"></div></div></div>`;
@@ -15668,8 +15687,9 @@ function ldrCreateMap(root){
   G.forEach(function(g){ st[g.id] = LDR_SEED[g.id] || 0; });
   var $ = function(s){ return root.querySelector(s); };
   function el(t, a, p){ var e = document.createElementNS(NS, t); for(var k in a) e.setAttribute(k, a[k]); if(p) p.appendChild(e); return e; }
-  var svg = $('#svg'), vp = $('#vp'), gKm, gIc, cam = { x: 0, y: 0, w: W }, anim = 0, pins = {}, moved = false, base = W, popOn = false, kmOn = true, gclOn = false, gpOn = null;
+  var svg = $('#svg'), vp = $('#vp'), gFl, gKm, gIc, cam = { x: 0, y: 0, w: W }, anim = 0, pins = {}, moved = false, base = W, popOn = false, kmOn = true, gclOn = false, gpOn = null;
   el('image', { href: LDR_MAP_IMG, x: 0, y: 0, width: W, height: H }, svg);
+  gFl = el('g', { 'class': 'fl' }, svg);
   gKm = el('g', { 'class': 'km' }, svg);
   gIc = el('g', {}, svg);
   var PIN = 'M0 0C-4-6-8-9-8-14a8 8 0 1 1 16 0C8-9 4-6 0 0z';
@@ -15698,6 +15718,7 @@ function ldrCreateMap(root){
     svg.setAttribute('class', zoom >= 2.4 || gclOn ? 'zl' : '');
     scaleBar(k);
     drawKm(k, base / cam.w);
+    drawFlights(k);
     positionPop();
     G.forEach(function(g){
       var p = pins[g.id], on = sel === g.id, vis = flt === null || st[g.id] === flt;
@@ -15707,6 +15728,80 @@ function ldrCreateMap(root){
       p.o.setAttribute('aria-label', g.name + ', ' + STN[st[g.id]]);
       p.pb.setAttribute('fill', STC[st[g.id]]); p.gl.setAttribute('d', GL[st[g.id]]); p.gl.setAttribute('stroke', STC[st[g.id]]);
     });
+  }
+  var FLT = [{ id: 1, a: 1, b: 1.5 }, { id: 2, a: 1.5, b: 5.5 }, { id: 3, a: 5.5, b: 9.5 }, { id: 4, a: 9.5, b: 14 }];
+  var FSN = ['Belum terbang', 'Sedang terbang', 'Selesai'], FSC = ['#8a949b', '#f08a00', '#1f9d57'];
+  var fs = { 1: 0, 2: 0, 3: 0, 4: 0 }, fmeta = {}, fbusy = {}, fsel = null, fsim = null;
+  var TRK = LDR_KM.filter(function(r){ return r[1].indexOf('P7') < 0 && r[0] <= 14.5; }).sort(function(p, q){ return p[0] - q[0]; }).map(function(r){ return { v: r[0], x: r[2], y: r[3] }; });
+  if(TRK.length > 1 && TRK[0].v > 1){ var t0 = TRK[0], t1 = TRK[1], tf = (1 - t0.v) / (t1.v - t0.v); TRK.unshift({ v: 1, x: t0.x + (t1.x - t0.x) * tf, y: t0.y + (t1.y - t0.y) * tf }); }
+  function trkAt(v){
+    for(var i = 0; i < TRK.length - 1; i++) if(v >= TRK[i].v - 1e-9 && v <= TRK[i + 1].v + 1e-9){ var t = (v - TRK[i].v) / (TRK[i + 1].v - TRK[i].v); return { x: TRK[i].x + (TRK[i + 1].x - TRK[i].x) * t, y: TRK[i].y + (TRK[i + 1].y - TRK[i].y) * t }; }
+    return { x: TRK[TRK.length - 1].x, y: TRK[TRK.length - 1].y };
+  }
+  function trkSub(a, b){ var p = [trkAt(a)]; TRK.forEach(function(q){ if(q.v > a + 1e-9 && q.v < b - 1e-9) p.push({ x: q.x, y: q.y }); }); p.push(trkAt(b)); return p; }
+  function fkm(v){ return String(+v.toFixed(2)).replace('.', ','); }
+  function fstr(p){ return p.map(function(q){ return q.x.toFixed(1) + ',' + q.y.toFixed(1); }).join(' '); }
+  function drawFlights(k){
+    var o = '';
+    FLT.forEach(function(f){
+      var p = trkSub(f.a, f.b), c = FSC[fs[f.id]], on = fsel === f.id, pts = fstr(p), m = trkAt((f.a + f.b) / 2), lw = 64 * k, lh = 18 * k;
+      o += '<g class="fc" data-fl="' + f.id + '"><polyline points="' + pts + '" fill="none" stroke="' + c + '" stroke-opacity="' + (fs[f.id] ? .45 : .3) + '" stroke-width="' + ((on ? 20 : 15) * k).toFixed(3) + '" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<polyline points="' + pts + '" fill="none" stroke="' + c + '" stroke-width="' + ((on ? 3.2 : 2.2) * k).toFixed(3) + '"' + (fs[f.id] === 0 ? ' stroke-dasharray="' + (6 * k).toFixed(3) + ' ' + (4 * k).toFixed(3) + '"' : '') + ' stroke-linecap="round" stroke-linejoin="round"/>';
+      [p[0], p[p.length - 1]].forEach(function(q){ o += '<circle cx="' + q.x.toFixed(1) + '" cy="' + q.y.toFixed(1) + '" r="' + (3.2 * k).toFixed(3) + '" fill="#fff" stroke="' + c + '" stroke-width="' + (1.6 * k).toFixed(3) + '"/>'; });
+      o += '<g transform="translate(' + (m.x - 14 * k - lw).toFixed(1) + ' ' + m.y.toFixed(1) + ')"><rect x="0" y="' + (-lh / 2).toFixed(3) + '" width="' + lw.toFixed(3) + '" height="' + lh.toFixed(3) + '" rx="' + (9 * k).toFixed(3) + '" fill="' + c + '"/><text x="' + (lw / 2).toFixed(3) + '" y="' + (4 * k).toFixed(3) + '" text-anchor="middle" font-size="' + (11 * k).toFixed(3) + '" fill="#fff">Flight ' + f.id + '</text></g></g>';
+    });
+    if(fsim){
+      var q = fsim.pos, r = ['-8,-8', '8,-8', '-8,8', '8,8'];
+      o += '<g transform="translate(' + q.x.toFixed(1) + ' ' + q.y.toFixed(1) + ') scale(' + k.toFixed(4) + ')" pointer-events="none"><circle r="15" fill="#1a73e8" fill-opacity=".25"/><path d="M-8-8L8 8M8-8L-8 8" stroke="#fff" stroke-width="2" stroke-linecap="round"/>' +
+        r.map(function(c){ var a = c.split(','); return '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="4" fill="#1a73e8" stroke="#fff" stroke-width="1.5"/>'; }).join('') + '<circle r="4.5" fill="#fff" stroke="#1a73e8" stroke-width="2"/></g>';
+    }
+    gFl.innerHTML = o;
+  }
+  function renderFlights(){
+    var tot = 0, done = 0, run = 0, h = '';
+    FLT.forEach(function(f){ var L = f.b - f.a; tot += L; if(fs[f.id] === 2) done += L; else if(fs[f.id] === 1) run += L; });
+    h += '<div class="fh"><span>Flight drone</span><span>' + fkm(done) + ' dari ' + fkm(tot) + ' km</span></div><div class="fb"><i style="width:' + done / tot * 100 + '%;background:' + FSC[2] + '"></i><i style="width:' + run / tot * 100 + '%;background:' + FSC[1] + '"></i></div>';
+    FLT.forEach(function(f){ h += '<button type="button" class="fr" data-fpick="' + f.id + '" aria-pressed="' + (fsel === f.id) + '"><span class="sw" style="background:' + FSC[fs[f.id]] + '"></span><b>Flight ' + f.id + '</b><span class="bd" style="background:' + FSC[fs[f.id]] + '">' + FSN[fs[f.id]] + '</span><small>KM ' + fkm(f.a) + ' - ' + fkm(f.b) + ' \u00B7 ' + fkm(f.b - f.a) + ' km</small></button>'; });
+    $('#fls').innerHTML = h;
+    var c = $('#fcard'), f = fsel && FLT[fsel - 1];
+    if(!f){ c.hidden = true; c.innerHTML = ''; return; }
+    c.hidden = false;
+    c.innerHTML = '<button type="button" class="x" data-fclose="1" aria-label="Tutup">&times;</button><h2>Flight ' + f.id + '</h2><div class="s">KM ' + fkm(f.a) + ' sampai KM ' + fkm(f.b) + ' · ' + fkm(f.b - f.a) + ' km</div>' +
+      '<div class="sg" role="group" aria-label="Status Flight ' + f.id + '">' + [0, 1, 2].map(function(v){ return '<button type="button" data-fs="' + v + '" style="--c:' + FSC[v] + '" aria-pressed="' + (fs[f.id] === v) + '"><i></i>' + (v === 0 ? 'Belum' : v === 1 ? 'Terbang' : 'Selesai') + '</button>'; }).join('') + '</div>' +
+      '<div class="meta">' + (fmeta[f.id] ? 'Diubah ' + fmeta[f.id] : (fbusy[f.id] ? 'Menyimpan…' : 'Belum pernah diubah')) + '</div>' +
+      '<button type="button" class="go" data-sim="1">' + (fsim ? 'Hentikan simulasi' : 'Simulasikan terbang') + '</button><div class="lv" ' + (fsim ? '' : 'hidden') + '><i id="lvb"></i></div><div class="s" id="lvt" style="margin:4px 0 0"></div>';
+  }
+  function pickFlight(id){
+    stopSim(); fsel = id; sel = null; popOn = false;
+    var f = FLT[id - 1]; zoomTo(trkSub(f.a, f.b), 240); render();
+  }
+  function stopSim(){ if(fsim){ cancelAnimationFrame(fsim.raf); fsim = null; } }
+  function simToggle(){
+    if(fsim){ stopSim(); renderFlights(); apply(); return; }
+    var f = FLT[(fsel || 0) - 1]; if(!f) return;
+    var p = trkSub(f.a, f.b), cum = [0], i;
+    for(i = 1; i < p.length; i++) cum.push(cum[i - 1] + Math.hypot(p[i].x - p[i - 1].x, p[i].y - p[i - 1].y));
+    var L = cum[cum.length - 1] || 1, t0 = performance.now(), D = 7000;
+    fsim = { pos: p[0], raf: 0 }; renderFlights();
+    (function stp(n){
+      if(!fsim) return;
+      var t = Math.min(1, (n - t0) / D), d = t * L, j = 1; while(j < cum.length - 1 && cum[j] < d) j++;
+      var u = (d - cum[j - 1]) / ((cum[j] - cum[j - 1]) || 1);
+      fsim.pos = { x: p[j - 1].x + (p[j].x - p[j - 1].x) * u, y: p[j - 1].y + (p[j].y - p[j - 1].y) * u };
+      var b = $('#lvb'), tx = $('#lvt'); if(b) b.style.width = (t * 100) + '%'; if(tx) tx.textContent = 'Posisi drone: KM ' + fkm(f.a + (f.b - f.a) * t) + ' · ' + Math.round(t * 100) + '%';
+      apply();
+      if(t < 1) fsim.raf = requestAnimationFrame(stp); else { stopSim(); renderFlights(); apply(); toast('Simulasi selesai. Status flight tidak berubah.'); }
+    })(t0);
+  }
+  function setFlight(id, v){
+    if(!id || fbusy[id] || fs[id] === v) return;
+    if(!ready){ message('<b>Status belum bisa diubah.</b> Data dari server belum termuat. <button type="button" data-reload="1">Coba lagi</button>'); return; }
+    var old = fs[id], oldMeta = fmeta[id], rec = { s: v, t: Date.now(), by: tlAuthorName() };
+    writes++; fbusy[id] = true; fs[id] = v; message(''); render();
+    store.set(LDR_FLT_PREFIX + id, JSON.stringify(rec)).then(function(){ fmeta[id] = who(rec); toast('Flight ' + id + ' diubah ke ' + FSN[v] + ' dan tersimpan'); }).catch(function(err){
+      console.error('Gagal menyimpan status flight', err); fs[id] = old; if(oldMeta) fmeta[id] = oldMeta;
+      message('<b>Status Flight ' + id + ' gagal disimpan</b> dan dikembalikan ke "' + FSN[old] + '". Periksa koneksi lalu coba lagi.');
+    }).then(function(){ fbusy[id] = false; render(); });
   }
   function kmStep(z){ return z < 1.8 ? 5 : z < 3.2 ? 1 : z < 6 ? .5 : .25; }
   function kmNear(v, s){ var r = v / s; return Math.abs(r - Math.round(r)) < 1e-6; }
@@ -15824,6 +15919,7 @@ function ldrCreateMap(root){
     [2, 1, 0].forEach(function(s){ ch += '<button type="button" class="ch" data-f="' + s + '" aria-pressed="' + (flt === s) + '"><i style="background:' + STC[s] + '"></i>' + STN[s] + '<b>' + n[s] + '</b></button>'; });
     ch += '<span class="lbl">Label</span><button type="button" class="ch" data-l="km" aria-pressed="' + kmOn + '">Kilometer (KM)</button><button type="button" class="ch" data-l="gcl" aria-pressed="' + gclOn + '">Nama GCP</button>';
     $('#chips').innerHTML = ch;
+    renderFlights();
     var ar = '<span class="lbl">Fokus area</span>';
     ['all', 'ROM 1', 'ROM 2', 'ROM 3', 'ROM 4', 'ROM 5', 'Hauling'].forEach(function(a){ ar += '<button type="button" class="ar" data-a="' + a + '" aria-pressed="' + (area === a) + '">' + (a === 'all' ? 'Semua area' : a) + '</button>'; });
     $('#areas').innerHTML = ar;
@@ -15850,7 +15946,7 @@ function ldrCreateMap(root){
     apply();
   }
   function pick(id, zoom){
-    sel = id; popOn = true; var g = byId[id]; gIc.appendChild(pins[id].o);
+    stopSim(); fsel = null; sel = id; popOn = true; var g = byId[id]; gIc.appendChild(pins[id].o);
     if(zoom){ var near = G.filter(function(x){ return Math.abs(x.x - g.x) < 40 && Math.abs(x.y - g.y) < 40; }); zoomTo(near, 240); }
     render();
   }
@@ -15869,7 +15965,8 @@ function ldrCreateMap(root){
     if(!force && ready && Date.now() - loadedAt < 15000) return Promise.resolve();
     if(!ready) message('Memuat status GCP dari server…', true);
     var seq = writes;
-    loading = store.listValues(LDR_GCP_PREFIX).then(function(rows){
+    loading = Promise.all([store.listValues(LDR_GCP_PREFIX), store.listValues(LDR_FLT_PREFIX)]).then(function(res){
+      var rows = res[0], frows = res[1];
       if(seq !== writes) return;
       var ns = {}, nm = {}; G.forEach(function(g){ ns[g.id] = LDR_SEED[g.id] || 0; });
       (rows || []).forEach(function(r){
@@ -15877,6 +15974,13 @@ function ldrCreateMap(root){
         if(key.indexOf(LDR_GCP_PREFIX) !== 0 || !(id in ns)) return;
         try{ var v = JSON.parse(r.value); if(v && (v.s === 0 || v.s === 1 || v.s === 2)){ ns[id] = v.s; if(v.t) nm[id] = who(v); } }catch(err){}
       });
+      var nf = { 1: 0, 2: 0, 3: 0, 4: 0 }, nfm = {};
+      (frows || []).forEach(function(r){
+        var key = String(r.key || ''), id = key.slice(LDR_FLT_PREFIX.length);
+        if(key.indexOf(LDR_FLT_PREFIX) !== 0 || !(id in nf)) return;
+        try{ var v = JSON.parse(r.value); if(v && (v.s === 0 || v.s === 1 || v.s === 2)){ nf[id] = v.s; if(v.t) nfm[id] = who(v); } }catch(err){}
+      });
+      FLT.forEach(function(f){ if(!fbusy[f.id]){ fs[f.id] = nf[f.id]; if(nfm[f.id]) fmeta[f.id] = nfm[f.id]; else delete fmeta[f.id]; } });
       G.forEach(function(g){ if(!busy[g.id]){ st[g.id] = ns[g.id]; if(nm[g.id]) meta[g.id] = nm[g.id]; else delete meta[g.id]; } });
       ready = true; loadedAt = Date.now(); message(''); render();
     }).catch(function(err){
@@ -15893,13 +15997,18 @@ function ldrCreateMap(root){
     else if(d.f !== undefined){ flt = d.f === 'all' ? null : +d.f; render(); }
     else if(d.a !== undefined){ area = d.a; render(); if(area === 'all') fit(); else zoomTo(G.filter(function(g){ return g.grp === area; }), 280); }
     else if(d.st !== undefined) setStatus(sel, +d.st);
+    else if(d.fs !== undefined) setFlight(fsel, +d.fs);
+    else if(d.fpick) pickFlight(+d.fpick);
+    else if(d.sim) simToggle();
+    else if(d.fclose){ stopSim(); fsel = null; render(); }
     else if(d.pick) pick(d.pick, true);
     else if(d.step){ var list = G.filter(function(g){ return area === 'all' || g.grp === area; }), i = list.indexOf(byId[sel]); pick(list[(i + +d.step + list.length) % list.length].id, true); }
     else if(d.close){ sel = null; popOn = false; render(); }
     else if(d.z){ if(d.z === 'fit'){ area = 'all'; render(); fit(); } else zoomBy(d.z === 'in' ? .6 : 1.6); }
     else if(d.reload) load(true);
   });
-  root.addEventListener('keydown', function(e){ if(e.key === 'Escape' && sel){ sel = null; popOn = false; render(); } });
+  root.addEventListener('keydown', function(e){ if(e.key === 'Escape' && (sel || fsel)){ stopSim(); sel = null; fsel = null; popOn = false; render(); } });
+  svg.addEventListener('click', function(e){ if(moved) return; var g = e.target.closest && e.target.closest('.fc'); if(g) pickFlight(+g.dataset.fl); });
   vp.addEventListener('click', function(e){ if(moved || e.target.closest('.pin') || e.target.closest('.pop') || e.target.closest('.zb')) return; if(popOn){ popOn = false; positionPop(); } });
   $('#q').addEventListener('keydown', function(e){
     if(e.key !== 'Enter') return;
