@@ -1135,7 +1135,10 @@
   .pjx-upd span{color:var(--text-secondary);}
   .pjx.af .pjx-tl,.pjx.af .pjx-ro,.pjx.af .pjx-tools,.pjx.af .pjx-seg{display:none !important;}
   .afp{margin:10px 0 4px;}
-  .af-kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px;}
+  .af-kp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 12px;}
+  .af-kp>div.af-gt{background:#eef4ff;border-color:#c9dcfb;}
+  .af-kp>div.af-gt small{color:#2f6fd0;}
+  .af-kp>div.af-gt b{color:#1d4f9e;}
   .af-kp>div{background:var(--surface-2,#f4f6f8);border:1px solid var(--border);border-radius:10px;padding:8px 12px;}
   .af-kp small{display:block;font-size:11.5px;color:var(--text-secondary);white-space:nowrap;}
   .af-kp b{font-size:19px;font-weight:600;white-space:nowrap;}
@@ -1154,7 +1157,12 @@
   .af-sl[value="100"]{background:#1f9d57;}
   .af-dt{background:var(--surface-2,#f7f9fb);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:2px 0 8px;}
   .af-dt h4{font-size:13px;margin:0 0 8px;white-space:nowrap;}
-  .af-tl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:8px;}
+  .af-tl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:8px;}
+  .af-tl>div.tot{background:#eef4ff;border-color:#c9dcfb;}
+  .af-tl>div.tot small,.af-tl>div.tot b{color:#1d4f9e;}
+  .af-tl>div.tot em{display:inline;font-style:normal;font-size:11px;font-weight:400;margin-left:6px;color:#2f6fd0;}
+  .af-mg>div.gt{grid-column:1/-1;border-bottom:none;border-top:1px solid var(--border);margin-top:4px;padding-top:6px;font-size:13px;font-weight:600;}
+  .af-mg>div.gt span{color:var(--text-primary);}
   .af-tl>div{background:#fff;border:1px solid var(--border);border-radius:8px;padding:6px 10px;}
   .af-tl small{display:block;font-size:11px;color:var(--text-secondary);white-space:nowrap;}
   .af-tl b{font-size:15px;font-weight:600;}
@@ -15214,13 +15222,15 @@ function afSub(p){ const c = afCnt(p); return c.d + ' completed, ' + c.r + ' in 
 function afStat(v){ return v >= 100 ? ['Completed', 'd'] : (v > 0 ? ['In progress', 'r'] : ['Not started', 'n']); }
 function afFmt(n){ return Number(n).toLocaleString('id-ID'); }
 function afDetail(d){
-  const t = d.s.reduce((a, b) => a + b, 0) || 1;
+  const t = d.s.reduce((a, b) => a + b, 0);
   let h = `<div class="af-dt"><h4>Detail aset ${d.k} • ${afFmt(d.u)} unit</h4><div class="af-tl">` +
-    d.s.map((v, i) => `<div><small>${AF_ST[i]}</small><b>${afFmt(v)}</b></div>`).join('') + '</div><div class="af-sb">' +
-    d.s.map((v, i) => `<span style="width:${(v / t * 100).toFixed(2)}%;background:${AF_SC[i]}" title="${AF_ST[i]}: ${afFmt(v)}"></span>`).join('') + '</div>';
+    d.s.map((v, i) => `<div><small>${AF_ST[i]}</small><b>${afFmt(v)}</b></div>`).join('') +
+    `<div class="tot"><small>Total</small><b>${afFmt(d.u)}<em>${t === d.u ? 'Cocok' : 'Selisih ' + afFmt(d.u - t)}</em></b></div></div><div class="af-sb">` +
+    d.s.map((v, i) => `<span style="width:${(v / (t || 1) * 100).toFixed(2)}%;background:${AF_SC[i]}" title="${AF_ST[i]}: ${afFmt(v)}"></span>`).join('') + '</div>';
   if(d.k in AF_IDX){
+    const mt = Object.keys(AF_MITRA).reduce((a, m) => a + AF_MITRA[m][AF_IDX[d.k]], 0);
     h += '<div class="af-mg">' + Object.keys(AF_MITRA).map(m => `<div><span>${m}</span><b>${AF_MITRA[m][AF_IDX[d.k]]}</b></div>`).join('') +
-      `</div><p class="af-ft">Terinstall per mitra hauling${d.x ? ' • ' + d.x : ''}</p>`;
+      `<div class="gt"><span>Total terinstall per mitra</span><b>${afFmt(mt)}</b></div></div><p class="af-ft">Terinstall per mitra hauling${mt !== d.s[2] ? ' \u2022 selisih ' + afFmt(mt - d.s[2]) + ' dari kartu Terinstall (' + afFmt(d.s[2]) + ')' : ''}${d.x ? ' • ' + d.x : ''}</p>`;
   } else h += `<p class="af-ft">${d.x || ''}</p>`;
   return h + '</div>';
 }
@@ -15233,7 +15243,7 @@ function afPanel(p){
       `<input type="range" class="af-sl" min="0" max="100" step="5" value="${v}" data-af-sl="${d.k}" aria-label="Progress ${d.k}" style="--v:${v}%"><span class="af-pc" data-af-pc="${d.k}">${v}%</span><span class="af-st ${s[1]}" data-af-st="${d.k}">${s[0]}</span></div>`;
     if(on) rows += afDetail(d);
   });
-  return `<div class="afp" id="afp"><div class="af-kp"><div><small>Progress total</small><b id="afK0">${tot}%</b></div><div><small>Completed</small><b id="afK1">${c.d} of ${AF_DEV.length}</b></div>` +
+  return `<div class="afp" id="afp"><div class="af-kp"><div class="af-gt"><small>Total unit</small><b>${afFmt(AF_DEV.reduce((a, d) => a + d.u, 0))}</b></div><div><small>Progress total</small><b id="afK0">${tot}%</b></div><div><small>Completed</small><b id="afK1">${c.d} of ${AF_DEV.length}</b></div>` +
     `<div><small>In progress</small><b id="afK2">${c.r}</b></div><div><small>Not started</small><b id="afK3">${c.n}</b></div></div>` +
     `<div class="af-rw af-h"><span></span><span>Perangkat</span><span>Unit</span><span>Progress pengecekan (geser untuk ubah)</span><span class="af-pc">%</span><span></span></div>${rows}` +
     `<p class="af-ft">Progress total = rata-rata ${AF_DEV.length} perangkat. Klik baris untuk membuka detail aset, geser slider untuk mengubah progress. Tersimpan otomatis. ${AF_SRC}</p></div>`;
