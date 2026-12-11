@@ -16271,6 +16271,13 @@ svg#svg .pin,svg#svg .fc{pointer-events:auto}
 .pin .tx{font-size:10px;font-weight:600;fill:#fff;stroke:none;paint-order:normal;text-anchor:middle}
 .pin .gl{display:none}
 .leaflet-pane svg{width:auto;height:auto}
+.leaflet-top.leaflet-right .leaflet-control-layers{margin-top:186px;margin-right:10px;background:rgba(14,14,16,.92);color:#D4D4D8;border:1px solid rgba(255,255,255,.09);border-radius:9px;box-shadow:0 4px 14px rgba(0,0,0,.35);font-size:12.5px}
+.leaflet-control-layers-expanded{padding:8px 12px 8px 8px;max-height:calc(100% - 200px);overflow:auto}
+.leaflet-control-layers-separator{border-top:1px dashed rgba(255,255,255,.2)!important;margin:6px -12px 6px -8px!important}
+.leaflet-control-layers label{margin:2px 0}.leaflet-control-layers input{accent-color:#F05252}
+.leaflet-control-layers-toggle{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23D4D4D8' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3 2 8l10 5 10-5z'/%3E%3Cpath d='m2 13 10 5 10-5'/%3E%3Cpath d='m2 17.5 10 5 10-5' opacity='.5'/%3E%3C/svg%3E")!important;background-size:22px 22px!important;width:40px!important;height:40px!important;background-repeat:no-repeat;background-position:center}
+.leaflet-bottom.leaflet-left .leaflet-control-scale{margin-left:10px;margin-bottom:66px}
+.leaflet-control-scale-line{background:rgba(9,9,11,.72);color:#E4E4E7;border-color:#A1A1AA;font-size:10.5px}
 .pp{margin-top:4px;font-size:12px}.pp td{padding:1px 6px 1px 0;vertical-align:top}.pp td:first-child{color:#666;white-space:nowrap}
 .leaflet-popup-content{font-size:12px;color:#202124}
 .bml{display:none;background:#BA0100;color:#fff;font-weight:700;font-size:11px;padding:2px 7px;border-radius:4px;border:1px solid #fff;transform:translate(-50%,-50%);white-space:nowrap}
@@ -16333,6 +16340,15 @@ function ldrCreateMap(root){
     d.innerHTML = '<summary>Legenda</summary><div class="lgb"><b>Status GCP (isi)</b><br><i style="background:#16A34A"></i>Completed<br><i style="background:#F59E0B"></i>In progress<br><i style="background:#9CA3AF"></i>Not started<br><b>Pin KML (ring)</b><br><i style="background:#fff;box-shadow:0 0 0 2.5px #3B82F6;border:0"></i>GCP hauling road (pin biru)<br><i style="background:#fff;box-shadow:0 0 0 2.5px #FFEB3B;border:0"></i>GCP ROM (pin kuning)<br><span class="lgpin"></span>Benchmark (BM, pushpin kuning)<br><span class="lgbox" style="border-color:#FF0000"></span>KM segment / AOI ROM / radius BM<br><span class="lgln" style="background:#FFFF00"></span>Flight line (blok 4 km)<br><span class="lgbox" style="border-color:#FFFFFF;background:rgba(255,255,255,.3)"></span>Area flight block</div>';
     L.DomEvent.disableClickPropagation(d); return d; };
   lg.addTo(map);
+  var gcpVis = true, GCPL = L.layerGroup().addTo(map);
+  L.control.layers({ 'Satellite (Esri)': BASES[0][1], 'Street (Esri)': BASES[1][1], 'Dark (Esri)': BASES[2][1] }, { 'GCP': GCPL, 'Benchmark': LY.bm, 'Radius BM': LY.radius, 'Area ROM': LY.rom, 'Hauling road (KM segment)': LY.road, 'Flight line': LY.flight }, { collapsed: vpSize().w < 900, position: 'topright' }).addTo(map);
+  L.control.scale({ imperial: false, position: 'bottomleft' }).addTo(map);
+  map.on('baselayerchange', function(e){ BASES.forEach(function(b, i){ if(b[1] === e.layer) bIdx = i; }); });
+  map.on('overlayadd overlayremove', function(e){
+    var now = e.type === 'overlayadd';
+    if(e.layer === GCPL){ gcpVis = now; apply(); return; }
+    Object.keys(LY).forEach(function(k){ if(LY[k] !== e.layer) return; var want = lyOn[k] && !(k === 'flight' && mode === 'flt'); if(want === now) return; lyOn[k] = now; render(); });
+  });
   var kmMarks = [];
   LY.road.eachLayer(function(l){ if(l.options.icon && l.options.icon.options.className.indexOf('kmtxt') >= 0) kmMarks.push(l); });
   function declutter(){
@@ -16386,7 +16402,7 @@ function ldrCreateMap(root){
     scaleBar(k);
     drawKm(k, base / cam.w);
     drawFlights(k);
-    gIc.style.display = pnOn ? '' : 'none';
+    gIc.style.display = pnOn && gcpVis !== false ? '' : 'none';
     positionPop();
     G.forEach(function(g){
       var p = pins[g.id], on = sel === g.id, vis = flt === null || st[g.id] === flt;
