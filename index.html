@@ -16087,6 +16087,35 @@ function trkFlCard(st){
   });
   return h + '</tbody></table></div></div></div></div>';
 }
+function trkRing(p, sz, sw, fs){
+  const r = (sz - sw) / 2, c = 2 * Math.PI * r;
+  return `<span class="pd" style="width:${sz}px;height:${sz}px"><svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="var(--trk)" stroke-width="${sw}"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="var(--g-fg)" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${(c * p).toFixed(2)} ${c.toFixed(2)}" transform="rotate(-90 ${sz/2} ${sz/2})"/></svg><i style="font-size:${fs}px">${Math.round(p * 100)}%</i></span>`;
+}
+function trkPanel(st, C){
+  const tot = C.total, dn = C.doneN, pl = C.plan.length, ns = tot - dn - pl;
+  const gp = dn / tot, pc = x => Math.round(x * 100);
+  const fl = (st.flights || []).slice().sort((a, b) => a.date < b.date ? -1 : (a.date > b.date ? 1 : 0));
+  const units = []; fl.forEach(f => { for(let i = 0; i < Math.max(1, +f.n || 1); i++) units.push(f); });
+  const fDone = units.filter(f => f.status === 'done').length, fPlan = units.length - fDone, fp = units.length ? fDone / units.length : 0;
+  const stats = (a, b, c) => `<div class="pst"><div><small><span class="pdt" style="background:var(--g-fg)"></span>Completed</small><b>${a}</b></div><div><small><span class="pdt" style="background:var(--a-fg)"></span>Planned</small><b>${b}</b></div><div><small><span class="pdt" style="background:var(--n-fg)"></span>Not started</small><b>${c}</b></div></div>`;
+  const grp = nm => C.groups.filter(o => o.g.name.indexOf(nm) === 0);
+  const sum = (arr, k) => arr.reduce((x, o) => x + o[k], 0);
+  const bm1 = grp('BM01')[0], bm2 = grp('BM02')[0], roms = grp('ROM');
+  const gInfo = `BM01 radius ${bm1.done} of ${bm1.total} &middot; BM02 radius ${bm2.done} of ${bm2.total} &middot; ROM ${sum(roms, 'done')} of ${sum(roms, 'total')}`;
+  const lastDone = fl.filter(f => f.status === 'done').pop(), nextPl = fl.filter(f => f.status !== 'done')[0];
+  const fInfo = units.length ? `Latest: ${lastDone ? 'Day ' + trkFlDay(st, lastDone) + ' &middot; ' + trkEsc(lastDone.area) : 'none yet'} &middot; Next: ${nextPl ? trkEsc(nextPl.area) : 'none planned'}` : 'No flights logged yet';
+  const segs = units.map(f => `<i style="flex:1;background:${f.status === 'done' ? 'var(--g-fg)' : 'var(--a-fg)'}" title="${trkEsc(f.area)}"></i>`).join('');
+  const lbl = units.map(f => `<span style="flex:1;text-align:center">D${trkFlDay(st, f)}</span>`).join('');
+  return `<style>.pn .ptb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.pn .ptab{display:flex;gap:10px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card2);cursor:pointer;text-align:left;font:inherit;color:var(--ink)}.pn .ptab.on{border-color:var(--b-fg);background:var(--b-bg)}.pn .ptab b{font-size:14px;display:block}.pn .ptab small{font-size:12px;color:var(--mut)}.pn .pd{position:relative;display:inline-flex;flex:none}.pn .pd i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:600}.pn .pbody{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--card2)}.pn .ptop{display:flex;gap:16px;align-items:center}.pn .psg{display:flex;gap:4px;margin:14px 0 4px}.pn .psg i{height:11px;border-radius:5px;display:block}.pn .plb{display:flex;gap:4px;font-size:11px;color:var(--mut)}.pn .pst{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);margin-top:12px}.pn .pst>div{padding:10px 14px;border-left:1px solid var(--line)}.pn .pst>div:first-child{border-left:0;padding-left:0}.pn .pst small{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px}.pn .pst b{font-size:26px;font-weight:600;display:block}.pn .pdt{width:8px;height:8px;border-radius:50%;display:inline-block}.pn .pin{background:var(--n-bg);border-radius:8px;padding:10px 12px;font-size:13px;color:var(--mut);margin-top:6px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.pn .pe{font:inherit;font-size:12px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:8px;padding:5px 12px;cursor:pointer}.pn .pe:hover{border-color:var(--b-fg)}</style>
+<div class="card pn" id="pn"><h2><span class="hi">${trkIc(8)}</span>Survey progress<span class="h">GCP placement and drone flights &middot; saved on the server</span></h2>
+<div class="ptb"><button type="button" class="ptab on" data-p="g"><span id="pr1">${trkRing(gp, 46, 6, 11)}</span><span><b>GCP</b><small>${dn} of ${tot} points completed</small></span></button>
+<button type="button" class="ptab" data-p="f"><span>${trkRing(fp, 46, 6, 11)}</span><span><b>Flight</b><small>${fDone} of ${units.length} flights completed</small></span></button></div>
+<div class="pbody" data-v="g"><div class="ptop">${trkRing(gp, 100, 12, 20)}<div><div style="font-size:14px;color:var(--mut)">Control points (GCP survey)</div><div style="font-size:18px;font-weight:600;margin:2px 0">${dn} of ${tot} points completed</div><div style="font-size:14px;color:var(--mut)">Completion</div></div></div>
+<div class="psg"><i style="width:${pc(gp)}%;background:var(--g-fg)"></i><i style="width:${pc(pl / tot)}%;background:var(--a-fg)"></i><i style="flex:1;background:var(--n-fg)"></i></div><div class="plb"><span style="width:${pc(gp)}%">${pc(gp)}%</span><span style="width:${pc(pl / tot)}%"></span><span>${pc(ns / tot)}%</span></div>
+${stats(dn, pl, ns)}<div class="pin"><span>${gInfo}</span><button type="button" class="pe" data-e="gcp">Edit GCP</button></div></div>
+<div class="pbody" data-v="f" hidden><div class="ptop">${trkRing(fp, 100, 12, 20)}<div><div style="font-size:14px;color:var(--mut)">Aerial acquisition (drone flights)</div><div style="font-size:18px;font-weight:600;margin:2px 0">${fDone} of ${units.length} flights completed</div><div style="font-size:14px;color:var(--mut)">Completion</div></div></div>
+<div class="psg">${segs}</div><div class="plb">${lbl}</div>${stats(fDone, fPlan, 0)}<div class="pin"><span>${fInfo}</span><button type="button" class="pe" data-e="fl">Edit flights</button></div></div></div>`;
+}
 function trkBody(st){
   const C = trkCompute(st), lastIso = C.last.date, ln = C.last.n, I = trkIc;
   const pct = x => (Math.round(x * 1000) / 10).toFixed(1);
@@ -16114,8 +16143,10 @@ function trkBody(st){
  <div class="card kpi"><div class="ic">${I(7)}</div><div class="kb"><div class="v date">${C.lastProj ? trkMid(finishIso) : 'Selesai'}</div><div class="l">Proyeksi GCP selesai</div><div class="s">${C.lastProj ? 'Day ' + C.finishN + ' &middot; proyeksi dari pace; target end date TBD' : 'Semua GCP sudah terpasang'}</div></div></div>
 </div>
 <div class="kick">Progress &amp; peta</div>
-<div class="grid2">
- <div class="card"><h2><span class="hi">${I(8)}</span>Progress per grup<span class="pill">${C.doneN}/${C.total} GCP</span></h2>`;
+${trkPanel(st, C)}
+<div class="grid2" style="grid-template-columns:minmax(0,1fr)">`;
+  const hKeep = h;
+  h += `<div class="card"><h2><span class="hi">${I(8)}</span>Progress per grup<span class="pill">${C.doneN}/${C.total} GCP</span></h2>`;
   C.groups.forEach(o => {
     const g = o.g, bw = pct(o.done / o.total), pw = pct(o.pl / o.total);
     h += `<div class="grp"><div class="t">${g.name} <span>${o.done}/${o.total}</span></div>
@@ -16127,8 +16158,7 @@ function trkBody(st){
     });
     h += `</div>`;
   });
-  h += `
-  <div class="grp"><div class="t">Benchmark <span>${bmDone}/${TRK_BMS.length}</span></div><div class="bar"><i class="b-done" style="width:${pct(bmDone / TRK_BMS.length)}%"></i></div><div class="m">BM01 di GCP-49 (~KM 7.25) &middot; BM02 (~KM 24.75)</div></div></div>
+  h = hKeep + `
  <div class="card mapcard"><h2><span class="hi">${I(9)}</span>Peta lokasi<span class="h">klik titik untuk detail &middot; nomor GCP muncul mulai zoom 13</span></h2><div id="map"></div></div>
 </div>
 <div class="kick">Jadwal</div>
@@ -16211,9 +16241,10 @@ function trkData(st, C){
   });
   return { bms:TRK_BMS, polys:TRK_GEO.polys, road:TRK_GEO.road, gcps };
 }
+const TRK_PNJS = '(function(){var pn=document.getElementById("pn");if(!pn)return;pn.addEventListener("click",function(e){var t=e.target.closest(".ptab");if(t){pn.querySelectorAll(".ptab").forEach(function(b){b.classList.toggle("on",b===t)});pn.querySelectorAll(".pbody").forEach(function(v){v.hidden=v.dataset.v!==t.dataset.p});return}var x=e.target.closest("[data-e]");if(x)parent.postMessage({trk:"edit",v:x.dataset.e},"*")})})();';
 function trkDoc(st, theme){
   const r = trkBody(st), data = trkData(st, r.C);
-  return TRK_HEAD.replace('@@THEME@@', theme || 'dark') + '<body>\n' + r.html + '\n<script>window.__DATA__ = ' + JSON.stringify(data).replace(/<\//g, '<\\/') + ';<\/script>\n<script>' + TRK_RUN + '<\/script>\n</body></html>';
+  return TRK_HEAD.replace('@@THEME@@', theme || 'dark') + '<body>\n' + r.html + '\n<script>window.__DATA__ = ' + JSON.stringify(data).replace(/<\//g, '<\\/') + ';<\/script>\n<script>' + TRK_PNJS + '<\/script>\n<script>' + TRK_RUN + '<\/script>\n</body></html>';
 }
 /* ---------- penyimpanan (server, potongan kecil) ---------- */
 function trkPack(st){
@@ -16285,6 +16316,7 @@ function trkEnsureHost(){
     TRK.msg = true;
     window.addEventListener('message', ev => {
       const d = ev.data; if(!d || !TRK.frame || ev.source !== TRK.frame.contentWindow) return;
+      if(d.trk === 'edit'){ if(d.v === 'gcp') trkOpenGcp(); else if(d.v === 'fl') trkOpenFlight(); return; }
       if(d.trk === 'h' && d.v > 200) TRK.frame.style.height = Math.ceil(d.v) + 'px';
       if(d.trk === 'theme' && (d.v === 'dark' || d.v === 'light')){ TRK.theme = d.v; TRK.docTheme = d.v; trkSave(); }
     });
