@@ -16255,11 +16255,21 @@ svg#svg .pin,svg#svg .fc{pointer-events:auto}
 #lmap:not(.hide-km1) .kmt1{display:block}
 #lmap.hide-km1 .kmt2,#lmap.hide-km2 .kmt2{display:none}
 #lmap.hide-rom .romlbl{display:none}
+.coll{display:none!important}
 .lbl{background:rgba(0,0,0,.65)!important;color:#fff!important;border:0!important;box-shadow:none!important;font-size:10px!important;padding:0 3px!important;font-weight:600;border-radius:3px!important}
 .lbl:before{display:none}
 .bmlbl{background:#BA0100!important;font-size:12px!important;padding:1px 5px!important}
 .romlbl{background:rgba(220,38,38,.9)!important;font-size:11px!important}
 .bmpin{background:none;border:0}
+.legend{background:rgba(14,14,16,.9);color:#D4D4D8;border:1px solid rgba(255,255,255,.09);border-radius:9px;font-size:12px;line-height:20px;box-shadow:0 4px 14px rgba(0,0,0,.35);max-width:calc(100% - 20px);margin:0 10px 30px 0!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.legend summary{cursor:pointer;padding:6px 10px;font-weight:600;font-size:12px;color:#FAFAFA;list-style:none;user-select:none}
+.legend summary::-webkit-details-marker{display:none}.legend summary:before{content:"\\25B8";display:inline-block;margin-right:6px;transition:transform .15s;color:#F05252}
+.legend[open] summary:before{transform:rotate(90deg)}.legend .lgb{padding:0 10px 8px}.legend .lgb b{font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#7A7A82}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1.5px solid #fff;box-shadow:0 0 0 1px #555}
+.legend .lgbox{display:inline-block;width:14px;height:8px;border:2px solid;margin-right:6px}.legend .lgln{display:inline-block;width:16px;height:3px;margin-right:6px;vertical-align:3px;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+.lgpin{display:inline-block;width:10px;height:10px;border-radius:50%;background:#FFEB3B;border:1px solid #333;margin-right:7px;vertical-align:-1px}
+.pin .tx{font-size:10px;font-weight:600;fill:#fff;stroke:none;paint-order:normal;text-anchor:middle}
+.pin .gl{display:none}
 .pp{margin-top:4px;font-size:12px}.pp td{padding:1px 6px 1px 0;vertical-align:top}.pp td:first-child{color:#666;white-space:nowrap}
 .leaflet-popup-content{font-size:12px;color:#202124}
 .bml{display:none;background:#BA0100;color:#fff;font-weight:700;font-size:11px;padding:2px 7px;border-radius:4px;border:1px solid #fff;transform:translate(-50%,-50%);white-space:nowrap}
@@ -16286,10 +16296,10 @@ function ldrCreateMap(root){
   function nkey(s){ s = String(s).replace(',', '.'); var m = /(\d+(?:\.\d+)?)/.exec(s); return m ? (s.slice(0, m.index) + (+m[1]) + s.slice(m.index + m[1].length)).trim() : s; }
   var G = D.g.map(function(a){ var m = /(\d+)/.exec(a[0]), t = LDR_TKD.gcp[m ? +m[1] : 0], lon = t ? t[1] : a[4], lat = t ? t[0] : a[5], q = mxy(lon, lat); return { id: a[0], name: a[1], x: q.x, y: q.y, lon: lon, lat: lat, grp: a[6], blok: a[7], side: t ? t[2] : '', type: t ? t[3] : '', d1: t ? t[4] : '', d2: t ? t[5] : '', pin: t ? t[6] : '' }; });
   var KM = LDR_KM.map(function(p){ var t = LDR_TKD.km[nkey(p[1])], lon = t ? t[1] : p[4], lat = t ? t[0] : p[5], q = mxy(lon, lat); return [p[0], p[1], q.x, q.y, lon, lat]; });
-  var EXT = (function(){ var a = 90, b = -90, c = 180, d2 = -180; G.forEach(function(g){ a = Math.min(a, g.lat); b = Math.max(b, g.lat); c = Math.min(c, g.lon); d2 = Math.max(d2, g.lon); }); KM.forEach(function(p){ a = Math.min(a, p[5]); b = Math.max(b, p[5]); c = Math.min(c, p[4]); d2 = Math.max(d2, p[4]); }); return [[a, c], [b, d2]]; })();
+  var EXT = (function(){ var bb = null; LDR_TKD.bms.forEach(function(b2){ var t = L.latLng(b2.lat, b2.lon).toBounds(b2.r * 2); bb = bb ? bb.extend(t) : t; }); return [[bb.getSouth(), bb.getWest()], [bb.getNorth(), bb.getEast()]]; })();
   W = mxy(EXT[1][1], 0).x - mxy(EXT[0][1], 0).x; H = W;
   var byId = {}; G.forEach(function(g){ byId[g.id] = g; });
-  var STN = ['Not started', 'In progress', 'Completed'], STC = ['#d92d2d', '#f08a00', '#1f9d57'];
+  var STN = ['Not started', 'In progress', 'Completed'], STC = ['#9CA3AF', '#F59E0B', '#16A34A'];
   var st = {}, meta = {}, busy = {}, ready = false, loading = null, loadedAt = 0, writes = 0, sel = null, flt = null, area = 'all';
   G.forEach(function(g){ st[g.id] = LDR_SEED[g.id] || 0; });
   var $ = function(s){ return root.querySelector(s); };
@@ -16316,7 +16326,31 @@ function ldrCreateMap(root){
   });
   function applyLy(){ Object.keys(LY).forEach(function(k){ var on = lyOn[k] && !(k === 'flight' && mode === 'flt'); if(on && !map.hasLayer(LY[k])) LY[k].addTo(map); else if(!on && map.hasLayer(LY[k])) map.removeLayer(LY[k]); }); }
   function lyZ(){ var z = map.getZoom(); mp.classList.toggle('hide-rom', z < 12); mp.classList.toggle('hide-km1', z < 11); mp.classList.toggle('hide-km2', z < 14); }
-  map.fitBounds(EXT, { animate: false });
+  map.fitBounds(EXT, { padding: [10, 10], animate: false });
+  var lg = L.control({ position: 'bottomright' });
+  lg.onAdd = function(){ var d = L.DomUtil.create('details', 'legend'); if(vpSize().w >= 900) d.open = true;
+    d.innerHTML = '<summary>Legenda</summary><div class="lgb"><b>Status GCP (isi)</b><br><i style="background:#16A34A"></i>Completed<br><i style="background:#F59E0B"></i>In progress<br><i style="background:#9CA3AF"></i>Not started<br><b>Pin KML (ring)</b><br><i style="background:#fff;box-shadow:0 0 0 2.5px #3B82F6;border:0"></i>GCP hauling road (pin biru)<br><i style="background:#fff;box-shadow:0 0 0 2.5px #FFEB3B;border:0"></i>GCP ROM (pin kuning)<br><span class="lgpin"></span>Benchmark (BM, pushpin kuning)<br><span class="lgbox" style="border-color:#FF0000"></span>KM segment / AOI ROM / radius BM<br><span class="lgln" style="background:#FFFF00"></span>Flight line (blok 4 km)<br><span class="lgbox" style="border-color:#FFFFFF;background:rgba(255,255,255,.3)"></span>Area flight block</div>';
+    L.DomEvent.disableClickPropagation(d); return d; };
+  lg.addTo(map);
+  var kmMarks = [];
+  LY.road.eachLayer(function(l){ if(l.options.icon && l.options.icon.options.className.indexOf('kmtxt') >= 0) kmMarks.push(l); });
+  function declutter(){
+    var placed = [], hit = function(r){ return placed.some(function(p){ return r.left < p.right && r.right > p.left && r.top < p.bottom && r.bottom > p.top; }); };
+    var box = function(el2, pad){ var r = el2.getBoundingClientRect(); return r.width ? { left: r.left - pad, right: r.right + pad, top: r.top - pad, bottom: r.bottom + pad } : null; };
+    var all = [];
+    LY.bm.eachLayer(function(l){ var t = l.getTooltip(); if(l.getElement()) all.push({ el: l.getElement(), fixed: true }); if(t && t.getElement()) all.push({ el: t.getElement(), fixed: true }); });
+    LY.rom.eachLayer(function(l){ var t = l.getTooltip(); if(t && t.getElement()) all.push({ el: t.getElement(), fixed: true }); });
+    kmMarks.filter(function(m){ return m.getElement() && m.getElement().classList.contains('kmt0'); }).forEach(function(m){ all.push({ el: m.getElement(), km: true, keep: true }); });
+    [1, 2].forEach(function(t){ kmMarks.filter(function(m){ return m.getElement() && m.getElement().classList.contains('kmt' + t); }).forEach(function(m){ all.push({ el: m.getElement(), km: true }); }); });
+    all.forEach(function(x){ x.el.classList.remove('coll'); if(x.km){ if(x.el.dataset.ml == null) x.el.dataset.ml = x.el.style.marginLeft; x.el.style.marginLeft = x.el.dataset.ml; } });
+    all.forEach(function(x){
+      var r = box(x.el, x.fixed ? 1 : 2); if(!r) return;
+      if(!x.fixed && hit(r) && x.km){ var w = r.right - r.left - 4; x.el.style.marginLeft = (-w - 8) + 'px'; var r2 = box(x.el, 2);
+        if(!hit(r2)) r = r2; else { x.el.style.marginLeft = x.el.dataset.ml; if(!x.keep){ x.el.classList.add('coll'); return; } } }
+      else if(!x.fixed && hit(r)){ x.el.classList.add('coll'); return; }
+      placed.push(r); });
+  }
+  map.on('zoomend overlayadd overlayremove resize', function(){ setTimeout(declutter, 0); }); setTimeout(declutter, 50);
   var mode0 = null;
   gFl = el('g', { 'class': 'fl' }, svg);
   gKm = el('g', { 'class': 'km' }, svg);
@@ -16325,8 +16359,8 @@ function ldrCreateMap(root){
   var GL = ['M-2.2-16.2l4.4 4.4M2.2-16.2l-4.4 4.4', 'M-2.6-14h.01M0-14h.01M2.6-14h.01', 'M-2.4-14l1.8 2 3.4-4'];
   G.forEach(function(g){
     var o = el('g', { 'class': 'pin', tabindex: 0, role: 'button' }, gIc), i = el('g', {}, o);
-    el('path', { d: PIN, 'class': 'pb' }, i); el('circle', { cx: 0, cy: -14, r: 4.8, fill: '#fff' }, i);
-    var gl = el('path', { 'class': 'gl' }, i), tx = el('text', { x: 10, y: -11, 'class': 'tx' }, i); tx.textContent = g.name;
+    el('circle', { cx: 0, cy: 0, r: 7, 'class': 'pb' }, i);
+    var gl = el('path', { 'class': 'gl' }, i), tx = el('text', { x: 0, y: -11, 'class': 'tx' }, i); tx.textContent = (String(g.name).match(/\d+/) || [''])[0].padStart(2, '0');
     pins[g.id] = { o: o, i: i, pb: i.firstChild, gl: gl };
     o.addEventListener('click', function(){ if(!moved) pick(g.id, false); });
     o.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pick(g.id, false); } });
@@ -16346,7 +16380,7 @@ function ldrCreateMap(root){
     var s = vpSize(), h = cam.w * s.h / s.w;
     svg.setAttribute('viewBox', cam.x.toFixed(2) + ' ' + cam.y.toFixed(2) + ' ' + cam.w.toFixed(2) + ' ' + h.toFixed(2));
     var k = cam.w / s.w, zoom = W / cam.w;
-    svg.setAttribute('class', (zoom >= 2.4 || gclOn ? 'zl' : '') + (ffo && fsel ? ' fo' : ''));
+    svg.setAttribute('class', (map.getZoom() >= 13 || gclOn ? 'zl' : '') + (ffo && fsel ? ' fo' : ''));
     curK = k;
     scaleBar(k);
     drawKm(k, base / cam.w);
@@ -16356,10 +16390,10 @@ function ldrCreateMap(root){
     G.forEach(function(g){
       var p = pins[g.id], on = sel === g.id, vis = flt === null || st[g.id] === flt;
       p.o.style.display = vis || on ? '' : 'none';
-      p.o.setAttribute('transform', 'translate(' + g.x + ' ' + g.y + ') scale(' + (k * (on ? 1.5 : 1.05)).toFixed(4) + ')');
+      p.o.setAttribute('transform', 'translate(' + g.x + ' ' + g.y + ') scale(' + (k * (on ? 1.35 : 1)).toFixed(4) + ')');
       p.o.setAttribute('class', 'pin' + (on ? ' on' : '') + (area !== 'all' && g.grp !== area ? ' dim' : ''));
       p.o.setAttribute('aria-label', g.name + ', ' + STN[st[g.id]]);
-      p.pb.setAttribute('fill', STC[st[g.id]]); p.gl.setAttribute('d', GL[st[g.id]]); p.gl.setAttribute('stroke', STC[st[g.id]]);
+      p.pb.setAttribute('fill', STC[st[g.id]]); p.pb.setAttribute('r', st[g.id] === 0 ? 5.5 : 7); p.pb.style.stroke = on ? '#fff' : (g.pin === 'yellow' ? '#FFEB3B' : '#3B82F6'); p.pb.style.strokeWidth = on ? '3.4px' : '2.5px';
     });
   }
   var FLT = [{ id: 1, a: 1, b: 1.5 }, { id: 2, a: 1.5, b: 5.5 }, { id: 3, a: 5.5, b: 9.5 }, { id: 4, a: 9.5, b: 14 }, { id: 5, a: 14, b: 18 },
