@@ -15986,6 +15986,15 @@ const TRK_SEED={"v": 1, "day1": "2026-12-07", "romPace": 5, "theme": "dark", "da
    Tampilan disalin dari BIB_GCP_Tracker_Day04. Data (hari, GCP terpasang, rencana, catatan) disimpan di server
    lewat store (kunci 'lidar:trk:v1'), bukan localStorage. Dokumen tracker ditampilkan di iframe terisolasi. */
 const TRK_KEY = 'lidar:trk:v1';
+TRK_SEED.survey = {};
+TRK_SEED.flights = [
+  { date:'2026-12-09', area:'KM 1 - KM 5.5', n:2, status:'done', note:'' },
+  { date:'2026-12-10', area:'KM 5.5 - KM 9.5', n:1, status:'done', note:'' },
+  { date:'2026-12-10', area:'KM 9.5 - KM 14/WIM', n:1, status:'done', note:'' },
+  { date:'2026-12-11', area:'Reflight KM 5.5 - KM 9.5', n:1, status:'plan', note:'akuisisi dianggap kurang bagus' },
+  { date:'2026-12-11', area:'WIM - KM 18', n:1, status:'plan', note:'' },
+  { date:'2026-12-11', area:'KM 18 - KM 22', n:1, status:'plan', note:'' }
+];
 const TRK_GROUPS = [
   { name:'BM01 radius', a:42, b:57, desc:'Hauling road (berpasangan)', side:true },
   { name:'BM02 radius', a:26, b:41, desc:'Hauling road (berpasangan)', side:true },
@@ -16053,6 +16062,31 @@ function trkCompute(st){
 }
 const trkDayIso = (st, n) => trkAdd(st.day1, n - 1);
 
+function trkFlDay(st, f){ return Math.round((trkD(f.date) - trkD(st.day1)) / 86400000) + 1; }
+function trkFlText(st){
+  const fl = (st.flights || []).slice().sort((a, b) => a.date < b.date ? -1 : 1);
+  if(!fl.length) return st.drone || '';
+  const by = {}; fl.forEach(f => { (by[f.date] = by[f.date] || []).push(f); });
+  const part = (date, arr) => arr.map(f => f.area + (f.n > 1 ? ' (' + f.n + ' flight)' : '')).join(', ');
+  const done = Object.keys(by).sort().map(d => ({ d:d, a:by[d].filter(f => f.status === 'done') })).filter(x => x.a.length);
+  const plan = Object.keys(by).sort().map(d => ({ d:d, a:by[d].filter(f => f.status !== 'done') })).filter(x => x.a.length);
+  let t = '';
+  if(done.length) t += 'Progress: ' + done.map(x => 'Day ' + (Math.round((trkD(x.d) - trkD(st.day1)) / 86400000) + 1) + ' ' + part(x.d, x.a)).join('; ') + '.';
+  if(plan.length) t += (t ? ' ' : '') + 'Rencana: ' + plan.map(x => 'Day ' + (Math.round((trkD(x.d) - trkD(st.day1)) / 86400000) + 1) + ' (' + trkMid(x.d) + ') ' + part(x.d, x.a)).join('; ') + '.';
+  return t;
+}
+function trkFlCard(st){
+  const fl = (st.flights || []).slice().sort((a, b) => a.date < b.date ? -1 : (a.date > b.date ? 1 : (a.i || 0) - (b.i || 0)));
+  const tot = fl.reduce((a, f) => a + (+f.n || 0), 0), dn = fl.filter(f => f.status === 'done').reduce((a, f) => a + (+f.n || 0), 0);
+  let h = `<div class="kick">Flight drone</div>
+<div class="card sec"><h2><span class="hi">${trkIc(10)}</span>Flight drone<span class="pill">${dn}/${tot} flight selesai</span><span class="h">log per flight, diinput lewat tombol Flight Drone di hub</span></h2>`;
+  if(!fl.length) return h + '<div class="sub">Belum ada flight tercatat.</div></div>';
+  h += `<div class="xs"><div class="xs-hint">geser <b>&rarr;</b></div><div class="xs-b"><div class="tscroll"><table class="phase-tbl"><thead><tr><th>Day</th><th>Tanggal</th><th>Area</th><th>Flight</th><th>Status</th><th>Catatan</th></tr></thead><tbody>`;
+  fl.forEach(f => {
+    h += `<tr><td>Day ${trkFlDay(st, f)}</td><td>${trkMid(f.date)}</td><td><b>${trkEsc(f.area)}</b></td><td>${+f.n || 1}</td><td><span class="tag ${f.status === 'done' ? 'done' : 'planned'}">${f.status === 'done' ? 'Selesai' : 'Rencana'}</span></td><td>${trkEsc(f.note || '')}</td></tr>`;
+  });
+  return h + '</tbody></table></div></div></div></div>';
+}
 function trkBody(st){
   const C = trkCompute(st), lastIso = C.last.date, ln = C.last.n, I = trkIc;
   const pct = x => (Math.round(x * 1000) / 10).toFixed(1);
@@ -16060,6 +16094,7 @@ function trkBody(st){
   const todayCnt = (C.last.gcps || []).length;
   const nextN = ln + 1;
   const finishIso = trkDayIso(st, C.finishN);
+  if((st.flights || []).length){ st = Object.assign({}, st, { droneDay: Math.min.apply(null, st.flights.map(f => trkFlDay(st, f))) }); }
   let h = `<header class="top"><div class="tb">
  <div class="brand"><span class="logo">${I(0)}</span><span class="wm">BIB Digital Twin</span><span class="crumb">GCP Placement</span></div>
  <div class="rd"><span class="rl">Tanggal report</span><span class="d">${trkLong(lastIso).replace(',', '')}</span><span class="n">Day ${ln}</span>
@@ -16123,7 +16158,7 @@ function trkBody(st){
 <td>${p.done}/${p.total}</td><td>${p.rem.length}</td><td>${p.status === 'Done' ? '-' : p.pace.toFixed(1) + '/hari'}</td><td>${tgl}</td><td>${dasar}</td></tr>`;
   });
   h += `<tr><td><b>Drone flight (LiDAR / photogrammetry)</b></td><td><span class="tag prog">In progress</span></td>
-<td>0/0</td><td>0</td><td>-</td><td>mulai ${trkMid(trkDayIso(st, st.droneDay || 1))} (Day ${st.droneDay || 1}) <span class="tag planned">Planned</span></td><td>${trkEsc(st.drone)}</td></tr></tbody></table></div></div></div></div>
+<td>0/0</td><td>0</td><td>-</td><td>mulai ${trkMid(trkDayIso(st, st.droneDay || 1))} (Day ${st.droneDay || 1}) <span class="tag planned">Planned</span></td><td>${trkEsc(trkFlText(st))}</td></tr></tbody></table></div></div></div></div>
 <div class="kick">Log harian</div>
 <div class="tl">
  <div class="card log"><h2><span class="hi">${I(11)}</span>Daily log<span class="h">aktual</span></h2>`;
@@ -16143,8 +16178,9 @@ function trkBody(st){
   });
   h += `<div class="d"><div class="dot p">D${st.droneDay || 1}<small>rencana</small></div>
 <div class="x"><b>Mulai ${trkMid(trkDayIso(st, st.droneDay || 1))} &middot; Drone flight (LiDAR / photogrammetry)</b> <span class="tag planned">Planned</span>
-<div>${trkEsc(st.drone)}</div></div></div></div>
+<div>${trkEsc(trkFlText(st))}</div></div></div></div>
 </div>
+${trkFlCard(st)}
 <div class="kick">Data GCP</div>
 <div class="card sec gcpcard"><h2><span class="hi">${I(13)}</span>Daftar GCP<span class="pill">${C.total} titik</span><span class="h">klik judul kolom untuk sort, klik ID untuk lihat di peta</span></h2>
 <div class="filters"><input id="q" type="search" placeholder="Cari ID, tanggal, catatan..." size="28"><select id="fg"><option value="">Semua grup</option>${TRK_GROUPS.map(x => `<option value="${x.name}">${x.name}</option>`).join('')}</select><select id="fside"><option value="">Semua sisi jalan</option><option value="Sisi Kosongan">Sisi Kosongan</option><option value="Sisi Muatan">Sisi Muatan</option><option value="n/a">n/a</option></select>
@@ -16153,9 +16189,9 @@ function trkBody(st){
 <div class="tblwrap"><table class="gt" id="gt"><thead><tr><th>ID</th><th>Grup</th><th>Sisi jalan</th><th>Planned lat (KML)</th><th>Planned lon (KML)</th><th class="sv">Surveyed lat (final)</th><th class="sv">Surveyed lon (final)</th><th class="sv">Surveyed elev m (final)</th><th>Status</th><th>Tanggal pasang</th><th>Catatan</th></tr></thead><tbody>`;
   const STN = { done:'Done', planned:'Planned next', pending:'Pending' };
   TRK_BASE.forEach(b => {
-    const s = C.stOf(b.num), inf = C.info[b.num], rem = (st.remarks || {})[b.num] || '';
+    const s = C.stOf(b.num), inf = C.info[b.num], rem = (st.remarks || {})[b.num] || '', sv = (st.survey || {})[b.num] || {};
     h += `<tr data-g="${b.group}" data-s="${s}" data-side="${b.side}"><td class="c-id" data-v="${b.num}"><a href="javascript:focusGcp(${b.num})">GCP-${trkP2(b.num)}</a></td><td class="c-grp" data-l="Grup">${b.group}</td><td class="c-side" data-l="Sisi jalan">${b.side}</td>
-<td class="num" data-l="Planned lat (KML)">${b.lat.toFixed(6)}</td><td class="num" data-l="Planned lon (KML)">${b.lon.toFixed(6)}</td><td class="num sv" data-l="Surveyed lat"></td><td class="num sv" data-l="Surveyed lon"></td><td class="num sv" data-l="Surveyed elev m"></td>
+<td class="num" data-l="Planned lat (KML)">${b.lat.toFixed(6)}</td><td class="num" data-l="Planned lon (KML)">${b.lon.toFixed(6)}</td><td class="num sv" data-l="Surveyed lat">${sv.lat != null ? sv.lat : ''}</td><td class="num sv" data-l="Surveyed lon">${sv.lon != null ? sv.lon : ''}</td><td class="num sv" data-l="Surveyed elev m">${sv.elev != null ? sv.elev : ''}</td>
 <td class="c-st"><span class="tag ${s === 'done' ? 'done' : s}">${STN[s]}</span></td><td class="c-date" data-l="Tanggal pasang" data-v="${inf ? inf.date : ''}">${inf ? 'Day ' + inf.n + ' &middot; ' + trkMid(inf.date) : ''}</td><td class="c-rem" data-l="Catatan">${trkEsc(rem)}</td></tr>`;
   });
   const hist = C.field.map(d => `Day ${d.n}: ${d.gcps.length}`).join(', ');
@@ -16171,7 +16207,7 @@ function trkData(st, C){
   const STN = {};
   const gcps = TRK_BASE.map(b => {
     const s = C.stOf(b.num), inf = C.info[b.num];
-    return Object.assign({}, b, { st:s, date_f: inf ? trkLong(inf.date) : (s === 'planned' ? '' : ''), planned_f: s === 'planned' ? trkLong(trkAdd(C.last.date, 1)) : '', remarks:(st.remarks || {})[b.num] || '', surveyed:{ lat:null, lon:null, elev_m:null } });
+    return Object.assign({}, b, { st:s, date_f: inf ? trkLong(inf.date) : (s === 'planned' ? '' : ''), planned_f: s === 'planned' ? trkLong(trkAdd(C.last.date, 1)) : '', remarks:(st.remarks || {})[b.num] || '', surveyed:(!(st.survey || {})[b.num] || (st.survey[b.num].lat == null || st.survey[b.num].lon == null)) ? { lat:null, lon:null, elev_m:null } : { lat:((st.survey || {})[b.num] || {}).lat != null ? st.survey[b.num].lat : null, lon:((st.survey || {})[b.num] || {}).lon != null ? st.survey[b.num].lon : null, elev_m:((st.survey || {})[b.num] || {}).elev != null ? st.survey[b.num].elev : null } });
   });
   return { bms:TRK_BMS, polys:TRK_GEO.polys, road:TRK_GEO.road, gcps };
 }
@@ -16184,6 +16220,8 @@ function trkPack(st){
   const a = [{ k:'meta', day1:st.day1, romPace:st.romPace, plan:st.plan, droneDay:st.droneDay, bmDay:st.bmDay, theme:st.theme }];
   st.days.forEach(d => a.push({ k:'day', d:d }));
   a.push({ k:'txt', drone:st.drone, remarks:st.remarks });
+  Object.keys(st.survey || {}).forEach(n => a.push({ k:'sv', n:+n, v:st.survey[n] }));
+  (st.flights || []).forEach((f, i) => a.push({ k:'fl', i:i, f:f }));
   (st.notes || []).forEach((n, i) => a.push({ k:'note', i:i, t:n }));
   return a;
 }
@@ -16192,6 +16230,8 @@ function trkUnpack(a){
   const t = a.find(x => x.k === 'txt') || {};
   return { v:1, day1:m.day1, romPace:m.romPace, plan:m.plan || [], droneDay:m.droneDay, bmDay:m.bmDay, theme:m.theme || 'dark',
     days:a.filter(x => x.k === 'day').map(x => x.d), drone:t.drone || '', remarks:t.remarks || {},
+    survey:a.filter(x => x.k === 'sv').reduce((o, x) => { o[x.n] = x.v; return o; }, {}),
+    flights:a.filter(x => x.k === 'fl').sort((x, y) => x.i - y.i).map(x => x.f),
     notes:a.filter(x => x.k === 'note').sort((x, y) => x.i - y.i).map(x => x.t) };
 }
 async function trkLoad(){
@@ -16213,24 +16253,31 @@ async function trkSave(){
   try{ TRK.state.theme = TRK.theme; await wmSaveChunked(TRK_KEY, trkPack(TRK.state)); return true; }
   catch(e){ console.error('GCP Tracker: gagal simpan', e); showToast('Gagal menyimpan data GCP Tracker ke server', 'error'); return false; }
 }
-/* ---------- UI: tombol, iframe, form update harian ---------- */
+/* ---------- UI (English) ---------- */
+const TRK_ED = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], TRK_EM = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function trkEn(iso){ const d = trkD(iso); return TRK_ED[d.getUTCDay()] + ', ' + d.getUTCDate() + ' ' + TRK_EM[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }
+function trkEnDM(iso){ const d = trkD(iso); return d.getUTCDate() + ' ' + TRK_EM[d.getUTCMonth()]; }
+function trkEnMid(iso){ const d = trkD(iso); return TRK_ED[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + TRK_EM[d.getUTCMonth()]; }
 function trkInjectCss(){
   if(document.getElementById('trkCss')) return;
   const s = document.createElement('style'); s.id = 'trkCss';
   s.textContent = '#trkHost{margin:0 0 12px;grid-column:1/-1;width:100%;min-width:0;box-sizing:border-box}.trk-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}.trk-seg{display:inline-flex;border:1px solid var(--line,#d4d4d8);border-radius:10px;overflow:hidden}.trk-seg button{border:0;background:transparent;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer;color:inherit}.trk-seg button.on{background:#BA0100;color:#fff}.trk-bar .sp{flex:1}.trk-fr{width:100%;border:0;border-radius:12px;display:block;min-height:600px;background:#09090B}.trk-ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:4vh 12px}.trk-md{background:var(--card,#fff);color:var(--ink,#111);border-radius:14px;max-width:640px;width:100%;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.4)}.trk-md h3{margin:0 0 12px;font-size:16px}.trk-md label{display:block;font-size:12px;font-weight:600;margin:10px 0 4px}.trk-md input,.trk-md select,.trk-md textarea{width:100%;box-sizing:border-box;font:inherit;font-size:13px;padding:7px 9px;border:1px solid var(--line,#d4d4d8);border-radius:8px;background:transparent;color:inherit}.trk-md textarea{min-height:64px;resize:vertical}.trk-md .row{display:flex;gap:10px}.trk-md .row>div{flex:1}.trk-md .err{color:#b91c1c;font-size:12px;margin-top:8px;min-height:16px}.trk-md .ft{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}.trk-md small{color:#71717a;font-size:11.5px}';
   s.textContent += '.pj-body.trk-full{grid-template-columns:minmax(0,1fr)!important}.pj-body.trk-full>:not(.pj-main){display:none!important}';
+  s.textContent += '.trk-gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:5px;margin:8px 0}.trk-gg button{padding:6px 0;font-size:12px;border:0.5px solid var(--border);border-radius:6px;background:transparent;cursor:pointer;color:inherit;font:inherit;font-size:12px}.trk-gg button.d{background:#dcfce7;color:#166534}.trk-gg button.p{background:#fef9c3;color:#854d0e}.trk-gg button.sel{outline:2px solid #BA0100}.trk-lg{display:flex;gap:12px;font-size:11.5px;color:#71717a;flex-wrap:wrap}.trk-fl{display:grid;grid-template-columns:120px 1fr 56px 96px auto;gap:6px;align-items:center;margin-top:6px}.trk-fl.h{font-size:11.5px;font-weight:600;margin-top:10px}';
   document.head.appendChild(s);
 }
 function trkEnsureHost(){
   if(TRK.host) return;
   trkInjectCss();
   const h = document.createElement('div'); h.id = 'trkHost';
-  h.innerHTML = '<div class="trk-bar"><div class="trk-seg" role="tablist" aria-label="Tampilan project"><button type="button" data-trk="trk" role="tab">GCP Tracker</button><button type="button" data-trk="det" role="tab">Detail project</button></div><span class="sp"></span><span data-trk-only="1" style="display:inline-flex;gap:8px"><button type="button" class="btn" data-trk="edit">Update harian</button><button type="button" class="btn btn-ghost" data-trk="reset" title="Kembalikan ke data awal dari file Day 4">Reset data awal</button></span></div><div id="trkWrap"></div>';
+  h.innerHTML = '<div class="trk-bar"><div class="trk-seg" role="tablist" aria-label="Project view"><button type="button" data-trk="trk" role="tab">GCP Tracker</button><button type="button" data-trk="det" role="tab">Project details</button></div><span class="sp"></span><span data-trk-only="1" style="display:inline-flex;gap:8px"><button type="button" class="btn" data-trk="gcp">GCP</button><button type="button" class="btn" data-trk="fl">Drone Flight</button><button type="button" class="btn" data-trk="edit">Daily update</button><button type="button" class="btn btn-ghost" data-trk="reset" title="Restore the initial data from the Day 4 report">Reset to initial data</button></span></div><div id="trkWrap"></div>';
   h.addEventListener('click', e => {
     const b = e.target.closest('[data-trk]'); if(!b) return;
     const a = b.dataset.trk;
     if(a === 'trk' || a === 'det'){ TRK.mode = a; trkMount(); }
     else if(a === 'edit') trkOpenEdit();
+    else if(a === 'gcp') trkOpenGcp();
+    else if(a === 'fl') trkOpenFlight();
     else if(a === 'reset') trkReset();
   });
   TRK.host = h; TRK.wrap = h.querySelector('#trkWrap');
@@ -16259,7 +16306,7 @@ async function trkRenderFrame(force){
   const st = await trkLoad();
   if(!TRK.frame){
     TRK.frame = document.createElement('iframe'); TRK.frame.className = 'trk-fr';
-    TRK.frame.setAttribute('sandbox', 'allow-scripts'); TRK.frame.setAttribute('title', 'GCP Tracker BIB Digital Twin');
+    TRK.frame.setAttribute('sandbox', 'allow-scripts'); TRK.frame.setAttribute('title', 'BIB Digital Twin GCP Tracker');
     TRK.docKey = null;
   }
   if(TRK.frame.parentNode !== TRK.wrap) TRK.wrap.appendChild(TRK.frame);
@@ -16271,24 +16318,24 @@ function trkNums(t){
   return out;
 }
 function trkOpenEdit(){
-  if(TRK.loadFailed){ showToast('Data server belum berhasil dimuat. Muat ulang halaman dulu.', 'error'); return; }
+  if(TRK.loadFailed){ showToast('Server data has not loaded yet. Reload the page first.', 'error'); return; }
   const st = TRK.state; if(!st){ trkLoad().then(trkOpenEdit); return; }
   const days = st.days.slice().sort((a, b) => a.date < b.date ? -1 : 1);
   const lastIso = days.length ? days[days.length - 1].date : st.day1;
   const ov = document.createElement('div'); ov.className = 'trk-ov';
-  const opts = '<option value="">Hari baru</option>' + days.map(d => `<option value="${d.date}">Edit Day ${Math.round((trkD(d.date) - trkD(st.day1)) / 86400000) + 1} (${trkLong(d.date)})</option>`).join('');
+  const opts = '<option value="">New day</option>' + days.map(d => `<option value="${d.date}">Edit Day ${Math.round((trkD(d.date) - trkD(st.day1)) / 86400000) + 1} (${trkEn(d.date)})</option>`).join('');
   const remTxt = Object.keys(st.remarks || {}).sort((a, b) => a - b).map(k => k + ': ' + st.remarks[k]).join('\n');
-  ov.innerHTML = `<div class="trk-md" role="dialog" aria-modal="true" aria-label="Update harian GCP Tracker"><h3>Update harian GCP Tracker</h3>
-<label>Hari</label><select id="trkDs">${opts}</select>
-<div class="row"><div><label>Tanggal</label><input type="date" id="trkDt" value="${trkAdd(lastIso, 1)}"></div><div><label>Mulai drone flight (Day ke)</label><input type="number" id="trkDd" min="1" value="${st.droneDay || ''}"></div></div>
-<label>GCP terpasang di hari ini <small>(nomor dipisah koma, contoh: 26, 27, 28)</small></label><input type="text" id="trkGc">
-<label>Uraian kegiatan hari ini</label><textarea id="trkDe"></textarea>
-<label>Rencana berikutnya <small>(nomor GCP untuk besok)</small></label><input type="text" id="trkPl" value="${(st.plan || []).join(', ')}">
-<label>Progress drone flight</label><textarea id="trkDr">${trkEsc(st.drone)}</textarea>
-<label>Catatan per GCP <small>(satu baris per GCP, format 30: teks)</small></label><textarea id="trkRm">${trkEsc(remTxt)}</textarea>
-<label>Asumsi dan catatan <small>(satu baris per catatan)</small></label><textarea id="trkNt" style="min-height:110px">${trkEsc((st.notes || []).join('\n'))}</textarea>
+  ov.innerHTML = `<div class="trk-md" role="dialog" aria-modal="true" aria-label="GCP Tracker daily update"><h3>GCP Tracker daily update</h3>
+<label>Day</label><select id="trkDs">${opts}</select>
+<div class="row"><div><label>Date</label><input type="date" id="trkDt" value="${trkAdd(lastIso, 1)}"></div><div><label>Drone flight start (Day no.)</label><input type="number" id="trkDd" min="1" value="${st.droneDay || ''}"></div></div>
+<label>GCPs installed on this day <small>(comma-separated numbers, e.g. 26, 27, 28)</small></label><input type="text" id="trkGc">
+<label>Activity description for this day</label><textarea id="trkDe"></textarea>
+<label>Next plan <small>(GCP numbers for the next day)</small></label><input type="text" id="trkPl" value="${(st.plan || []).join(', ')}">
+<label>Drone flight progress</label><textarea id="trkDr">${trkEsc(st.drone)}</textarea>
+<label>Notes per GCP <small>(one line per GCP, format 30: text)</small></label><textarea id="trkRm">${trkEsc(remTxt)}</textarea>
+<label>Assumptions and notes <small>(one line per note)</small></label><textarea id="trkNt" style="min-height:110px">${trkEsc((st.notes || []).join('\n'))}</textarea>
 <div class="err" id="trkEr" role="alert"></div>
-<div class="ft"><button type="button" class="btn btn-ghost" id="trkDel" style="display:none;margin-right:auto">Hapus hari ini</button><button type="button" class="btn btn-ghost" id="trkCa">Batal</button><button type="button" class="btn btn-primary" id="trkSv">Simpan</button></div></div>`;
+<div class="ft"><button type="button" class="btn btn-ghost" id="trkDel" style="display:none;margin-right:auto">Delete this day</button><button type="button" class="btn btn-ghost" id="trkCa">Cancel</button><button type="button" class="btn btn-primary" id="trkSv">Save</button></div></div>`;
   document.body.appendChild(ov);
   const $ = id => ov.querySelector('#' + id);
   const fill = iso => {
@@ -16303,39 +16350,137 @@ function trkOpenEdit(){
   ov.addEventListener('click', e => { if(e.target === ov) close(); });
   ov.addEventListener('keydown', e => { if(e.key === 'Escape') close(); });
   $('trkDel').addEventListener('click', async () => {
-    const iso = $('trkDs').value; if(!iso || !confirm('Hapus data hari ini dari tracker?')) return;
-    st.days = st.days.filter(x => x.date !== iso); await trkSave(); close(); trkRenderFrame(true); showToast('Hari dihapus dari GCP Tracker', 'success');
+    const iso = $('trkDs').value; if(!iso || !confirm('Delete this day from the tracker?')) return;
+    st.days = st.days.filter(x => x.date !== iso); await trkSave(); close(); trkRenderFrame(true); showToast('Day deleted from the GCP Tracker', 'success');
   });
   $('trkSv').addEventListener('click', async () => {
     const er = m => { $('trkEr').textContent = m; };
     const iso = $('trkDt').value, orig = $('trkDs').value;
-    if(!iso) return er('Isi tanggal terlebih dulu.');
-    if(trkD(iso) < trkD(st.day1)) return er('Tanggal tidak boleh sebelum Day 1 (' + trkLong(st.day1) + ').');
-    if(iso !== orig && st.days.some(x => x.date === iso)) return er('Tanggal itu sudah punya data. Pilih hari tersebut di kolom Hari untuk mengedit.');
+    if(!iso) return er('Enter a date first.');
+    if(trkD(iso) < trkD(st.day1)) return er('The date can\'t be before Day 1 (' + trkEn(st.day1) + ').');
+    if(iso !== orig && st.days.some(x => x.date === iso)) return er('That date already has data. Select that day in the Day field to edit it.');
     const gcps = trkNums($('trkGc').value), plan = trkNums($('trkPl').value);
     const valid = n => Number.isInteger(n) && n >= 1 && n <= TRK_BASE.length;
-    if(gcps.some(n => !valid(n)) || plan.some(n => !valid(n))) return er('Nomor GCP harus angka 1 sampai ' + TRK_BASE.length + ', dipisah koma.');
-    if(new Set(gcps).size !== gcps.length) return er('Ada nomor GCP yang ditulis dobel di hari ini.');
+    if(gcps.some(n => !valid(n)) || plan.some(n => !valid(n))) return er('GCP numbers must be 1 to ' + TRK_BASE.length + ', separated by commas.');
+    if(new Set(gcps).size !== gcps.length) return er('A GCP number is listed twice on this day.');
     const other = {}; st.days.forEach(x => { if(x.date !== orig) (x.gcps || []).forEach(n => { other[n] = x.date; }); });
-    const dup = gcps.filter(n => other[n]); if(dup.length) return er('GCP ' + dup.join(', ') + ' sudah tercatat di hari lain (' + trkLong(other[dup[0]]) + ').');
+    const dup = gcps.filter(n => other[n]); if(dup.length) return er('GCP ' + dup.join(', ') + ' was already recorded on another day (' + trkEn(other[dup[0]]) + ').');
     const rm = {}; let bad = '';
     $('trkRm').value.split('\n').forEach(l => { if(!l.trim()) return; const m = /^\s*(\d+)\s*:\s*(.+)$/.exec(l); if(!m || !valid(+m[1])) bad = l; else rm[+m[1]] = m[2].trim(); });
-    if(bad) return er('Format catatan GCP salah: "' + bad + '". Gunakan 30: teks.');
+    if(bad) return er('Invalid GCP note format: "' + bad + '". Use 30: text.');
     const dd = $('trkDd').value ? +$('trkDd').value : null;
     const day = { date:iso, gcps:gcps, desc:$('trkDe').value.trim() };
     const ex = st.days.find(x => x.date === orig); if(ex && ex.setup) day.setup = true;
     st.days = st.days.filter(x => x.date !== orig && x.date !== iso).concat([day]);
     st.plan = plan.filter(n => !gcps.includes(n)); st.droneDay = dd; st.drone = $('trkDr').value.trim(); st.remarks = rm;
     st.notes = $('trkNt').value.split('\n').map(x => x.trim()).filter(Boolean);
-    if(await trkSave()){ close(); trkRenderFrame(true); showToast('GCP Tracker diperbarui', 'success'); }
+    if(await trkSave()){ close(); trkRenderFrame(true); showToast('GCP Tracker updated', 'success'); }
   });
   setTimeout(() => $('trkGc').focus(), 30);
 }
 async function trkReset(){
-  if(TRK.loadFailed){ showToast('Data server belum berhasil dimuat. Muat ulang halaman dulu.', 'error'); return; }
-  if(!confirm('Kembalikan GCP Tracker ke data awal (Day 1 sampai Day 4 dari file 10 Des 2026)? Data yang sudah ditambahkan akan diganti.')) return;
+  if(TRK.loadFailed){ showToast('Server data has not loaded yet. Reload the page first.', 'error'); return; }
+  if(!confirm('Restore the GCP Tracker to its initial data (Day 1 to Day 4 from the 10 Dec 2026 report)? Any data you added will be replaced.')) return;
   TRK.state = JSON.parse(JSON.stringify(TRK_SEED)); TRK.theme = TRK.state.theme || 'dark';
-  if(await trkSave()){ trkRenderFrame(true); showToast('GCP Tracker dikembalikan ke data awal', 'success'); }
+  if(await trkSave()){ trkRenderFrame(true); showToast('GCP Tracker restored to initial data', 'success'); }
+}
+
+/* ---------- panel GCP ---------- */
+function trkOpenGcp(){
+  if(TRK.loadFailed){ showToast('Server data has not loaded yet. Reload the page first.', 'error'); return; }
+  const st = TRK.state; if(!st){ trkLoad().then(trkOpenGcp); return; }
+  const C = trkCompute(st), N = TRK_BASE.length;
+  const stt = {}; for(let n = 1; n <= N; n++) stt[n] = C.info[n] ? 'd' : (C.plan.indexOf(n) >= 0 ? 'p' : 'n');
+  const dateOf = {}; Object.keys(C.info).forEach(n => { dateOf[n] = C.info[n].date; });
+  const sv = JSON.parse(JSON.stringify(st.survey || {})), rm = Object.assign({}, st.remarks || {});
+  const lastIso = C.days.length ? C.last.date : st.day1;
+  let sel = null;
+  const ov = document.createElement('div'); ov.className = 'trk-ov';
+  ov.innerHTML = `<div class="trk-md" role="dialog" aria-modal="true" aria-label="GCP"><h3>GCP</h3>
+<div class="row"><div><label>Installation date <small>(applies to GCPs newly set to Installed)</small></label><input type="date" id="gDt" value="${lastIso}"></div><div><label>Planned installation (number range)</label><input type="text" id="gQk" placeholder="26-29, 33 then press Enter"></div></div>
+<div class="trk-lg" style="margin-top:8px"><span>Click a GCP number to change its status</span><span>White: Not started</span><span style="color:#854d0e">Yellow: Planned next</span><span style="color:#166534">Green: Installed</span></div>
+<div class="trk-gg" id="gGrid"></div>
+<div id="gDet" style="border-top:0.5px solid #d4d4d8;margin-top:6px;padding-top:4px"><small>Select a GCP number to add its surveyed coordinates and field notes.</small></div>
+<div class="row" style="margin-top:8px"><div><label>GCP number</label><input type="number" id="gNo" min="1" max="${N}" placeholder="1 to ${N}"></div><div style="align-self:end"><button type="button" class="btn" id="gOpen">Show details</button></div></div>
+<div id="gForm" style="display:none"><div class="row"><div><label>Surveyed latitude</label><input id="gLat"></div><div><label>Surveyed longitude</label><input id="gLon"></div><div><label>Surveyed elevation (m)</label><input id="gEl"></div></div><label>Field notes</label><input id="gRm"></div>
+<div class="err" id="gEr" role="alert"></div>
+<div class="ft"><button type="button" class="btn btn-ghost" id="gCa">Cancel</button><button type="button" class="btn btn-primary" id="gSv">Save changes</button></div></div>`;
+  document.body.appendChild(ov);
+  const $ = id => ov.querySelector('#' + id);
+  const draw = () => {
+    $('gGrid').innerHTML = Array.from({ length:N }, (_, i) => i + 1).map(n => `<button type="button" data-n="${n}" class="${stt[n]}${sel === n ? ' sel' : ''}" title="GCP-${trkP2(n)}${dateOf[n] ? ' (' + trkEnMid(dateOf[n]) + ')' : ''}">${trkP2(n)}</button>`).join('');
+  };
+  const cyc = n => { const was = stt[n]; stt[n] = was === 'n' ? 'p' : (was === 'p' ? 'd' : 'n'); if(stt[n] === 'd' && !dateOf[n]) dateOf[n] = null; if(stt[n] !== 'd') delete dateOf[n]; };
+  draw();
+  const openDet = n => {
+    if(!(n >= 1 && n <= N)) return;
+    $('gNo').value = n; sel = n; const v = sv[n] || {};
+    $('gLat').value = v.lat != null ? v.lat : ''; $('gLon').value = v.lon != null ? v.lon : ''; $('gEl').value = v.elev != null ? v.elev : ''; $('gRm').value = rm[n] || '';
+    $('gForm').style.display = ''; $('gForm').dataset.n = n; draw();
+  };
+  const keep = () => { const n = +$('gForm').dataset.n; if(!n) return;
+    const g = ['gLat','gLon','gEl'].map(i => $(i).value.trim()); if(g.some(x => x && isNaN(+x.replace(',', '.')))) return false;
+    if(!!g[0] !== !!g[1]) return false;
+    const v = { lat:g[0] ? +g[0].replace(',', '.') : null, lon:g[1] ? +g[1].replace(',', '.') : null, elev:g[2] ? +g[2].replace(',', '.') : null };
+    if(v.lat == null && v.lon == null && v.elev == null) delete sv[n]; else sv[n] = v;
+    const t = $('gRm').value.trim(); if(t) rm[n] = t; else delete rm[n]; return true; };
+  $('gGrid').addEventListener('click', e => { const b = e.target.closest('button[data-n]'); if(!b) return; const n = +b.dataset.n; cyc(n); if(keep() === false) { $('gEr').textContent = 'Coordinates must be numeric, and latitude and longitude must be filled in together.'; return; } $('gEr').textContent = ''; openDet(n); });
+  $('gOpen').addEventListener('click', () => { if(keep() === false) { $('gEr').textContent = 'Coordinates must be numeric, and latitude and longitude must be filled in together.'; return; } $('gEr').textContent = ''; openDet(+$('gNo').value); });
+  $('gQk').addEventListener('keydown', e => { if(e.key !== 'Enter') return; e.preventDefault();
+    String($('gQk').value).split(/[,;\s]+/).forEach(t => { const m = /^(\d+)(?:-(\d+))?$/.exec(t); if(!m) return; const a = +m[1], b = m[2] ? +m[2] : a; for(let n = Math.max(1, a); n <= Math.min(N, b); n++){ if(stt[n] === 'n') stt[n] = 'p'; } });
+    $('gQk').value = ''; draw(); });
+  const close = () => ov.remove();
+  $('gCa').addEventListener('click', close); ov.addEventListener('click', e => { if(e.target === ov) close(); });
+  $('gSv').addEventListener('click', async () => {
+    if(keep() === false){ $('gEr').textContent = 'Coordinates must be numeric, and latitude and longitude must be filled in together.'; return; }
+    const iso = $('gDt').value; const newDone = Object.keys(stt).filter(n => stt[n] === 'd' && !C.info[n]).map(Number);
+    if(newDone.length && !iso){ $('gEr').textContent = 'Enter an installation date for the GCPs newly set to Installed.'; return; }
+    if(newDone.length && trkD(iso) < trkD(st.day1)){ $('gEr').textContent = 'The date cannot be before Day 1.'; return; }
+    const unDone = Object.keys(C.info).map(Number).filter(n => stt[n] !== 'd');
+    st.days.forEach(d => { d.gcps = (d.gcps || []).filter(n => unDone.indexOf(n) < 0); });
+    if(newDone.length){ let d = st.days.find(x => x.date === iso); if(!d){ d = { date:iso, gcps:[], desc:'' }; st.days.push(d); } d.gcps = d.gcps.concat(newDone); }
+    st.days = st.days.filter(d => d.setup || (d.gcps || []).length || d.desc);
+    st.plan = Object.keys(stt).filter(n => stt[n] === 'p').map(Number); st.survey = sv; st.remarks = rm;
+    if(await trkSave()){ close(); trkRenderFrame(true); showToast('GCP data updated', 'success'); }
+  });
+}
+/* ---------- panel Flight Drone ---------- */
+function trkOpenFlight(){
+  if(TRK.loadFailed){ showToast('Server data has not loaded yet. Reload the page first.', 'error'); return; }
+  const st = TRK.state; if(!st){ trkLoad().then(trkOpenFlight); return; }
+  const fl = JSON.parse(JSON.stringify(st.flights || []));
+  const ov = document.createElement('div'); ov.className = 'trk-ov';
+  ov.innerHTML = `<div class="trk-md" style="max-width:760px" role="dialog" aria-modal="true" aria-label="Drone Flight"><h3>Drone Flight</h3>
+<div id="fList"></div>
+<div class="trk-fl h"><span>Date</span><span>Area</span><span>Flights</span><span>Status</span><span></span></div>
+<div class="trk-fl"><input type="date" id="fDt" value="${st.days.length ? st.days.slice().sort((a, b) => a.date < b.date ? 1 : -1)[0].date : st.day1}"><input id="fAr" placeholder="KM 14 - KM 18"><input type="number" id="fN" min="1" value="1"><select id="fSt"><option value="plan">Planned</option><option value="done">Completed</option></select><button type="button" class="btn" id="fAdd">Add</button></div>
+<label>Flight notes <small>(optional)</small></label><input id="fNt" placeholder="e.g. reflight, acquisition quality was poor">
+<div class="err" id="fEr" role="alert"></div>
+<div class="ft"><button type="button" class="btn btn-ghost" id="fCa">Cancel</button><button type="button" class="btn btn-primary" id="fSv">Save</button></div></div>`;
+  document.body.appendChild(ov);
+  const $ = id => ov.querySelector('#' + id);
+  const draw = () => {
+    fl.sort((a, b) => a.date < b.date ? -1 : (a.date > b.date ? 1 : 0));
+    $('fList').innerHTML = fl.length ? `<div class="trk-fl h"><span>Date</span><span>Area</span><span>Flights</span><span>Status</span><span></span></div>` + fl.map((f, i) => `<div class="trk-fl"><span>Day ${trkFlDay(st, f)} · ${trkEnDM(f.date)}</span><span title="${trkEsc(f.note || '')}">${trkEsc(f.area)}${f.note ? ' <small>(' + trkEsc(f.note) + ')</small>' : ''}</span><span>${+f.n || 1}</span><button type="button" class="btn" data-fs="${i}">${f.status === 'done' ? 'Completed' : 'Planned'}</button><button type="button" class="btn btn-ghost" data-fd="${i}" aria-label="Delete flight">Delete</button></div>`).join('') : '<small>No flights yet.</small>';
+  };
+  draw();
+  $('fList').addEventListener('click', e => { const s = e.target.closest('[data-fs]'), d = e.target.closest('[data-fd]');
+    if(s){ const f = fl[+s.dataset.fs]; f.status = f.status === 'done' ? 'plan' : 'done'; draw(); }
+    if(d){ fl.splice(+d.dataset.fd, 1); draw(); } });
+  $('fAdd').addEventListener('click', () => {
+    const er = m => { $('fEr').textContent = m; };
+    const dt = $('fDt').value, ar = $('fAr').value.trim(), n = parseInt($('fN').value, 10);
+    if(!dt) return er('Enter the flight date.'); if(trkD(dt) < trkD(st.day1)) return er('The date cannot be before Day 1.');
+    if(!ar) return er('Enter the flight area, e.g. KM 14 - KM 18.'); if(!(n >= 1)) return er('The number of flights must be at least 1.');
+    er(''); fl.push({ date:dt, area:ar, n:n, status:$('fSt').value, note:$('fNt').value.trim() }); $('fAr').value = ''; $('fNt').value = ''; $('fN').value = 1; draw(); $('fAr').focus();
+  });
+  const close = () => ov.remove();
+  $('fCa').addEventListener('click', close); ov.addEventListener('click', e => { if(e.target === ov) close(); });
+  $('fSv').addEventListener('click', async () => {
+    if($('fAr').value.trim()){ $('fEr').textContent = 'There is an area that has not been added yet. Press Add or clear the field.'; return; }
+    st.flights = fl;
+    if(await trkSave()){ close(); trkRenderFrame(true); showToast('Drone flight data updated', 'success'); }
+  });
 }
 
 /* ---- v96: Update Akuisisi Data LiDAR Digital Twin + peta GCP (Survey Plan BIB 2026). Status per GCP disimpan di server, satu kunci per GCP. ---- */
