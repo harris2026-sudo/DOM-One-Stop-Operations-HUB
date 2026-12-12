@@ -16101,8 +16101,8 @@ function noteAct(a){
    noteTxt=nv;noteMeta=who({t:Date.now(),by:by});noteEdit=false;showToast('Suggestions saved.','success')
   }).catch(function(err){console.error('Gagal menyimpan saran',err);message('<b>Suggestions could not be saved.</b> Your text is still in the edit boxes. Check your connection, then click <b>Save</b> again.')})
   .then(function(){noteSaving=false;$('#note').innerHTML='';render()})}}
-var focusUser=false,tourOn=false,tourPause=false,tourI=0,tourT=null;
-function syncFocusBtn(){var f=$('#app').classList.contains('focus'),b=root.querySelector('[data-focus]');if(b){b.setAttribute('aria-pressed',f);b.textContent=f?'Show panel':'Focus map'}setTimeout(sizeInit,60)}
+var focusUser=true,tourOn=false,tourPause=false,tourI=0,tourT=null;
+function syncFocusBtn(){var f=$('#app').classList.contains('focus'),b=root.querySelector('[data-focus]');if(b){b.setAttribute('aria-pressed',f);b.textContent=f?'Normal view':'Focus map'}setTimeout(sizeInit,60)}
 function setCat(c){if(!layers.pl){layers.pl=1;filter=null}filter=filter===c?null:c;sel=null;layers.r=1;sflt=null;render();if(filter)zoomTo(c.ids.map(function(n){return at(RID(n))[1]}),700);else fit()}
 function tourShow(i){tourI=(i+CAT.length)%CAT.length;var c=CAT[tourI],tb=$('#tourbar');layers.pl=1;layers.r=1;sflt=null;sel=null;filter=c;render();zoomTo(c.ids.map(function(n){return at(RID(n))[1]}),700,30);
  tb.hidden=false;tb.querySelector('b').textContent=(tourI+1)+'/'+CAT.length+' · '+c.n;tb.querySelector('span').textContent=c.ids.length+' RFID Reader · '+count(c.ids.map(RID),2)+' Done · '+c.t}
@@ -16188,6 +16188,7 @@ function sizeInit(){if(!mapOk)return;var r=vp.getBoundingClientRect();if(!r.widt
  var fz=Math.log(r.width/fitW())/Math.LN2;map.setMinZoom(fz-.8);
  if(Math.abs(r.width-lastW)>40||Math.abs(r.height-lastH)>40){lastW=r.width;lastH=r.height;var fc=fitC();map.setView([-fc[1],fc[0]],fz,{animate:false})}apply()}
 if(window.ResizeObserver)new ResizeObserver(sizeInit).observe(vp);else window.addEventListener('resize',sizeInit);
+$('#app').classList.add('focus');syncFocusBtn();
 render();
 return {load:load,refit:sizeInit};
 
