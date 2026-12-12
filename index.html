@@ -16644,8 +16644,9 @@ function ldrCreateMap(root){
     });
   }
   var FLT = [{ id: 1, a: 1, b: 1.5 }, { id: 2, a: 1.5, b: 5.5 }, { id: 3, a: 5.5, b: 9.5 }, { id: 4, a: 9.5, b: 14 }, { id: 5, a: 14, b: 18 },
-    { id: 6, rom: 'ROM 1', ha: 14.67 }, { id: 7, rom: 'ROM 2', ha: 24.68 }, { id: 8, rom: 'ROM 3', ha: 46.61 }, { id: 9, rom: 'ROM 4', ha: 8.78 }, { id: 10, rom: 'ROM 5', ha: 11.82 }];
-  var HFL = FLT.slice(0, 5), RFL = FLT.slice(5), HKM = 17, TOTHA = 106.56;
+    { id: 6, rom: 'ROM 1', ha: 14.67 }, { id: 7, rom: 'ROM 2', ha: 24.68 }, { id: 8, rom: 'ROM 3', ha: 46.61 }, { id: 9, rom: 'ROM 4', ha: 8.78 }, { id: 10, rom: 'ROM 5', ha: 11.82 },
+    { id: 11, no: 6, a: 18, b: 22 }, { id: 12, no: 7, a: 22, b: 26 }, { id: 13, no: 8, a: 26, b: 30 }];
+  var HFL = FLT.filter(function(f){ return !f.rom; }), RFL = FLT.filter(function(f){ return !!f.rom; }), HKM = 29, TOTHA = 106.56;
   function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function fha(v){ return String(Math.round(v * 100) / 100).replace('.', ','); }
   function hull(P){
@@ -16661,14 +16662,14 @@ function ldrCreateMap(root){
     P.forEach(function(p){ cx += p.x; y0 = Math.min(y0, p.y); });
     f.hull = hull(P); f.cx = cx / P.length; f.y0 = y0; f.pad = (5 + Math.sqrt(f.ha) * .6) * PU;
   });
-  function fdef(f){ return f.rom ? f.rom : 'Flight ' + f.id; }
+  function fdef(f){ return f.rom ? f.rom : 'Flight ' + (f.no || f.id); }
   function fname(id){ return fn[id] || fdef(FLT[id - 1]); }
   var FSN = ['Not started', 'In progress', 'Completed'], FSC = ['#8a949b', '#f08a00', '#1f9d57'];
   var fs = {}, fp = {}, fn = {}, mode = ldrTab, ren = null, fdraft = null, fmeta = {}, fbusy = {}, fsel = null, fsim = null, fhov = null, ffo = true, fan = true, foff = 0, curK = 1, ffl = null, flOn = true, pnOn = true, rp = null;
   var BC = ['#9aa0a6', '#ff9100', '#00d26a'];
   FLT.forEach(function(f){ fs[f.id] = 0; fp[f.id] = 0; });
   flOn = mode === 'flt'; pnOn = mode === 'gcp';
-  var TRK = KM.filter(function(r){ return r[1].indexOf('P7') < 0 && r[0] <= 18.5; }).sort(function(p, q){ return p[0] - q[0]; }).map(function(r){ return { v: r[0], x: r[2], y: r[3] }; });
+  var TRK = KM.filter(function(r){ return r[0] <= 30.5; }).sort(function(p, q){ return p[0] - q[0]; }).map(function(r){ return { v: r[0], x: r[2], y: r[3] }; });
   if(TRK.length > 1 && TRK[0].v > 1){ var t0 = TRK[0], t1 = TRK[1], tf = (1 - t0.v) / (t1.v - t0.v); TRK.unshift({ v: 1, x: t0.x + (t1.x - t0.x) * tf, y: t0.y + (t1.y - t0.y) * tf }); }
   function trkAt(v){
     for(var i = 0; i < TRK.length - 1; i++) if(v >= TRK[i].v - 1e-9 && v <= TRK[i + 1].v + 1e-9){ var t = (v - TRK[i].v) / (TRK[i + 1].v - TRK[i].v); return { x: TRK[i].x + (TRK[i + 1].x - TRK[i].x) * t, y: TRK[i].y + (TRK[i + 1].y - TRK[i].y) * t }; }
@@ -16737,7 +16738,7 @@ function ldrCreateMap(root){
       o += '<g class="fc" data-fl="' + f.id + '" opacity="' + op + '" transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + k.toFixed(4) + ')"><rect x="0" y="-11" width="' + w + '" height="22" rx="11" fill="#202124" stroke="' + c + '" stroke-width="2"/><g transform="translate(12 0)"><path d="' + ic + '" fill="' + (fs[f.id] === 1 ? c : 'none') + '" stroke="' + c + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><text x="' + (w / 2 + 6) + '" y="4" text-anchor="middle" font-size="11" font-weight="500" fill="#fff">' + esc(lb) + '</text></g>';
     });
     if(rp){
-      var rf = HFL.filter(function(f){ return rp.v <= f.b + 1e-9; })[0] || HFL[4];
+      var rf = HFL.filter(function(f){ return rp.v <= f.b + 1e-9; })[0] || HFL[HFL.length - 1];
       o += droneG(ptAt(lanes[rf.id].l, (rp.v - rf.a) / (rf.b - rf.a)), k, .9, '#1a73e8');
     } else if(fsim && fsel && lanes[fsel]) o += droneG(ptAt(lanes[fsel].l, fsim.t), k, 1, '#1a73e8');
     gFl.innerHTML = o;
@@ -16841,9 +16842,9 @@ function ldrCreateMap(root){
     HFL.forEach(function(f){
       var L = f.b - f.a, pc = pct(f.id), dim = ffl !== null && fs[f.id] !== ffl;
       seg += '<button type="button" class="rs" data-rs="' + f.id + '" aria-pressed="' + (fsel === f.id) + '" aria-label="' + esc(fname(f.id)) + ', ' + FSN[fs[f.id]] + ', ' + pc + '%" style="flex:' + L + (dim ? ';opacity:.35' : '') + '"><i style="width:' + pc + '%;background:' + FSC[fs[f.id]] + '"></i></button>';
-      lab += '<span style="flex:' + L + '">F' + f.id + '</span>';
+      lab += '<span style="flex:' + L + '">F' + (f.no || f.id) + '</span>';
     });
-    for(v = 1; v <= 18; v++) tk += '<em style="left:' + ((v - 1) / 17 * 100).toFixed(2) + '%">' + v + '</em>';
+    for(v = 1; v <= 30; v++) tk += '<em style="left:' + ((v - 1) / HKM * 100).toFixed(2) + '%">' + v + '</em>';
     r.innerHTML = '<button type="button" class="rp" data-replay="1">' + (rp ? 'Stop' : '▶ Replay') + '</button><div class="rt"><div class="rl">' + lab + '</div><div class="rb">' + seg + '<u id="rhead" hidden></u></div><div class="rk">' + tk + '</div></div>';
     markRail();
   }
@@ -16853,7 +16854,7 @@ function ldrCreateMap(root){
     stopSim(); var t0 = performance.now(); rp = { v: 1, raf: 0 }; renderRail();
     (function stp(n){
       if(!rp) return;
-      var t = Math.min(1, (n - t0) / 9000), h = $('#rhead'); rp.v = 1 + 17 * t;
+      var t = Math.min(1, (n - t0) / 9000), h = $('#rhead'); rp.v = 1 + HKM * t;
       if(h){ h.hidden = false; h.style.left = (t * 100) + '%'; }
       drawFlights(curK);
       if(t < 1) rp.raf = requestAnimationFrame(stp); else { stopRp(); renderRail(); drawFlights(curK); }
