@@ -1545,6 +1545,7 @@
   /* ---- Overview: Highlight Roster (versi lite, di dalam kartu grid) ---- */
   /* Overview v94: bar chart, panel rincian, tampilan penuh */
   .content:has(> #view-overview.active){max-width:1760px;padding:10px 20px 4px;}
+  .content:has(> #view-projects.active #synMapSlot){max-width:1760px;padding-left:20px;padding-right:20px;}
   .content:has(> #view-overview.active) > footer{margin:6px 0 0;padding-top:0;padding-bottom:0;}
   #view-overview.active{display:flex;flex-direction:column;}
   .ovx-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px;}
@@ -15980,7 +15981,7 @@ function zoomTo(pts,minW,bias){var xs=pts.map(function(p){return p[0]}),ys=pts.m
  var x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys),w=Math.max(minW,(x1-x0)+200,((y1-y0)+160)*asp);w=Math.min(w,Math.max(W,asp*H));
  var cyy=(y0+y1)/2,hh=w/asp/2;if(hh*2<H+40)cyy=clamp(cyy,hh-20,H+20-hh);
  flyW((x0+x1)/2,cyy,w,bias)}
-function fitW(){var r=vp.getBoundingClientRect(),a=r.width/r.height;return r.width<500?H*a:Math.max(1300,760*a)}
+function fitW(){var r=vp.getBoundingClientRect(),a=r.width/r.height;return r.width<500?H*a:Math.min(Math.max(1300,760*a),H*a)}
 function fitC(){return vp.getBoundingClientRect().width<500?[W/2,H/2]:[1010,H/2+45]}
 function fit(){var c=fitC();flyW(c[0],c[1],fitW())}
 var moved=false,wheelOn=false;
