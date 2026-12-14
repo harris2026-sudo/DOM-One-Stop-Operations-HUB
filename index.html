@@ -2273,7 +2273,7 @@
       <div class="tab" data-view="handoverproject" data-label="Handover Project"><i class="ti ti-file-description"></i><span>Handover Project</span></div>
       <div class="tab" data-view="workload" data-label="Workload Analysis"><i class="ti ti-gauge"></i><span>Workload Analysis</span></div>
       <div class="tab" data-view="openpoint" data-label="Open Point" style="display:none" hidden><i class="ti ti-alert-triangle"></i><span>Open Point</span></div>
-      <div class="tab" data-view="weeklywim" data-label="Weekly Meeting WIM"><i class="ti ti-calendar-event"></i><span>Weekly Meeting WIM</span></div>
+      <div class="tab" data-view="weeklywim" data-label="Weekly Meeting WIM" style="display:none" hidden><i class="ti ti-calendar-event"></i><span>Weekly Meeting WIM</span></div>
       <div class="tab" data-view="kalender" data-label="Kalender" style="display:none" hidden><i class="ti ti-calendar-time"></i><span>Kalender</span></div>
       <div class="tab" data-view="pjp" data-label="Penilaian Jasa Pertambangan"><i class="ti ti-building-factory-2"></i><span>Penilaian Jasa Pertambangan</span></div>
     </div>
@@ -3414,6 +3414,7 @@
           </div>
           <button type="button" class="btn btn-ghost" id="pjImportBtn" hidden style="display:none" title="Impor 5 project dari Planning timeline Okt-Des 2026 (VGT BIB). Aman dijalankan ulang, tidak menimpa data.">Import plan Okt-Des</button>
           <button type="button" class="btn btn-ghost" id="pjAebsBtn" style="display:none" title="Buat project AEBS dari plan integrasi input (aktivitas tanpa tanggal). Aman dijalankan ulang, tidak menimpa data.">+ Plan AEBS</button>
+          <button type="button" class="btn btn-ghost" id="pjDoneBtn" aria-pressed="false" style="display:none"></button>
           <button type="button" class="btn btn-primary" id="pjAddBtn">+ Add project</button>
         </div>
       </div>
@@ -14921,8 +14922,28 @@ function prjRank(p){
   for(let i = 0; i < PRJ_NAME_ORDER.length; i++) if(PRJ_NAME_ORDER[i].test(n)) return PRJ_NAME_RANK[i];
   return 99;
 }
+/* Project Done disembunyikan secara default. Pilihan tampil/sembunyi diingat per browser.
+   Project yang sedang dibuka tetap tampil sampai pindah ke project lain. */
+const PJ_DONE_KEY = 'dso:pj-showdone';
+let PJ_SHOWDONE = false;
+try{ PJ_SHOWDONE = localStorage.getItem(PJ_DONE_KEY) === '1'; }catch(e){}
+function prjRenderDoneBtn(){
+  const b = document.getElementById('pjDoneBtn'); if(!b) return;
+  const n = prjRows().filter(x => x.s.st === 'done').length;
+  b.style.display = n ? '' : 'none';
+  b.setAttribute('aria-pressed', PJ_SHOWDONE);
+  b.innerHTML = '<i class="ti ' + (PJ_SHOWDONE ? 'ti-eye-off' : 'ti-eye') + '" aria-hidden="true"></i> ' + (PJ_SHOWDONE ? 'Sembunyikan Done' : 'Tampilkan Done') + ' (' + n + ')';
+}
+function prjToggleDone(){
+  PJ_SHOWDONE = !PJ_SHOWDONE;
+  try{ localStorage.setItem(PJ_DONE_KEY, PJ_SHOWDONE ? '1' : '0'); }catch(e){}
+  prjFilter = null;
+  const p = prjById(prjSel);
+  if(!PJ_SHOWDONE && p && prjStatus(p).st === 'done') prjSel = null;
+  prjRenderAll();
+}
 function prjVisible(){
-  return prjRows().filter(x => !prjFilter || x.s.st === prjFilter)
+  return prjRows().filter(x => prjFilter ? x.s.st === prjFilter : (PJ_SHOWDONE || x.s.st !== 'done' || x.p.id === prjSel))
     .sort((a, b) => prjRank(a.p) - prjRank(b.p) || PRJ_ORDER.indexOf(a.s.st) - PRJ_ORDER.indexOf(b.s.st) || String(a.p.target || '9999').localeCompare(String(b.p.target || '9999')));
 }
 
@@ -15022,9 +15043,10 @@ function prjTableHtml(rows){
 function prjRenderMain(){
   { const oldTl = document.getElementById('pjxTl'); if(oldTl && PJX.sx !== 'today') PJX.sx = oldTl.scrollLeft; }
   prjRenderSummary();
+  prjRenderDoneBtn();
   const rows = prjVisible(), box = document.getElementById('pjMain');
   if(!prjItems.length) box.innerHTML = '<div class="pj-empty">No projects yet. Use "Add project" to create the first one.</div>';
-  else if(!rows.length) box.innerHTML = '<div class="pj-empty">No projects with this status.</div>';
+  else if(!rows.length) box.innerHTML = '<div class="pj-empty">' + (prjFilter ? 'No projects with this status.' : 'Semua project sudah Done. Klik "Tampilkan Done" untuk melihatnya.') + '</div>';
   else if(prjMode === 'plan'){
     if(!rows.some(x => x.p.id === prjSel)){ prjSel = rows[0].p.id; setTimeout(prjRenderDetail, 0); }
     box.innerHTML = pjxHtml(prjById(prjSel), rows);
@@ -17449,6 +17471,7 @@ function prjOnPicClosed(){
 }
 (function prjBind(){
   const view = document.getElementById('view-projects');
+  document.getElementById('pjDoneBtn').onclick = prjToggleDone;
   view.addEventListener('click', async (e) => {
     const t = e.target.closest('[data-pjupf],[data-pjhl],[data-pjk],[data-pjv],[data-pjid],[data-pjact],[data-pjpicdel],[data-pjmsdel],[data-pjrkdel]');
     if(!t) return;
