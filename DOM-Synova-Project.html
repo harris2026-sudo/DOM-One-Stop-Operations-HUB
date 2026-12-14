@@ -36,6 +36,8 @@ li .n{flex:1;min-width:0}
 [hidden]{display:none!important}
 #toastWrap{position:fixed;right:16px;bottom:16px;z-index:9999;display:flex;flex-direction:column;gap:8px}
 .toast{background:#0f1b2c;color:#fff;border-radius:8px;padding:10px 14px}
+/* tampilan peta saja: judul dan KPI disembunyikan */
+.wrap{max-width:1180px;padding:10px}.wrap>header,.kpis{display:none}
 </style>
 </head>
 <body>
@@ -358,7 +360,7 @@ function zoomTo(pts,minW,bias){var xs=pts.map(function(p){return p[0]}),ys=pts.m
  var cyy=(y0+y1)/2,hh=w/asp/2;if(hh*2<H+40)cyy=clamp(cyy,hh-20,H+20-hh);
  flyW((x0+x1)/2,cyy,w,bias)}
 function fitW(){var r=vp.getBoundingClientRect(),a=r.width/r.height;return r.width<500?H*a:Math.min(Math.max(1300,760*a),H*a)}
-function fitC(){return vp.getBoundingClientRect().width<500?[W/2,H/2]:[1010,H/2+45]}
+function fitC(){return vp.getBoundingClientRect().width<500?[W/2,H/2]:[1010,H/2+16]}
 function fit(){var c=fitC();flyW(c[0],c[1],fitW())}
 var moved=false,wheelOn=false;
 function wheelSet(on){if(!mapOk)return;wheelOn=on;if(on)map.scrollWheelZoom.enable();else map.scrollWheelZoom.disable()}
@@ -577,7 +579,7 @@ function synMapMount(){
   if(!synMapObj){
     const host = document.createElement('div'); host.id = 'synMapHost';
     const root = host.attachShadow({ mode: 'open' });
-    root.innerHTML = '<style>' + LDR_LEAFLET_CSS + SYN_MAP_CSS + '</style>' + SYN_MAP_HTML;
+    root.innerHTML = '<style>' + LDR_LEAFLET_CSS + SYN_MAP_CSS + '@container (min-width:901px){#app:not(:fullscreen) #vp{height:500px!important;min-height:500px!important;max-height:none!important;aspect-ratio:auto!important;flex:none!important}}</style>' + SYN_MAP_HTML;
     ['keydown', 'input', 'change', 'focusout'].forEach(n => host.addEventListener(n, e => e.stopPropagation()));
     slot.appendChild(host);
     synMapObj = { host, api: synCreateMap(root) };
