@@ -16141,20 +16141,20 @@ function shownL(id){return view==='new'?pos[id+'#L']:orig[id+'#L']}
 function pinS(){var r=vp.getBoundingClientRect(),k=r.width/cam.w,pw=clamp(k*46,29,54);return pw/(46*k)}
 
 /* v171: menu pilih CP dan RFID Reader, sama seperti Truck Route by CP */
-var VZ_CP=CPS.slice().sort(function(a,b){return a.localeCompare(b,undefined,{numeric:true})}),vzSel={cp:{},r:{}},vzOpen={cp:false,r:false},VZ_N={cp:'points',r:'units'};
+var VZ_CP=CPS.slice().sort(function(a,b){return a.localeCompare(b,undefined,{numeric:true})}),vzSel={cp:{},r:{},a:{A1:true,A2:true}},vzOpen={cp:false,r:false},VZ_N={cp:'points',r:'units'};
 (function(){var raw=null;try{raw=JSON.parse(localStorage.getItem('synova:vz:sel')||'null')}catch(e){}
- VZ_CP.forEach(function(k){vzSel.cp[k]=raw&&raw.cp?!!raw.cp[k]:true});IDS.forEach(function(k){vzSel.r[k]=raw&&raw.r?!!raw.r[k]:true})})();
+ VZ_CP.forEach(function(k){vzSel.cp[k]=raw&&raw.cp?!!raw.cp[k]:true});IDS.forEach(function(k){vzSel.r[k]=raw&&raw.r?!!raw.r[k]:true});['A1','A2'].forEach(function(k){vzSel.a[k]=raw&&raw.a?!!raw.a[k]:true})})();
 function vzSave(){try{localStorage.setItem('synova:vz:sel',JSON.stringify(vzSel))}catch(e){}}
 function vzKeys(t){return t==='cp'?VZ_CP:IDS}
 function vzCount(t){return vzKeys(t).filter(function(k){return vzSel[t][k]}).length}
 function vzSetAll(t,v){vzKeys(t).forEach(function(k){vzSel[t][k]=v});vzSave()}
-function vzApply(){VZ_CP.forEach(function(n){if(cpEl[n])cpEl[n].style.display=vzSel.cp[n]?'':'none'});IDS.forEach(function(id){if(pinEl[id])pinEl[id].style.display=vzSel.r[id]?'':'none'});
+function vzApply(){Object.keys(arwEl).forEach(function(id){arwEl[id].p.parentNode.style.display=vzSel.a[id]?'':'none'});VZ_CP.forEach(function(n){if(cpEl[n])cpEl[n].style.display=vzSel.cp[n]?'':'none'});IDS.forEach(function(id){if(pinEl[id])pinEl[id].style.display=vzSel.r[id]?'':'none'});
  ['cp','r'].forEach(function(t){var n=vzCount(t),tot=vzKeys(t).length,sm=root.querySelector('.lay[data-l='+t+'] small');if(sm)sm.textContent=(n===tot?tot:n+' of '+tot)+' '+VZ_N[t]});renderVz()}
 function vzChip(t,k,lab,c){return '<button class="rtchip" data-vzt="'+t+'" data-vzk="'+k+'" aria-pressed="'+!!vzSel[t][k]+'"'+(c?' style="--c:'+c.c+';--tc:'+c.tc+'"':'')+'>'+lab+'</button>'}
 function renderVz(){['cp','r'].forEach(function(t){var p=$(t==='cp'?'#cpp':'#rpp');if(!p)return;if(!(layers[t]&&vzOpen[t])){p.hidden=true;return}p.hidden=false;var n=vzCount(t),tot=vzKeys(t).length,top=p.scrollTop,
   head='<div class="rth"><b>'+(t==='cp'?'CP by Point':'RFID Reader by Group')+'</b><button data-vzp="close" data-vzt="'+t+'" aria-label="Close">✕</button></div><div class="rts"><span>'+n+' of '+tot+(t==='cp'?' CP':' RFID Reader')+' shown</span><button class="ex" data-vzp="all" data-vzt="'+t+'">All</button><button class="ex" data-vzp="none" data-vzt="'+t+'">None</button></div>';
   if(t==='cp')p.innerHTML=head+'<div class="rtc">'+VZ_CP.map(function(k){return vzChip('cp',k,k)}).join('')+'</div><small>Select the CP points to show on the map. None hides the whole CP layer.</small>';
-  else p.innerHTML=head+CAT.map(function(c){var ids=c.ids.map(RID);return '<div class="rtg"><span>'+c.n+'</span><div class="rtc"><button class="rtchip all" data-vzt="r" data-vzg="'+c.k+'" aria-pressed="'+ids.every(function(i){return vzSel.r[i]})+'">All</button>'+ids.map(function(i){return vzChip('r',i,i,c)}).join('')+'</div></div>'}).join('')+'<small>Select the RFID Readers to show on the map. None hides the whole RFID Reader layer.</small>';
+  else p.innerHTML=head+CAT.map(function(c){var ids=c.ids.map(RID);return '<div class="rtg"><span>'+c.n+'</span><div class="rtc"><button class="rtchip all" data-vzt="r" data-vzg="'+c.k+'" aria-pressed="'+ids.every(function(i){return vzSel.r[i]})+'">All</button>'+ids.map(function(i){return vzChip('r',i,i,c)}).join('')+'</div></div>'}).join('')+'<div class="rtg"><span>Red Arrow (shown with layer 04 Plan Relocation)</span><div class="rtc"><button class="rtchip all" data-vzt="a" data-vzg="arrow" aria-pressed="'+(vzSel.a.A1&&vzSel.a.A2)+'">All</button>'+vzChip('a','A1','Arrow 1')+vzChip('a','A2','Arrow 2')+'</div></div><small>Select the RFID Readers and red arrows to show on the map. None hides the whole RFID Reader layer.</small>';
   p.scrollTop=top})}
 function baseOf(id){return String(id).replace('#L','')}
 function same(a,b){return Math.abs(a[0]-b[0])<.5&&Math.abs(a[1]-b[1])<.5}
@@ -16388,8 +16388,9 @@ root.addEventListener('click',function(e){var b=e.target.closest('button');if(!b
  else if(x.pre){var pp=PRE[x.pre];Object.keys(pp).forEach(function(k){layers[k]=pp[k]});if(!layers.pl)filter=null;sflt=null;render()}
  else if(x.l==='cp'||x.l==='r'){var t=x.l,o=t==='cp'?'r':'cp';if(!layers[t]){layers[t]=1;if(!vzCount(t))vzSetAll(t,true);vzOpen[t]=true}else vzOpen[t]=!vzOpen[t];if(vzOpen[t]){vzOpen[o]=false;rtOpen=false}render()}
   else if(x.vzk){vzSel[x.vzt][x.vzk]=!vzSel[x.vzt][x.vzk];vzSave();render()}
+  else if(x.vzg==='arrow'){var on2=!(vzSel.a.A1&&vzSel.a.A2);vzSel.a.A1=vzSel.a.A2=on2;vzSave();render()}
   else if(x.vzg){var cc=CAT.filter(function(c){return c.k===x.vzg})[0].ids.map(RID),on=!cc.every(function(i){return vzSel.r[i]});cc.forEach(function(i){vzSel.r[i]=on});vzSave();render()}
-  else if(x.vzp){var t2=x.vzt;if(x.vzp==='all')vzSetAll(t2,true);else if(x.vzp==='none'){vzSetAll(t2,false);layers[t2]=0;vzOpen[t2]=false}else vzOpen[t2]=false;render()}
+  else if(x.vzp){var t2=x.vzt;if(x.vzp==='all'){vzSetAll(t2,true);if(t2==='r'){vzSel.a.A1=vzSel.a.A2=true;vzSave()}}else if(x.vzp==='none'){vzSetAll(t2,false);layers[t2]=0;vzOpen[t2]=false}else vzOpen[t2]=false;render()}
  else if(x.l==='rt'){if(!layers.rt){layers.rt=1;if(!RT_KEYS.some(function(k){return rtSel[k]})){RT_KEYS.forEach(function(k){rtSel[k]=true});rtSave()}rtOpen=true}else rtOpen=!rtOpen;if(rtOpen){vzOpen.cp=false;vzOpen.r=false}render()}
  else if(x.rtgrp){var on=!RT2.every(function(k){return rtSel[k]});RT2.forEach(function(k){rtSel[k]=on});rtSave();render()}
  else if(x.rtcp){rtSel[x.rtcp]=!rtSel[x.rtcp];rtSave();render()}
