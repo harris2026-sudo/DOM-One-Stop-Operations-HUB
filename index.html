@@ -16096,8 +16096,8 @@ window.addEventListener('pointercancel',function(e){if(!arwDrag||e.pointerId!==a
  [].forEach(function(b){el('rect',{x:-4.7,y:-1.7,width:9.4,height:3.4,rx:.6,fill:'#c9cbce',stroke:'#e5242a','stroke-width':.9,transform:'translate('+b[0]+' '+b[1]+') rotate('+b[2]+')','data-barrier':1},g)});
  })();
 (function(){var a=D.ns.a,b=D.ns.b,x=(a[0]+b[0])/2;el('polygon',{points:[x,a[1],b[0],b[1],a[0],b[1]].join(' '),fill:'#f2f3f5'},$('#gNs'));el('text',{x:x,y:b[1]+38,'text-anchor':'middle','font-size':32,'font-weight':800,fill:'#fff',style:'paint-order:stroke;stroke:#0b0d12;stroke-width:6px;stroke-linejoin:round'},$('#gNs')).textContent='North Stockpile'})();
-var pinEl={},pinScale={};
-/* info tambahan per RFID Reader, tampil dari lingkaran pin (hover) */
+var pinEl={},pinScale={},pinX={};
+/* info tambahan per RFID Reader, tampil hanya saat pin diklik */
 var tipSel=null,INFO={'R-20':'Reposition: pole moved closer to the truck position at CP 4','R-21':'Arm extension: add an arm so the RFID Reader reaches closer to the truck while dumping at CP 5','R-22':'New Install: new pole + RFID Reader IN for CP 8','R-23':'Reposition: pole moved to the upper bend, between concrete barriers'};
 function pinTip(id){showTip(pinEl[id],'<b>RFID Reader '+id+'</b> · '+stn(id,rst[id])+'<br>'+(view==='new'?(INFO[id]||catOf[id].n):'Installed position')+(dirMode?'<br><b>Direction: '+DLAB[dirOf(id)||'']+'</b> · click to switch':''))}
 /* pos = yang tampil (termasuk draf), saved = yang ada di server, orig = posisi PPT. */
@@ -16133,30 +16133,33 @@ function flipDir(id){setDir(id,dirOf(id)==='IN'?'OUT':'IN')}
 var PLAN={'R-22':[1480.9,259.5],'R-20':[1299.5,170.3],'R-23':[1619.6,238.4]},PLAN_T=Date.parse('2026-12-17T15:41:00+08:00');
 IDS.forEach(function(id){orig[id]=D.r[id].tip.slice();base[id]=(PLAN[id]||orig[id]).slice();pos[id]=base[id].slice();saved[id]=base[id].slice()});
 /* v142: CP ikut sistem posisi yang sama dengan RFID Reader. */
-var CPS=Object.keys(D.cp),LIDS=CPS.map(function(n){return n+'#L'}),MIDS=IDS.concat(CPS,LIDS);
+var CPS=Object.keys(D.cp),LIDS=CPS.map(function(n){return n+'#L'}),RLIDS=IDS.map(function(n){return n+'#L'}),MIDS=IDS.concat(CPS,LIDS,RLIDS);
 CPS.forEach(function(n){var c=D.cp[n],L=n+'#L';orig[n]=c.tip.slice();base[n]=orig[n].slice();pos[n]=orig[n].slice();saved[n]=orig[n].slice();
  orig[L]=[c.o[0]-c.tip[0],c.o[1]-c.tip[1]];base[L]=orig[L].slice();pos[L]=orig[L].slice();saved[L]=orig[L].slice()});
+IDS.forEach(function(n){var p=D.r[n],L=n+'#L';orig[L]=[p.o[0]-p.tip[0],p.o[1]-p.tip[1]];base[L]=orig[L].slice();pos[L]=orig[L].slice();saved[L]=orig[L].slice()});
+function shownL(id){return view==='new'?pos[id+'#L']:orig[id+'#L']}
+function pinS(){var r=vp.getBoundingClientRect(),k=r.width/cam.w,pw=clamp(k*46,29,54);return pw/(46*k)}
 function baseOf(id){return String(id).replace('#L','')}
 function same(a,b){return Math.abs(a[0]-b[0])<.5&&Math.abs(a[1]-b[1])<.5}
 function isMoved(id){return !same(pos[id],base[id])}
 function isDirty(id){return !same(pos[id],saved[id])}
 function dirtyIds(){return MIDS.filter(isDirty)}
 function shown(id){return view==='new'?pos[id]:orig[id]}
-function at(id){var p=D.r[id],c=shown(id);return [c.slice(),[c[0]+p.o[0]-p.tip[0],c[1]+p.o[1]-p.tip[1]]]}
+function at(id){var c=shown(id),l=shownL(id);return [c.slice(),[c[0]+l[0],c[1]+l[1]]]}
 function canEdit(){return view==='new'&&ready&&!saving}
 /* riwayat hanya menyimpan RFID Reader yang diubah, supaya Urungkan tidak membatalkan perubahan pengguna lain */
 function push(entry){hist.push(entry);if(hist.length>60)hist.shift()}
 function moveMany(ids,fn){var h={};ids.forEach(function(i){h[i]=pos[i].slice();pos[i]=fn(i)});if(ids.length)push(h)}
 IDS.forEach(function(id){var p=D.r[id],g=el('g',{'class':'pin',tabindex:0,role:'button'},$('#gR')),i=el('g',{},g),dx=p.o[0]-p.tip[0],dy=p.o[1]-p.tip[1];
  if(!p.green){el('line',{x1:0,y1:0,x2:p.near[0]-p.tip[0],y2:p.near[1]-p.tip[1],'class':'stem'},i);el('circle',{r:2.8,'class':'foot'},i)}
- var h=el('g',{transform:'translate('+dx+' '+dy+')'},i);el('ellipse',{rx:23,ry:16,'class':'halo'},h);el('ellipse',{rx:22,ry:15,'class':'body'},h);el('text',{y:.5},h).textContent=id;
+ var ln0=i.querySelector('.stem'),h=el('g',{transform:'translate('+dx+' '+dy+')'},i);el('ellipse',{rx:23,ry:16,'class':'halo'},h);el('ellipse',{rx:22,ry:15,'class':'body'},h);el('text',{y:.5},h).textContent=id;
  var b=el('g',{transform:'translate(18 -13)','class':'badge'},h);
+ var hd=p.green?null:el('circle',{r:7,'class':'cph'},i);pinX[id]={ln:ln0,h:h};
  pinEl[id]=g;pinScale[id]={el:i,a:p.tip.slice(),type:'pin'};scaled.push(pinScale[id]);
- g.addEventListener('pointerdown',function(e){if(!edit||!canEdit()||e.button>0||drag)return;e.stopPropagation();cancelAnimationFrame(anim);moved=false;drag={id:id,pid:e.pointerId,x:e.clientX,y:e.clientY,from:pos[id].slice(),on:false}});
- g.addEventListener('keydown',function(e){var K={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!K||!edit||!canEdit())return;e.preventDefault();var st=e.shiftKey?20:4;sel=id;moveMany([id],function(){return [clamp(pos[id][0]+K[0]*st,0,W),clamp(pos[id][1]+K[1]*st,0,H)]});render();g.focus()});
+ g.addEventListener('pointerdown',function(e){if(!edit||!canEdit()||e.button>0||drag)return;e.stopPropagation();cancelAnimationFrame(anim);moved=false;var did=(hd&&e.target===hd)?id:(id+'#L');drag={id:did,pid:e.pointerId,x:e.clientX,y:e.clientY,from:pos[did].slice(),on:false}});
+ g.addEventListener('keydown',function(e){var K={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!K||!edit||!canEdit())return;e.preventDefault();var st=e.shiftKey?20:4,L=id+'#L';sel=id;if(e.altKey)moveMany([L],function(){return [clamp(pos[L][0]+K[0]*st,-700,700),clamp(pos[L][1]+K[1]*st,-700,700)]});else moveMany([id],function(){return [clamp(pos[id][0]+K[0]*st,0,W),clamp(pos[id][1]+K[1]*st,0,H)]});render();apply();g.focus()});
  moveKeys(g);g.addEventListener('click',function(e){if(dirMode&&!moved&&!edit){if(e.shiftKey||e.ctrlKey||e.metaKey){dsel[id]=!dsel[id];dpOpen=true;render();return}flipDir(id);return}tap(id,function(){tipSel=id;pick(id);if(sel===id)pinTip(id)})});
  g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(id)}});
- ['pointerenter','focus'].forEach(function(n){g.addEventListener(n,function(){pinTip(id)})});
  ['pointerleave','blur'].forEach(function(n){g.addEventListener(n,function(){if(tipSel!==id||sel!==id)hideTip()})})});
 var cpEl={},cpX={},cpHover={},cpSc={};
 /* v143: klik 2x pada RFID Reader / CP = mulai atau selesai memindahkan. Aksi klik tunggal ditunda sebentar. */
@@ -16188,7 +16191,7 @@ Object.keys(D.cp).forEach(function(n){var c=D.cp[n],g=el('g',{'class':'cp'},$('#
  ['pointerleave','blur'].forEach(function(ev){g.addEventListener(ev,function(){delete cpHover[n];declutter();hideTip()})})});
 /* Label CP kecil dan menghindari RFID Reader serta CP lain: dicoba posisi aslinya dulu, lalu berputar mengelilingi titik CP sampai tidak menimpa ikon lain. Dihitung ulang tiap zoom, geser, atau perubahan posisi. */
 function declutter(){var r=vp.getBoundingClientRect();if(!r.width||!cam.w)return;var k=r.width/cam.w,sc=clamp(k,.7,1.1),pw=clamp(k*46,29,54),ps=pw/(46*k),names=Object.keys(D.cp),placed=[];
- var pins=IDS.map(function(id){var p=D.r[id],c=shown(id),x=(c[0]-cam.x)*k+(p.o[0]-p.tip[0])*ps*k,y=(c[1]-cam.y)*k+(p.o[1]-p.tip[1])*ps*k,hw=24*ps*k+2,hh=17*ps*k+2;return {x:x-hw,y:y-hh-6,w:2*hw+14,h:2*hh+6}});
+ var pins=IDS.map(function(id){var lo=shownL(id),c=shown(id),x=(c[0]-cam.x)*k+lo[0]*ps*k,y=(c[1]-cam.y)*k+lo[1]*ps*k,hw=24*ps*k+2,hh=17*ps*k+2;return {x:x-hw,y:y-hh-6,w:2*hw+14,h:2*hh+6}});
  function hit(a,b){return a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h}
  names.slice().sort(function(a,b){return (cpHover[b]?1:0)-(cpHover[a]?1:0)}).forEach(function(n){var c=D.cp[n],o=cpX[n],p=shown(n),tx=(p[0]-cam.x)*k,ty=(p[1]-cam.y)*k,ww=o.w*sc,hh=o.h*sc+4;
   var cands=[[(c.o[0]-c.tip[0])*k,(c.o[1]-c.tip[1])*k]];
@@ -16227,21 +16230,24 @@ if(mapOk){map.on('move zoom viewreset resize',apply);map.on('dragstart',function
 $('#zi').onclick=function(){zoomAt(1/1.4)};$('#zo').onclick=function(){zoomAt(1.4)};$('#zf').onclick=fit;
 $('#fs').onclick=function(){if(root.fullscreenElement)document.exitFullscreen();else if($('#app').requestFullscreen)$('#app').requestFullscreen().catch(function(){})};
 window.addEventListener('pointermove',function(e){if(!drag||e.pointerId!==drag.pid)return;var r=vp.getBoundingClientRect(),dx=e.clientX-drag.x,dy=e.clientY-drag.y;
- if(!drag.on){if(Math.hypot(dx,dy)<5)return;drag.on=true;moved=true;if(pinEl[drag.id])sel=drag.id;$('#hintz').style.display='none';render();(pinEl[drag.id]||cpEl[baseOf(drag.id)]).classList.add('moving')}
- var u=cam.w/r.width,isL=/#L$/.test(drag.id);pos[drag.id]=isL?[clamp(drag.from[0]+dx*u,-700,700),clamp(drag.from[1]+dy*u,-700,700)]:[clamp(drag.from[0]+dx*u,0,W),clamp(drag.from[1]+dy*u,0,H)];place();if(cpEl[baseOf(drag.id)])declutter();hideTip()});
+ if(!drag.on){if(Math.hypot(dx,dy)<5)return;drag.on=true;moved=true;if(pinEl[baseOf(drag.id)])sel=baseOf(drag.id);$('#hintz').style.display='none';render();(pinEl[baseOf(drag.id)]||cpEl[baseOf(drag.id)]).classList.add('moving')}
+ var u=cam.w/r.width,isL=/#L$/.test(drag.id),uu=(isL&&pinEl[baseOf(drag.id)])?u/pinS():u;pos[drag.id]=isL?[clamp(drag.from[0]+dx*uu,-700,700),clamp(drag.from[1]+dy*uu,-700,700)]:[clamp(drag.from[0]+dx*u,0,W),clamp(drag.from[1]+dy*u,0,H)];place();declutter();hideTip()});
 window.addEventListener('pointerup',function(e){if(!drag||e.pointerId!==drag.pid)return;var d=drag;drag=null;if(d.on){var h={};h[d.id]=d.from;push(h);if(cpEl[baseOf(d.id)])cpEl[baseOf(d.id)].classList.remove('moving');render();declutter()}});
 window.addEventListener('pointercancel',function(e){if(!drag||e.pointerId!==drag.pid)return;pos[drag.id]=drag.from;drag=null;render()});
 window.addEventListener('beforeunload',function(e){if(dirtyIds().length){e.preventDefault();e.returnValue=''}});
 function place(){var w=vp.getBoundingClientRect().width,k=w?w/cam.w:1,gh=$('#gGh');gh.innerHTML='';
  ghostCp(gh,k);
- IDS.forEach(function(id){var c=shown(id),o=pinScale[id];o.a=c;var tr=o.el.getAttribute('transform')||'';o.el.setAttribute('transform',tr.replace(/translate\([^)]*\)/,'translate('+c+')'));
+ IDS.forEach(function(id){var c=shown(id),o=pinScale[id],X=pinX[id],Lo=shownL(id),P=D.r[id];o.a=c;
+  X.h.setAttribute('transform','translate('+Lo[0]+' '+Lo[1]+')');
+  if(X.ln){var ex,ey;if(same(Lo,orig[id+'#L'])){ex=P.near[0]-P.tip[0];ey=P.near[1]-P.tip[1]}else{var len=Math.hypot(Lo[0],Lo[1])||1,ux=Lo[0]/len,uy=Lo[1]/len,rx=compact?15:22,ry=15,t=1/Math.sqrt((ux/rx)*(ux/rx)+(uy/ry)*(uy/ry));if(len<=t+3){ex=0;ey=0}else{ex=Lo[0]-ux*t;ey=Lo[1]-uy*t}}X.ln.setAttribute('x2',ex);X.ln.setAttribute('y2',ey)}
+ var tr=o.el.getAttribute('transform')||'';o.el.setAttribute('transform',tr.replace(/translate\([^)]*\)/,'translate('+c+')'));
   var p23=id==='R-23'&&!same(c,orig[id]);if(view==='new'&&p23&&!isMoved(id)&&!(drag&&drag.on&&drag.id===id)){var g=el('g',{'class':'ghost'},gh),f=orig[id];el('line',{x1:f[0],y1:f[1],x2:c[0],y2:c[1],'stroke-width':1.6/k,'stroke-dasharray':(5/k)+' '+(4/k)},g);el('circle',{cx:f[0],cy:f[1],r:6/k,'stroke-width':1.5/k,'stroke-dasharray':(3/k)+' '+(2/k)},g)}})}
 function ghostCp(gh,k){CPS.forEach(function(n){var c=shown(n),o=cpSc[n];o.a=c;var tr=o.el.getAttribute('transform')||'';o.el.setAttribute('transform',tr.replace(/translate\([^)]*\)/,'translate('+c+')'));
 })}
 function editUi(){var isNew=view==='new',n=dirtyIds().length,m=MIDS.filter(isMoved).length,mv=$('#mv'),bar=isNew&&(edit||n>0);
  mv.disabled=!isNew||!ready;mv.title=!isNew?'Turn on layer 04 Plan Relocation RFID Reader':(!ready?'Waiting for server data':'');mv.setAttribute('aria-pressed',edit&&isNew&&ready);
  $('#app').classList.toggle('editing',edit&&canEdit());$('#eb').hidden=!bar;
- $('#ebt').textContent=edit?'Drag to move · double-click an icon to finish':'';$('[data-ed=save]').textContent=saving?'Saving…':'Save positions'+(n?' ('+n+')':'');
+ $('#ebt').textContent=edit?'Drag the label, or the white dot to move the pole point · Alt + arrows move the label · double-click an icon to finish':'';$('[data-ed=save]').textContent=saving?'Saving…':'Save positions'+(n?' ('+n+')':'');
  $('[data-ed=undo]').disabled=saving||!ready||!hist.length;$('[data-ed=save]').disabled=saving||!ready||!n;$('[data-ed=cancel]').disabled=saving||!n;$('[data-ed=reset]').disabled=saving||!ready||!m;
  root.querySelectorAll('[data-only]').forEach(function(x){x.style.display=isNew?'':'none'})}
 function readPos(rows){var map={},info={};MIDS.forEach(function(i){map[i]=base[i].slice()});
@@ -16264,7 +16270,7 @@ function savePositions(){
    message('<b>Not saved.</b> '+clash.map(function(i){return i+(sv.info[i]&&sv.info[i].by?' (by '+escapeHtml(sv.info[i].by)+')':'')}).join(', ')+' already changed by another user. Click <b>Save positions</b> again to overwrite with your position, or <b>Cancel</b> to use theirs.');return}
   var failed=[],by=tlAuthorName();
   var ks=[];ids.forEach(function(i){var b0=baseOf(i);if(ks.indexOf(b0)<0)ks.push(b0)});
-  return Promise.all(ks.map(function(id){var isCp=(id in D.cp),L=id+'#L',target=pos[id].slice(),lab=isCp?pos[L].slice():null,r1=function(v){return Math.round(v*10)/10},
+  return Promise.all(ks.map(function(id){var isCp=(id in D.cp)||IDS.indexOf(id)>=0,L=id+'#L',target=pos[id].slice(),lab=isCp?pos[L].slice():null,r1=function(v){return Math.round(v*10)/10},
    rec=(same(target,base[id])&&(!isCp||same(lab,base[L])))?{ppt:1,t:Date.now(),by:by}:{x:r1(target[0]),y:r1(target[1]),t:Date.now(),by:by};
    if(isCp&&!rec.ppt){rec.lx=r1(lab[0]);rec.ly=r1(lab[1])}
    var val=rec.ppt?base[id].slice():[rec.x,rec.y],lval=isCp?(rec.ppt?base[L].slice():[rec.lx,rec.ly]):null;
