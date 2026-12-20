@@ -1199,6 +1199,49 @@
   .evp select.sel.pt{color:#b25e00;background-color:#fff3e0;border-color:#f3d2a4;}
   .evp select.sel.no{color:#a33;background-color:#fdeaea;border-color:#f1c4c4;}
   .evp tfoot td{font-weight:700;background:#eaf6ee;border-top:2px solid #1e8e4e;}
+
+  .wlp{--wlb:#dde3ea;--wlt:var(--text-secondary,#5b6770);margin:10px 0 4px;font-size:13px;}
+  .wlp *{box-sizing:border-box;}
+  .wlp .wl-kp{display:grid;grid-template-columns:1.3fr repeat(3,1fr);gap:8px;margin-bottom:12px;}
+  .wlp .wl-kp>div{background:#f4f6f8;border:1px solid var(--wlb);border-radius:10px;padding:8px 12px;text-align:center;}
+  .wlp .wl-kp small{display:block;font-size:11.5px;color:var(--wlt);}
+  .wlp .wl-kp b{font-size:21px;}
+  .wlp .wl-kp .wl-gt{background:#e6f6ec;border-color:#bfe5cd;text-align:left;}
+  .wlp .wl-kp .wl-gt small{color:#17703f;}
+  .wlp .wl-kp .wl-gt b{color:#0f6b38;}
+  .wlp .wl-pg{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin:0 0 12px;background:#f4f6f8;border:1px solid var(--wlb);border-radius:10px;padding:10px 14px;}
+  .wlp .wl-pg small{display:block;color:var(--wlt);font-size:11.5px;margin-bottom:5px;}
+  .wlp .wl-pg .wl-tr{height:12px;border-radius:6px;background:#e3e7ea;overflow:hidden;}
+  .wlp .wl-pg .wl-tr i{display:block;height:100%;background:linear-gradient(90deg,#f08a00,#1e8e4e);}
+  .wlp .wl-pg b{font-size:18px;white-space:nowrap;}
+  .wlp h4{margin:0 0 8px;font-size:13px;}
+  .wlp .wl-tw{overflow-x:auto;padding-bottom:4px;}
+  .wlp table{width:100%;min-width:640px;table-layout:fixed;border-collapse:collapse;font-size:12.5px;}
+  .wlp th,.wlp td{padding:7px 5px;border-bottom:1px solid var(--wlb);text-align:left;vertical-align:middle;}
+  .wlp th{font-size:11px;color:var(--wlt);background:#fafbfc;white-space:nowrap;}
+  .wlp .n{text-align:center;}
+  .wlp input[type=text],.wlp input[type=date],.wlp input[type=number]{font:inherit;color:inherit;background:#fff;border:1px solid #cfd6de;border-radius:8px;padding:4px 8px;min-width:0;}
+  .wlp .wl-nm{width:100%;font-weight:700;margin-bottom:3px;}
+  .wlp .wl-ds{width:100%;border-style:dashed;border-color:#d3dae1;border-radius:6px;padding:2px 7px;font-size:11.5px;color:var(--wlt);}
+  .wlp .wl-pic{width:100%;}
+  .wlp .wl-rm{width:100%;}
+  .wlp .wl-dt{width:100%;padding:4px 2px 4px 5px;font-size:11.5px;}
+  .wlp .wl-dt::-webkit-calendar-picker-indicator{margin-left:0;padding:0;}
+  .wlp input[type=number]{-moz-appearance:textfield;appearance:textfield;width:46px;text-align:center;padding:3px 4px;}
+  .wlp input[type=number]::-webkit-outer-spin-button,.wlp input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+  .wlp .wl-mb{display:flex;align-items:center;gap:5px;}
+  .wlp .wl-mb .wl-tr{flex:1;height:8px;border-radius:4px;background:#e3e7ea;overflow:hidden;min-width:30px;}
+  .wlp .wl-mb .wl-tr i{display:block;height:100%;background:#1e8e4e;}
+  .wlp select.sel{appearance:none;-webkit-appearance:none;white-space:nowrap;max-width:100%;border:1px solid #cfd6de;border-radius:8px;padding:3px 20px 3px 7px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238a95a1'/%3E%3C/svg%3E") no-repeat right 7px center;}
+  .wlp select.sel.ok{color:#1e8e4e;background-color:#e8f6ee;border-color:#bfe3cc;}
+  .wlp select.sel.pt{color:#b25e00;background-color:#fff3e0;border-color:#f3d2a4;}
+  .wlp select.sel.no{color:#a33;background-color:#fdeaea;border-color:#f1c4c4;}
+  .wlp .wl-x{border:0;background:transparent;color:#b08a8a;font-size:18px;line-height:1;cursor:pointer;padding:2px 6px;border-radius:6px;}
+  .wlp .wl-x:hover{background:#fdeaea;color:#a33;}
+  .wlp tfoot td{font-weight:700;background:#eaf6ee;border-top:2px solid #1e8e4e;}
+  .wlp .wl-add{display:inline-block;margin-top:10px;border:1px dashed #9fb0c0;background:transparent;border-radius:999px;padding:5px 14px;font:inherit;font-weight:600;color:#456;cursor:pointer;}
+  .wlp .wl-ft{color:var(--wlt);font-size:11.5px;margin-top:6px;}
+  @media (max-width:820px){.wlp .wl-kp{grid-template-columns:repeat(2,1fr);}}
   @media (max-width:820px){.evp .ev-kp{grid-template-columns:repeat(2,1fr);}.evp .ev-grid{grid-template-columns:1fr;}.evp .ev-tlr{grid-template-columns:1fr 1fr;}}
 
   .afp{margin:10px 0 4px;}
@@ -14875,6 +14918,7 @@ function prjNormalize(p){
   if(p.seed && p.progressMode === 'manual' && !p.pmSet) p.progressMode = 'acts';   // plan Okt-Des: progres dari aktivitas
   if(p.af){ p.progressMode = 'manual'; p.pmSet = true; if(p.note) p.note = String(p.note).replace('Digitech Log Asset FMS 2.0 v3', 'Digitech Log Asset FMS 2.0 v7'); }
   if(p.ev){ p.progressMode = 'manual'; p.pmSet = true; evFix(p); }
+  if(p.wl){ p.progressMode = 'manual'; p.pmSet = true; wlFix(p); }
   prjMsFix(p);
   p.progress = Math.max(0, Math.min(100, +p.progress || 0));
   p.note = p.note || ''; p.phase = p.phase || '';
@@ -14921,6 +14965,7 @@ function prjTaskStats(p){
   return { n: ts.length, d: ts.filter(tlIsDone).length, od: ts.filter(t => tlEffectiveStatus(t) === 'Overdue').length };
 }
 function prjProgress(p){
+  if(p.wl) return wlTotal(p);
   if(p.ev) return evTotal(p);
   if(p.af) return afTotal(p);
   if(p.progressMode === 'acts' || p.progressMode === 'actsd'){
@@ -15177,6 +15222,7 @@ async function renderProjects(){
   await prjAutoSeedAebs();
   await prjAutoSeedAf();
   await prjAutoSeedEv();
+  await prjAutoSeedWl();
   if(prjSel && !prjById(prjSel)) prjSel = null;
   if(!prjSel){
     const first = prjVisible()[0];
@@ -15614,6 +15660,137 @@ async function prjAutoSeedEv(){
     commit(p);
   });
 })();
+
+/* ==================================================================
+   Project: WIM Lane 2 Pavement Repair. Workstream (nama, keterangan, PIC, status, progress, target, remark)
+   bisa ditambah, diubah, dan dihapus. Data di p.wl.ws, disimpan di storage Projects (store).
+   ================================================================== */
+const WL_SEED = 'wim-lane2-pavement-repair';
+const WL_ID = 'pjwimlane2';
+const WL_FLAG = 'projects:wimlane2-seeded:v1';
+const WL_NOTE = 'Perbaikan pavement WIM Lane 2. Workstream dan PIC diisi dan diubah langsung di tabel.';
+const WL_DEF = [
+  ['Readiness Material', 'Material perbaikan pavement siap di lokasi', 'Rafli'],
+  ['Support Manpower', 'Tenaga kerja pendukung terjadwal', 'Iqbal'],
+  ['Tools', 'Peralatan kerja dan alat ukur', 'Iqbal'],
+  ['Administrasi', 'Izin kerja, dokumen, dan approval', 'Maulid'],
+  ['Transport', 'Kendaraan dan mobilisasi', 'Maulid'],
+  ['Project Lead', 'Penanggung jawab dan koordinasi lapangan', 'Iqbal']
+];
+const WL_ST = [['ns', 'Not Started', 'no'], ['ip', 'In Progress', 'pt'], ['dn', 'Done', 'ok']];
+function wlPr(v){ v = Math.round(+v || 0); return v < 0 ? 0 : v > 100 ? 100 : v; }
+function wlStOf(pr){ return pr >= 100 ? 'dn' : pr > 0 ? 'ip' : 'ns'; }
+function wlNew(name, desc, pic, i){ return { id: 'w' + Date.now().toString(36) + (i || 0) + Math.floor(Math.random() * 1000), name: name || 'Workstream baru', desc: desc || '', pic: pic || '', st: 'ns', pr: 0, tg: '', rm: '' }; }
+function wlFix(p){
+  const w = p.wl = (p.wl && typeof p.wl === 'object') ? p.wl : {};
+  w.v = 1;
+  if(!Array.isArray(w.ws)) w.ws = WL_DEF.map((d, i) => wlNew(d[0], d[1], d[2], i));
+  w.ws = w.ws.filter(x => x && typeof x === 'object').map((x, i) => {
+    x.id = String(x.id || 'w' + i + Math.floor(Math.random() * 100000));
+    x.name = String(x.name || '').slice(0, 80) || 'Workstream'; x.desc = String(x.desc || '').slice(0, 200); x.pic = String(x.pic || '').slice(0, 40);
+    x.pr = wlPr(x.pr); x.st = WL_ST.some(s => s[0] === x.st) ? x.st : wlStOf(x.pr);
+    x.tg = /^\d{4}-\d{2}-\d{2}$/.test(x.tg || '') ? x.tg : ''; x.rm = String(x.rm || '').slice(0, 300);
+    return x;
+  });
+}
+function wlCnt(p){ const c = { dn: 0, ip: 0, ns: 0 }; p.wl.ws.forEach(x => { c[x.st]++; }); return c; }
+function wlTotal(p){ const n = p.wl.ws.length; return n ? Math.round(p.wl.ws.reduce((a, x) => a + x.pr, 0) / n) : 0; }
+function wlSub(p){ const c = wlCnt(p); return c.dn + ' done, ' + c.ip + ' in progress'; }
+function wlSyncStatus(p){
+  const n = p.wl.ws.length, c = wlCnt(p);
+  p.statusMode = 'manual';
+  p.status = !n || c.ns === n ? 'plan' : c.dn === n ? 'done' : 'ok';
+}
+function wlPanel(p){
+  const ws = p.wl.ws, c = wlCnt(p), pct = wlTotal(p);
+  const bar = v => `<div class="wl-mb"><div class="wl-tr"><i style="width:${v}%"></i></div></div>`;
+  const rows = ws.map(x => {
+    const st = WL_ST.find(s => s[0] === x.st);
+    return `<tr><td><input type="text" class="wl-nm" data-wl-n="${escapeHtml(x.id)}" value="${escapeHtml(x.name)}" maxlength="80" aria-label="Nama workstream"><input type="text" class="wl-ds" data-wl-d="${escapeHtml(x.id)}" value="${escapeHtml(x.desc)}" maxlength="200" placeholder="Keterangan" aria-label="Keterangan"></td>` +
+      `<td><input type="text" class="wl-pic" data-wl-p="${escapeHtml(x.id)}" value="${escapeHtml(x.pic)}" maxlength="40" placeholder="PIC" aria-label="PIC ${escapeHtml(x.name)}"></td>` +
+      `<td class="n"><select class="sel ${st[2]}" data-wl-s="${escapeHtml(x.id)}" aria-label="Status ${escapeHtml(x.name)}">${WL_ST.map(s => `<option value="${s[0]}"${s[0] === x.st ? ' selected' : ''}>${s[1]}</option>`).join('')}</select></td>` +
+      `<td><div class="wl-mb">${bar(x.pr)}<input type="number" min="0" max="100" step="5" data-wl-pr="${escapeHtml(x.id)}" value="${x.pr}" aria-label="Progress ${escapeHtml(x.name)}">%</div></td>` +
+      `<td class="n"><input type="date" class="wl-dt" data-wl-t="${escapeHtml(x.id)}" value="${escapeHtml(x.tg)}" aria-label="Target ${escapeHtml(x.name)}"></td>` +
+      `<td><input type="text" class="wl-rm" data-wl-r="${escapeHtml(x.id)}" value="${escapeHtml(x.rm)}" maxlength="300" placeholder="Remark" aria-label="Remark ${escapeHtml(x.name)}"></td>` +
+      `<td class="n"><button type="button" class="wl-x" data-wl-del="${escapeHtml(x.id)}" title="Hapus workstream" aria-label="Hapus ${escapeHtml(x.name)}">&times;</button></td></tr>`;
+  }).join('');
+  const empty = ws.length ? '' : '<tr><td colspan="7" style="color:#8a95a1;text-align:center;padding:16px">Belum ada workstream. Klik + Tambah workstream.</td></tr>';
+  return `<div class="wlp" id="wlp"><div class="wl-kp"><div class="wl-gt"><small>Total workstream</small><b>${ws.length}</b></div><div><small>Done</small><b>${c.dn}</b></div><div><small>In Progress</small><b>${c.ip}</b></div><div><small>Not Started</small><b>${c.ns}</b></div></div>` +
+    `<div class="wl-pg"><div><small>Progress keseluruhan (rata-rata ${ws.length} workstream)</small><div class="wl-tr"><i style="width:${pct}%"></i></div></div><div><b>${pct}%</b></div></div>` +
+    `<h4>Workstream</h4><div class="wl-tw"><table><colgroup><col style="width:22%"><col style="width:10%"><col style="width:16%"><col style="width:17%"><col style="width:16%"><col style="width:15%"><col style="width:4%"></colgroup><thead><tr><th>Workstream</th><th>PIC</th><th class="n">Status</th><th>Progress</th><th class="n">Target</th><th>Remark</th><th></th></tr></thead><tbody>${rows}${empty}</tbody>` +
+    `<tfoot><tr><td>Total</td><td></td><td class="n">${c.dn} / ${ws.length} done</td><td><div class="wl-mb">${bar(pct)}<b style="min-width:42px">${pct}%</b></div></td><td></td><td></td><td></td></tr></tfoot></table></div>` +
+    `<button type="button" class="wl-add" data-wl-act="add">+ Tambah workstream</button><div class="wl-ft">Nama dan keterangan workstream bisa diubah langsung. Tombol &times; menghapus baris.</div></div>`;
+}
+function wlBuild(){
+  const t0 = Date.now();
+  const p = prjNormalize({
+    id: WL_ID, seed: WL_SEED, name: 'WIM Lane 2 Pavement Repair', phase: 'Perbaikan pavement WIM Lane 2', start: '', target: '',
+    progress: 0, progressMode: 'manual', pmSet: true, statusMode: 'manual', status: 'plan', note: WL_NOTE, createdAt: t0, milestones: [], wl: { v: 1 }
+  });
+  wlSyncStatus(p); p.progress = wlTotal(p);
+  p.updatedAt = t0; p.updatedBy = tlAuthorName();
+  return p;
+}
+async function prjAutoSeedWl(){
+  try{
+    if(prjStore.isFailed()) return;
+    if(prjItems.some(p => p.seed === WL_SEED)) return;
+    let seeded = false;
+    try{ const r = await store.get(WL_FLAG); seeded = !!(r && r.value); }
+    catch(e){ if(!tlIsNotFound(e)) return; }
+    if(seeded) return;
+    prjItems.push(wlBuild());
+    await prjStore.save();
+    if(prjStore.isFailed()) return;
+    await store.set(WL_FLAG, new Date().toISOString());
+    showToast('Project WIM Lane 2 Pavement Repair ditambahkan otomatis (6 workstream).', 'success');
+  }catch(err){ console.error('Auto-seed WIM Lane 2 gagal', err); }
+}
+(function wlBind(){
+  const box = document.getElementById('pjMain');
+  if(!box) return;
+  ['pointerdown', 'pointerup', 'pointermove', 'keydown'].forEach(n => box.addEventListener(n, e => { if(e.target.closest && e.target.closest('#wlp')) e.stopPropagation(); }, true));
+  const cur = () => { const p = prjById(prjSel); return p && p.wl ? p : null; };
+  const find = (p, id) => p.wl.ws.find(x => x.id === id);
+  /* render ditunda satu tick supaya tidak mengganti DOM di tengah event change/blur */
+  function commit(p){
+    if(prjStore.isFailed()) showToast('Backend tidak terjangkau. Perubahan belum tersimpan.', 'error');
+    wlSyncStatus(p); p.progress = wlTotal(p);
+    setTimeout(() => prjRenderMain(), 0);
+    prjFlush(p);
+  }
+  box.addEventListener('click', e => {
+    if(!(e.target.closest && e.target.closest('#wlp'))) return;
+    const p = cur(); if(!p) return;
+    const del = e.target.closest('[data-wl-del]');
+    if(del){
+      const x = find(p, del.dataset.wlDel);
+      if(x && confirm('Hapus workstream ' + x.name + '?')){ p.wl.ws = p.wl.ws.filter(y => y !== x); commit(p); }
+      return;
+    }
+    const a = e.target.closest('[data-wl-act="add"]');
+    if(a){ p.wl.ws.push(wlNew('Workstream baru', '', '', p.wl.ws.length)); commit(p); }
+  });
+  box.addEventListener('change', e => {
+    const t = e.target, d = t.dataset || {};
+    if(!(t.closest && t.closest('#wlp'))) return;
+    const p = cur(); if(!p) return;
+    let x;
+    if(d.wlN !== undefined && (x = find(p, d.wlN))){ x.name = String(t.value || '').trim().slice(0, 80) || x.name; }
+    else if(d.wlD !== undefined && (x = find(p, d.wlD))){ x.desc = String(t.value || '').trim().slice(0, 200); }
+    else if(d.wlP !== undefined && (x = find(p, d.wlP))){ x.pic = String(t.value || '').trim().slice(0, 40); }
+    else if(d.wlR !== undefined && (x = find(p, d.wlR))){ x.rm = String(t.value || '').trim().slice(0, 300); }
+    else if(d.wlT !== undefined && (x = find(p, d.wlT))){ x.tg = /^\d{4}-\d{2}-\d{2}$/.test(t.value) ? t.value : ''; }
+    else if(d.wlPr !== undefined && (x = find(p, d.wlPr))){ x.pr = wlPr(t.value); x.st = wlStOf(x.pr); }
+    else if(d.wlS !== undefined && (x = find(p, d.wlS))){
+      if(!WL_ST.some(s => s[0] === t.value)) return;
+      x.st = t.value;
+      if(x.st === 'dn') x.pr = 100; else if(x.st === 'ns') x.pr = 0; else if(x.pr <= 0 || x.pr >= 100) x.pr = 50;
+    }
+    else return;
+    commit(p);
+  });
+})();
 (function afBind(){
   const box = document.getElementById('pjMain');
   if(!box) return;
@@ -15839,10 +16016,10 @@ function pjxHtml(p, rows){
   const s = prjActStats(p), s0 = prjStatus(p), prog = prjProgress(p), ex = prjExpected(p);
   if(PJX.selA !== null && PJX.selA >= p.milestones.length) PJX.selA = null;
   const tabs = rows.map(x => {
-    const a = prjActStats(x.p), st = PRJ_STATUS[x.s.st] || PRJ_STATUS.ok, pc = x.p.ev ? evTotal(x.p) : x.p.af ? afTotal(x.p) : (a.n ? Math.round(a.d / a.n * 100) : 0);
-    const sub = x.p.ev ? evSub(x.p) : x.p.af ? afSub(x.p) : a.o ? a.o + ' late' : (a.n2 ? a.n2 + ' running' : (a.n ? (a.d === a.n ? 'all done' : a.u + ' not started') : 'no activity'));
+    const a = prjActStats(x.p), st = PRJ_STATUS[x.s.st] || PRJ_STATUS.ok, pc = x.p.wl ? wlTotal(x.p) : x.p.ev ? evTotal(x.p) : x.p.af ? afTotal(x.p) : (a.n ? Math.round(a.d / a.n * 100) : 0);
+    const sub = x.p.wl ? wlSub(x.p) : x.p.ev ? evSub(x.p) : x.p.af ? afSub(x.p) : a.o ? a.o + ' late' : (a.n2 ? a.n2 + ' running' : (a.n ? (a.d === a.n ? 'all done' : a.u + ' not started') : 'no activity'));
     const tip = x.p.name + ' | ' + st.l + (x.s.why ? ': ' + x.s.why : '') + ' | ' + a.d + '/' + a.n + ' done, ' + a.o + ' late, ' + a.n2 + ' running';
-    return `<button type="button" data-pjid="${x.p.id}" class="${x.p.id === p.id ? 'on' : ''}${PJX.hl && PJX.hl !== x.s.st ? ' dim' : ''}" style="--c:${st.c}" title="${escapeHtml(tip)}" aria-pressed="${x.p.id === p.id}"><span class="r1"><i></i><b>${escapeHtml(x.p.name)}</b><em>${x.p.ev ? evAct(x.p) + '/' + evPlan(x.p) : x.p.af ? afCnt(x.p).d + '/' + AF_DEV.length : a.d + '/' + a.n}</em></span><span class="bar"><s style="width:${pc}%"></s></span><span class="r2">${st.l} <u>&middot; ${sub}</u></span></button>`;
+    return `<button type="button" data-pjid="${x.p.id}" class="${x.p.id === p.id ? 'on' : ''}${PJX.hl && PJX.hl !== x.s.st ? ' dim' : ''}" style="--c:${st.c}" title="${escapeHtml(tip)}" aria-pressed="${x.p.id === p.id}"><span class="r1"><i></i><b>${escapeHtml(x.p.name)}</b><em>${x.p.wl ? wlCnt(x.p).dn + '/' + x.p.wl.ws.length : x.p.ev ? evAct(x.p) + '/' + evPlan(x.p) : x.p.af ? afCnt(x.p).d + '/' + AF_DEV.length : a.d + '/' + a.n}</em></span><span class="bar"><s style="width:${pc}%"></s></span><span class="r2">${st.l} <u>&middot; ${sub}</u></span></button>`;
   }).join('');
   const lgc = {}; rows.forEach(x => { lgc[x.s.st] = (lgc[x.s.st] || 0) + 1; });
   const lg = PRJ_ORDER.filter(k => lgc[k]).map(k => `<button type="button" data-pjhl="${k}" class="${PJX.hl === k ? 'on' : ''}" style="--c:${PRJ_STATUS[k].c}" aria-pressed="${PJX.hl === k}" title="Highlight ${PRJ_STATUS[k].l} projects"><i></i>${PRJ_STATUS[k].l} ${lgc[k]}</button>`).join('');
@@ -15894,7 +16071,7 @@ function pjxHtml(p, rows){
     return r;
   }).join('');
   const seg = p.milestones.map(m => `<span class="${pjxSt(m)}" title="${escapeHtml(m.name)}: ${PJX_LBL[pjxSt(m)]}"></span>`).join('');
-  return `<div class="pjx${p.af || p.ev ? ' af' : ''}" id="pjx">
+  return `<div class="pjx${p.af || p.ev || p.wl ? ' af' : ''}" id="pjx">
     <div class="pjx-lg"><span>Highlight</span>${lg}</div>
     <div class="pjx-tabs" role="tablist" aria-label="Pilih project">${tabs}</div>
     ${pjxSynovaPending(p) ? `<div class="pjx-upd"><i class="ti ti-file-import" aria-hidden="true"></i><div><b>${pjxSynovaWasOld(p) ? 'Koreksi data ' + escapeHtml(p.name) + ' tersedia' : 'Update dari report validasi tersedia untuk ' + escapeHtml(p.name)}</b><span>${pjxSynovaWasOld(p) ? 'Menghapus isi update PPT sebelumnya yang salah, lalu menggantinya dengan Report Validasi 23-25 Okt 2026 (' : 'Report Validasi 23-25 Okt 2026 ('}${PJX_SYNOVA.ms.length} aktivitas, catatan status, ${PJX_SYNOVA.risks.length} risiko). PIC, tanggal project, dan progres tidak diubah.</span></div><button type="button" class="btn" data-px-act="synova">${pjxSynovaWasOld(p) ? 'Terapkan koreksi' : 'Terapkan update'}</button><button type="button" class="btn btn-ghost" data-px-act="synovalater">Nanti</button></div>` : ''}
@@ -15903,7 +16080,7 @@ function pjxHtml(p, rows){
     ${pjxEntripPending(p) ? `<div class="pjx-upd"><i class="ti ti-calendar-plus" aria-hidden="true"></i><div><b>Aktivitas baru tersedia untuk ${escapeHtml(p.name)}</b><span>Entrip, 16 Des 2026 (1 hari). Data yang sudah ada tidak diubah.</span></div><button type="button" class="btn" data-px-act="entrip">Terapkan update</button><button type="button" class="btn btn-ghost" data-px-act="entriplater">Nanti</button></div>` : ''}
     ${pjxLidarPending(p) ? `<div class="pjx-upd"><i class="ti ti-map-pin" aria-hidden="true"></i><div><b>Update Survey Plan BIB 2026 tersedia untuk ${escapeHtml(p.name)}</b><span>${PJX_LIDAR.ms.length} aktivitas tanpa tanggal, catatan lingkup akuisisi, dan peta 57 GCP dengan status merah, orange, hijau di atas citra Google Earth. Status awal: 4 GCP (KM 24 dan KM 18) sudah dibuat. Data yang sudah ada tidak diubah.</span></div><button type="button" class="btn" data-px-act="lidar">Terapkan update</button><button type="button" class="btn btn-ghost" data-px-act="lidarlater">Nanti</button></div>` : ''}
     <div class="pjx-hd"><div><h4>${escapeHtml(p.name)} ${prjPill(s0.st)}</h4>
-      <p>${p.ev ? 'Tambahan unit EV tahun 2027 per mitra, per kuartal, dan merk unit: ' + evSub(p) + '. Progres ' + prog + '%.' : p.af ? 'Pengecekan ulang ' + AF_DEV.length + ' perangkat: ' + afSub(p) + '. Progres ' + prog + '%.' : `${s.d} dari ${s.n} aktivitas selesai, ${s.o} terlambat, ${s.n2} berjalan. Progres ${prog}%, target hari ini ${ex}%.`}</p></div>
+      <p>${p.wl ? 'Perbaikan pavement WIM Lane 2 per workstream: ' + wlSub(p) + '. Progres ' + prog + '%.' : p.ev ? 'Tambahan unit EV tahun 2027 per mitra, per kuartal, dan merk unit: ' + evSub(p) + '. Progres ' + prog + '%.' : p.af ? 'Pengecekan ulang ' + AF_DEV.length + ' perangkat: ' + afSub(p) + '. Progres ' + prog + '%.' : `${s.d} dari ${s.n} aktivitas selesai, ${s.o} terlambat, ${s.n2} berjalan. Progres ${prog}%, target hari ini ${ex}%.`}</p></div>
       <div class="pjx-tools"><button type="button" class="btn btn-ghost" data-px-act="undo" title="Undo last change" ${PJX.hist.length ? '' : 'disabled'}>Undo</button><button type="button" class="btn btn-ghost" data-px-act="redo" title="Redo last undone change" ${PJX.fut.length ? '' : 'disabled'}>Redo</button><button type="button" class="btn btn-ghost" data-px-act="shiftm" title="Move all unfinished activities 1 day earlier">All -1 day</button><button type="button" class="btn btn-ghost" data-px-act="shiftp" title="Move all unfinished activities 1 day later">All +1 day</button><span class="pjx-zs" role="group" aria-label="Zoom timeline">${[['fit', 'Fit'], ['q', 'Quarter'], ['m', 'Month'], ['w', 'Week']].map(z => `<button type="button" data-px-zoom="${z[0]}" class="${PJX.zoom === z[0] ? 'on' : ''}" aria-pressed="${PJX.zoom === z[0]}" title="Zoom: ${z[1]}">${z[1]}</button>`).join('')}</span><button type="button" class="btn btn-ghost pjx-tdy" data-px-act="today" title="Scroll to today"><i class="ti ti-target-arrow" aria-hidden="true"></i> Today</button></div></div>
     ${s.n ? `<div class="pjx-seg" aria-label="Status per aktivitas">${seg}</div>` : ''}
     ${pjxKpiHtml(p)}
@@ -15914,6 +16091,7 @@ function pjxHtml(p, rows){
       <div class="pjx-rw pjx-new"><div class="pjx-nm">+ Aktivitas baru</div><div class="pjx-trk" id="pjxNew">${cols}${tdHtml}<div class="pjx-hint">Seret di sini untuk membuat aktivitas</div></div></div><div class="pjx-ch" id="pjxCh"></div><div class="pjx-chl" id="pjxChl"></div></div></div>
     ${p.af ? afPanel(p) : ''}
     ${p.ev ? evPanel(p) : ''}
+    ${p.wl ? wlPanel(p) : ''}
     ${pjxHasUpd(p, PJX_LIDAR_ID) ? '<div id="ldrMapSlot" style="margin-top:12px"></div>' : ''}
     ${pjxIoHtml(p)}
     <div class="pjx-tip" hidden style="display:none">Seret batang untuk memindah tanggal, seret ujungnya untuk mengubah durasi. Klik nama untuk mengganti teks. Dengan keyboard: fokus ke batang lalu <kbd>←</kbd> <kbd>→</kbd> geser, <kbd>Shift</kbd> + panah ubah durasi, <kbd>Spasi</kbd> centang selesai, <kbd>Ctrl</kbd>+<kbd>Z</kbd> urungkan. Perubahan tersimpan otomatis.</div></div>`;
