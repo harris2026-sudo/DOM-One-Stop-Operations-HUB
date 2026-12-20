@@ -6161,7 +6161,7 @@ function hoRowData(it){
   if(it.pic) det.push('PIC: ' + it.pic);
   if(it.vendor) det.push('Mitra: ' + it.vendor);
   if(it.deadline) det.push('Deadline: ' + hoDs(it.deadline) + (it.time ? ' ' + tlTimeRange(it) : ''));
-  (it.subs || []).forEach(sb => det.push((sb.done ? '\u2705 ' : '[ ] ') + sb.title));
+  (it.subs || []).forEach(sb => det.push((sb.done ? '\u2705 ' : '\u23F3 ') + sb.title));
   const follow = (it.notes || []).filter(n => n && n.tx).slice().sort((a,b) => a.ts - b.ts).map(n => n.tx);
   return { title: it.desc || '', details: det, follow, status: hoStatus(it) };   /* semua status ditampilkan, termasuk Open */
 }
