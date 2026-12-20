@@ -6141,7 +6141,7 @@ function hoRowData(it){
     if(x.vendor) det.push('Mitra: ' + x.vendor);
     if(x.na) det.push('Aksi berikutnya: ' + x.na);
     if(x.nd) det.push('Batas aksi: ' + oiFmt(x.nd));
-    const follow = (x.log || []).filter(l => l && l.tx).map(l => l.tx);
+    const follow = (x.log || []).filter(l => l && l.tx && !/^\s*issue created\s*$/i.test(l.tx)).map(l => l.tx);
     if(x.st === 2 && x.why) follow.unshift('Menunggu: ' + x.why);
     return { title: x.t || '', details: det, follow, status: OI_COLS[x.st] || '' };
   }
