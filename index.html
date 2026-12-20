@@ -1134,6 +1134,71 @@
   .pjx-upd b{font-weight:600;display:block;}
   .pjx-upd span{color:var(--text-secondary);}
   .pjx.af .pjx-tl,.pjx.af .pjx-ro,.pjx.af .pjx-tools,.pjx.af .pjx-seg{display:none !important;}
+  .evp{--evb:#dde3ea;--evt:var(--text-secondary,#5b6770);margin:10px 0 4px;font-size:13px;}
+  .evp *{box-sizing:border-box;}
+  .evp .ev-kp{display:grid;grid-template-columns:1.3fr repeat(4,1fr);gap:8px;margin-bottom:12px;}
+  .evp .ev-kp>div{background:#f4f6f8;border:1px solid var(--evb);border-radius:10px;padding:8px 12px;}
+  .evp .ev-kp>div:not(.ev-gt){text-align:center;}
+  .evp .ev-kp small{display:block;font-size:11.5px;color:var(--evt);}
+  .evp .ev-kp b{font-size:21px;}
+  .evp .ev-kp .ev-gt{background:#e6f6ec;border-color:#bfe5cd;}
+  .evp .ev-kp .ev-gt small{color:#17703f;}
+  .evp .ev-kp .ev-gt b{color:#0f6b38;}
+  .evp .ev-pg{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin:0 0 12px;background:#f4f6f8;border:1px solid var(--evb);border-radius:10px;padding:10px 14px;}
+  .evp .ev-pg small{display:block;color:var(--evt);font-size:11.5px;margin-bottom:5px;}
+  .evp .ev-pg .ev-tr{height:12px;border-radius:6px;background:#e3e7ea;overflow:hidden;}
+  .evp .ev-pg .ev-tr i{display:block;height:100%;background:linear-gradient(90deg,#f08a00,#1e8e4e);}
+  .evp .ev-pg b{font-size:18px;white-space:nowrap;}
+  .evp .ev-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;margin-bottom:12px;}
+  .evp .ev-box{border:1px solid var(--evb);border-radius:10px;padding:12px 14px;background:#fff;}
+  .evp h4{margin:0 0 8px;font-size:13px;}
+  .evp .ev-bars{display:flex;align-items:flex-end;gap:16px;height:140px;padding:6px 8px 0;}
+  .evp .ev-bars div{flex:1;text-align:center;font-size:12px;}
+  .evp .ev-bars i{display:block;border-radius:6px 6px 0 0;background:linear-gradient(#27ae60,#1e8e4e);margin:2px auto 4px;width:70%;min-height:2px;}
+  .evp .ev-bars b{display:block;font-size:13px;}
+  .evp .ev-mix .r{display:grid;grid-template-columns:70px 1fr 40px;gap:8px;align-items:center;margin:7px 0;font-size:12.5px;}
+  .evp .ev-mix .t{height:9px;background:#e3e7ea;border-radius:5px;overflow:hidden;}
+  .evp .ev-mix .t i{display:block;height:100%;}
+  .evp .ev-ft{color:var(--evt);font-size:11.5px;margin-top:8px;}
+  .evp .ev-tl{margin:0 0 12px;border:1px solid var(--evb);border-radius:10px;padding:12px 14px;background:#fff;}
+  .evp .ev-tlr{display:grid;grid-template-columns:110px 1fr 1.1fr 150px 100px;gap:10px;align-items:center;padding:7px 0;border-top:1px solid #eef1f4;font-size:13px;}
+  .evp .ev-tlr.h{border-top:0;color:var(--evt);font-weight:600;font-size:12px;padding-top:0;}
+  .evp .ev-tlr b{color:#1F3864;}
+  .evp .ev-tlr input{width:100%;min-width:0;border:1px solid #cfd6de;border-radius:8px;padding:5px 9px;font:inherit;background:#fff;color:inherit;}
+  .evp .ev-pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;}
+  .evp .ev-pw{background:#fff3e0;color:#b25e00;}
+  .evp .ev-pk{background:#e8f6ee;color:#1e8e4e;}
+  .evp .ev-tw{overflow-x:auto;}
+  .evp table{width:100%;border-collapse:collapse;font-size:12.5px;}
+  .evp th,.evp td{padding:6px 8px;border-bottom:1px solid var(--evb);text-align:left;}
+  .evp th{font-size:11px;color:var(--evt);background:#fafbfc;white-space:nowrap;}
+  .evp .n{text-align:center;}
+  .evp td input[type=number]{width:54px;text-align:center;border:1px solid #cfd8e0;border-radius:6px;padding:3px 6px;font:inherit;background:#fff;color:inherit;}
+  .evp td input.z{color:#aab4bd;}
+  .evp .ev-mb{display:flex;align-items:center;gap:8px;min-width:150px;}
+  .evp .ev-mb .ev-tr{flex:1;height:8px;border-radius:4px;background:#e3e7ea;overflow:hidden;}
+  .evp .ev-mb .ev-tr i{display:block;height:100%;background:#1e8e4e;}
+  .evp .ev-mb span{font-size:11.5px;width:34px;text-align:right;font-weight:600;}
+  .evp .tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:2px 8px;border-radius:6px;margin:1px 4px 1px 0;background:#e3f5ea;color:#17703f;white-space:nowrap;}
+  .evp .tag.m{background:#e8f0ff;color:#1d4f9e;}
+  .evp .tag.s{background:#fff0dc;color:#9a5a00;}
+  .evp .tag.o{background:#efe8f8;color:#5B3A8C;}
+  .evp .tag u{text-decoration:none;opacity:.5;cursor:pointer;font-size:12px;line-height:1;}
+  .evp .tag u:hover{opacity:1;}
+  .evp .ev-add{border:1px dashed #9fb0c0;background:transparent;color:#456;border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:600;cursor:pointer;font-family:inherit;}
+  .evp .ev-none{color:#aab4bd;margin-right:6px;}
+  .evp .ev-addf{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap;}
+  .evp .ev-addf input{border:1px solid #cfd8e0;border-radius:6px;padding:3px 6px;font:inherit;width:84px;background:#fff;color:inherit;}
+  .evp .ev-addf input[type=number]{width:60px;}
+  .evp .ev-addf button{border:1px solid #cfd8e0;background:#fff;border-radius:6px;padding:3px 8px;font:inherit;cursor:pointer;}
+  .evp .ev-addf button.ok{background:#1e8e4e;border-color:#1e8e4e;color:#fff;}
+  .evp select.sel{appearance:none;-webkit-appearance:none;white-space:nowrap;border:1px solid #cfd6de;border-radius:8px;padding:3px 22px 3px 9px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238a95a1'/%3E%3C/svg%3E") no-repeat right 7px center;}
+  .evp select.sel.ok{color:#1e8e4e;background-color:#e8f6ee;border-color:#bfe3cc;}
+  .evp select.sel.pt{color:#b25e00;background-color:#fff3e0;border-color:#f3d2a4;}
+  .evp select.sel.no{color:#a33;background-color:#fdeaea;border-color:#f1c4c4;}
+  .evp tfoot td{font-weight:700;background:#eaf6ee;border-top:2px solid #1e8e4e;}
+  @media (max-width:820px){.evp .ev-kp{grid-template-columns:repeat(2,1fr);}.evp .ev-grid{grid-template-columns:1fr;}.evp .ev-tlr{grid-template-columns:1fr 1fr;}}
+
   .afp{margin:10px 0 4px;}
   .af-kp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 12px;}
   .af-kp>div.af-gt{background:#eef4ff;border-color:#c9dcfb;}
@@ -14807,6 +14872,7 @@ function prjNormalize(p){
   p.progressMode = ['manual', 'tasks', 'acts', 'actsd'].includes(p.progressMode) ? p.progressMode : 'tasks';
   if(p.seed && p.progressMode === 'manual' && !p.pmSet) p.progressMode = 'acts';   // plan Okt-Des: progres dari aktivitas
   if(p.af){ p.progressMode = 'manual'; p.pmSet = true; if(p.note) p.note = String(p.note).replace('Digitech Log Asset FMS 2.0 v3', 'Digitech Log Asset FMS 2.0 v7'); }
+  if(p.ev){ p.progressMode = 'manual'; p.pmSet = true; evFix(p); }
   prjMsFix(p);
   p.progress = Math.max(0, Math.min(100, +p.progress || 0));
   p.note = p.note || ''; p.phase = p.phase || '';
@@ -14853,6 +14919,7 @@ function prjTaskStats(p){
   return { n: ts.length, d: ts.filter(tlIsDone).length, od: ts.filter(t => tlEffectiveStatus(t) === 'Overdue').length };
 }
 function prjProgress(p){
+  if(p.ev) return evTotal(p);
   if(p.af) return afTotal(p);
   if(p.progressMode === 'acts' || p.progressMode === 'actsd'){
     const a = prjActStats(p);
@@ -15107,6 +15174,7 @@ async function renderProjects(){
   await prjLoad(true);
   await prjAutoSeedAebs();
   await prjAutoSeedAf();
+  await prjAutoSeedEv();
   if(prjSel && !prjById(prjSel)) prjSel = null;
   if(!prjSel){
     const first = prjVisible()[0];
@@ -15389,6 +15457,161 @@ async function prjAutoSeedAf(){
     showToast('Project Asset Famous ditambahkan otomatis (9 perangkat, progress OBU 100%, MDVR 90%, GPS 80%).', 'success');
   }catch(err){ console.error('Auto-seed Asset Famous gagal', err); }
 }
+
+/* ==================================================================
+   Project: Migrasi Unit Diesel ke Unit EV (rencana tambahan unit EV 2027 per mitra).
+   Data di p.ev: q (Q1-Q4 per mitra), act (Actual), rd (Readiness), br (merk), tl (timeline Minergo/Vixmo).
+   Disimpan di storage Projects (store), bukan localStorage.
+   ================================================================== */
+const EV_SEED = 'ev-migrasi-diesel-2027';
+const EV_ID = 'pjevmig2027';
+const EV_FLAG = 'projects:evmig-seeded:v1';
+const EV_NOTE = 'Rencana tambahan unit EV 2027 per mitra. Actual, Readiness, merk dan timeline vendor diisi manual. Sumber: tabel rencana tambahan unit EV 2027.';
+const EV_MITRA = ['BKA', 'MMS', 'GEC', 'KMB', 'BBS', 'MAV', 'RAM', 'RBT', 'BMT', 'AEK'];
+const EV_Q = { BKA:[1,7,8,9], MMS:[2,4,4,5], GEC:[0,7,2,11], KMB:[6,12,24,8], BBS:[1,1,0,4], MAV:[0,10,0,0], RAM:[5,2,0,0], RBT:[30,16,20,5], BMT:[0,0,0,0], AEK:[10,10,0,0] };
+/* [merk, unit, true = tampil sebagai "MERK EV"] */
+const EV_BR = { BKA:[['XCMG',3],['MSI',22]], MMS:[['XCMG',15,1]], GEC:[['XCMG',20,1]], KMB:[['SANY',6],['XCMG',30],['MSI',14]], BBS:[['XCMG',6,1]], MAV:[['XCMG',10,1]], RAM:[['XCMG',7,1]], RBT:[['XCMG',71,1]], BMT:[], AEK:[['XCMG',20,1]] };
+const EV_RD = [['nr', 'Not Ready', 'no'], ['pt', 'Partial', 'pt'], ['ok', 'Ready', 'ok']];
+const EV_VEND = ['Minergo', 'Vixmo'];
+const EV_COL = { XCMG:'#1e8e4e', MSI:'#2f6fd0', SANY:'#f08a00' };
+let evAdd = '';
+function evN(v){ v = Math.round(+v || 0); return v < 0 ? 0 : v; }
+function evFix(p){
+  const e = p.ev = (p.ev && typeof p.ev === 'object') ? p.ev : {};
+  e.v = 1; e.q = e.q || {}; e.act = e.act || {}; e.rd = e.rd || {}; e.br = e.br || {}; e.tl = e.tl || {};
+  EV_MITRA.forEach(m => {
+    if(!Array.isArray(e.q[m])) e.q[m] = (EV_Q[m] || [0, 0, 0, 0]).slice();
+    e.q[m] = [0, 1, 2, 3].map(i => evN(e.q[m][i]));
+    if(!Array.isArray(e.br[m])) e.br[m] = (EV_BR[m] || []).map(x => x.slice());
+    if(!EV_RD.some(r => r[0] === e.rd[m])) e.rd[m] = 'nr';
+    e.act[m] = evN(e.act[m]);
+  });
+  EV_VEND.forEach(v => { const t = e.tl[v] = e.tl[v] || {}; t.ref = String(t.ref || ''); t.date = String(t.date || ''); });
+}
+function evMPlan(p, m){ return p.ev.q[m].reduce((a, v) => a + evN(v), 0); }
+function evPlan(p){ return EV_MITRA.reduce((a, m) => a + evMPlan(p, m), 0); }
+function evAct(p){ return EV_MITRA.reduce((a, m) => a + evN(p.ev.act[m]), 0); }
+function evPct(a, b){ return b > 0 ? Math.max(0, Math.min(100, Math.round(a / b * 100))) : 0; }
+function evTotal(p){ return evPct(evAct(p), evPlan(p)); }
+function evSub(p){ return evAct(p) + ' of ' + evPlan(p) + ' units'; }
+function evBrCls(n){ const k = String(n).toUpperCase(); return k === 'MSI' ? ' m' : k === 'SANY' ? ' s' : k === 'XCMG' ? '' : ' o'; }
+function evBrLab(b){ return b[2] ? escapeHtml(b[0]) + ' EV' : evN(b[1]) + ' ' + escapeHtml(b[0]); }
+function evMerk(p, m){
+  const list = p.ev.br[m];
+  let h = list.map((b, i) => `<span class="tag${evBrCls(b[0])}">${evBrLab(b)}<u data-ev-del="${m}" data-i="${i}" title="Hapus merk" role="button" aria-label="Hapus merk ${escapeHtml(b[0])}">&times;</u></span>`).join('');
+  if(!list.length && evAdd !== m) h += '<span class="ev-none">belum ada merk</span>';
+  if(evAdd === m) h += `<span class="ev-addf"><input id="evAdN" type="text" maxlength="20" placeholder="Merk" aria-label="Nama merk"><input id="evAdQ" type="number" min="0" step="1" placeholder="Unit" aria-label="Jumlah unit"><button type="button" class="ok" data-ev-act="addok">Tambah</button><button type="button" data-ev-act="addx">Batal</button></span>`;
+  else h += `<button type="button" class="ev-add" data-ev-act="add" data-m="${m}">+ Merk</button>`;
+  return h;
+}
+function evPanel(p){
+  const e = p.ev;
+  const qs = [0, 1, 2, 3].map(i => EV_MITRA.reduce((a, m) => a + evN(e.q[m][i]), 0));
+  const plan = evPlan(p), act = evAct(p), pct = evPct(act, plan), maxQ = Math.max.apply(null, qs.concat([1]));
+  const mix = {};
+  EV_MITRA.forEach(m => e.br[m].forEach(b => { mix[b[0]] = (mix[b[0]] || 0) + evN(b[1]); }));
+  const mixK = Object.keys(mix).sort((a, b) => mix[b] - mix[a]);
+  const den = Math.max(plan, mixK.reduce((a, k) => a + mix[k], 0), 1);
+  const top = EV_MITRA.map(m => [m, evMPlan(p, m)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0] + ' ' + x[1] + ' unit').join(', ');
+  const ready = EV_MITRA.filter(m => e.rd[m] === 'ok').length;
+  const bar = v => `<div class="ev-mb"><div class="ev-tr"><i style="width:${v}%"></i></div><span>${v}%</span></div>`;
+  const kp = `<div class="ev-kp"><div class="ev-gt"><small>Total tambahan unit EV 2027</small><b>${plan}</b></div>${qs.map((v, i) => `<div><small>Q${i + 1}</small><b>${v}</b></div>`).join('')}</div>`;
+  const pg = `<div class="ev-pg"><div><small>Progress migrasi unit diesel ke EV (Actual dari total Plan)</small><div class="ev-tr"><i style="width:${pct}%"></i></div></div><div><b>${act} / ${plan} unit &nbsp;${pct}%</b></div></div>`;
+  const bars = qs.map((v, i) => `<div><b>${v}</b><i style="height:${Math.round(v / maxQ * 100)}px"></i>Q${i + 1}</div>`).join('');
+  const mixH = mixK.length ? mixK.map(k => `<div class="r"><span>${escapeHtml(k)}</span><div class="t"><i style="width:${Math.min(100, Math.round(mix[k] / den * 100))}%;background:${EV_COL[String(k).toUpperCase()] || '#7a5af8'}"></i></div><b>${mix[k]}</b></div>`).join('') : '<div class="ev-ft">Belum ada merk.</div>';
+  const tl = `<div class="ev-tl"><h4>Timeline Migrasi dari Vendor</h4><div class="ev-tlr h"><div>Vendor</div><div>Peran</div><div>Timeline diterima</div><div>Tanggal diterima</div><div>Status</div></div>` +
+    EV_VEND.map(v => { const t = e.tl[v], ok = t.ref && t.date; return `<div class="ev-tlr"><div><b>${v}</b></div><div>Wajib mengirim timeline agenda migrasi</div><div><input type="text" data-ev-ref="${v}" value="${escapeHtml(t.ref)}" maxlength="300" placeholder="Nama file / link" aria-label="Timeline ${v}"></div><div><input type="date" data-ev-dt="${v}" value="${escapeHtml(t.date)}" aria-label="Tanggal diterima ${v}"></div><div><span class="ev-pill ${ok ? 'ev-pk' : 'ev-pw'}">${ok ? 'Diterima' : 'Menunggu'}</span></div></div>`; }).join('') + '</div>';
+  const rows = EV_MITRA.map(m => {
+    const pl = evMPlan(p, m), a = evN(e.act[m]), rd = EV_RD.find(r => r[0] === e.rd[m]);
+    const qi = e.q[m].map((v, i) => `<td class="n"><input type="number" min="0" step="1" data-ev-q="${m}" data-i="${i}" value="${v}"${v ? '' : ' class="z"'} aria-label="${m} Q${i + 1}"></td>`).join('');
+    return `<tr><td><b>${m}</b></td>${qi}<td class="n">${pl}</td><td class="n"><input type="number" min="0" step="1" data-ev-a="${m}" value="${a}"${a ? '' : ' class="z"'} aria-label="Actual ${m}"></td><td>${bar(evPct(a, pl))}</td>` +
+      `<td class="n"><select class="sel ${rd[2]}" data-ev-rd="${m}" aria-label="Readiness ${m}">${EV_RD.map(r => `<option value="${r[0]}"${r[0] === rd[0] ? ' selected' : ''}>${r[1]}</option>`).join('')}</select></td><td>${evMerk(p, m)}</td></tr>`;
+  }).join('');
+  const foot = `<tfoot><tr><td>Total Additional</td>${qs.map(v => `<td class="n">${v}</td>`).join('')}<td class="n">${plan}</td><td class="n">${act}</td><td>${bar(pct)}</td><td class="n">${ready} / ${EV_MITRA.length} ready</td><td></td></tr></tfoot>`;
+  return `<div class="evp" id="evp">${kp}${pg}<div class="ev-grid"><div class="ev-box"><h4>Tambahan unit per kuartal</h4><div class="ev-bars">${bars}</div></div><div class="ev-box ev-mix"><h4>Komposisi merk (unit)</h4>${mixH}<div class="ev-ft">${top ? 'Mitra terbesar: ' + top + '.' : ''}</div></div></div>` +
+    tl + `<h4>Plan Migrasi Unit EV</h4><div class="ev-tw"><table><thead><tr><th>Mitra</th><th class="n">Q1</th><th class="n">Q2</th><th class="n">Q3</th><th class="n">Q4</th><th class="n">Plan</th><th class="n">Actual</th><th>Progress</th><th class="n">Readiness</th><th>Merk</th></tr></thead><tbody>${rows}</tbody>${foot}</table></div></div>`;
+}
+function evBuild(){
+  const t0 = Date.now();
+  const p = prjNormalize({
+    id: EV_ID, seed: EV_SEED, name: 'Migrasi Unit Diesel ke Unit EV', phase: 'Rencana tambahan unit EV 2027', start: '', target: '',
+    progress: 0, progressMode: 'manual', pmSet: true, statusMode: 'manual', status: 'plan', note: EV_NOTE, createdAt: t0, milestones: [], ev: { v: 1 }
+  });
+  p.progress = evTotal(p);
+  p.updatedAt = t0; p.updatedBy = tlAuthorName();
+  return p;
+}
+async function prjAutoSeedEv(){
+  try{
+    if(prjStore.isFailed()) return;
+    if(prjItems.some(p => p.seed === EV_SEED)) return;
+    let seeded = false;
+    try{ const r = await store.get(EV_FLAG); seeded = !!(r && r.value); }
+    catch(e){ if(!tlIsNotFound(e)) return; }
+    if(seeded) return;
+    prjItems.push(evBuild());
+    await prjStore.save();
+    if(prjStore.isFailed()) return;
+    await store.set(EV_FLAG, new Date().toISOString());
+    showToast('Project Migrasi Unit Diesel ke Unit EV ditambahkan otomatis (224 unit, 10 mitra).', 'success');
+  }catch(err){ console.error('Auto-seed Migrasi EV gagal', err); }
+}
+(function evBind(){
+  const box = document.getElementById('pjMain');
+  if(!box) return;
+  ['pointerdown', 'pointerup', 'pointermove', 'keydown'].forEach(n => box.addEventListener(n, e => { if(e.target.closest && e.target.closest('#evp')) e.stopPropagation(); }, true));
+  const cur = () => { const p = prjById(prjSel); return p && p.ev ? p : null; };
+  function commit(p){
+    if(prjStore.isFailed()) showToast('Backend tidak terjangkau. Perubahan belum tersimpan.', 'error');
+    p.progress = evTotal(p);
+    rerender();
+    prjFlush(p);
+  }
+  /* render ditunda satu tick: change/blur dari input tidak boleh mengganti DOM di tengah event-nya */
+  function rerender(cb){ setTimeout(() => { prjRenderMain(); if(cb) cb(); }, 0); }
+  function focusAdd(){ const i = document.getElementById('evAdN'); if(i) i.focus(); }
+  function addOk(p){
+    const n = (document.getElementById('evAdN').value || '').trim().slice(0, 20), q = evN(document.getElementById('evAdQ').value);
+    if(!n){ const i = document.getElementById('evAdN'); i.focus(); return; }
+    const list = p.ev.br[evAdd], hit = list.find(b => String(b[0]).toLowerCase() === n.toLowerCase());
+    if(hit){ hit[1] = evN(hit[1]) + q; hit.length = 2; } else list.push([n, q]);
+    evAdd = '';
+    commit(p);
+  }
+  box.addEventListener('click', e => {
+    if(!(e.target.closest && e.target.closest('#evp'))) return;
+    const p = cur(); if(!p) return;
+    const del = e.target.closest('[data-ev-del]');
+    if(del){
+      const m = del.dataset.evDel, i = +del.dataset.i, b = p.ev.br[m][i];
+      if(b && confirm('Hapus merk ' + b[0] + ' dari ' + m + '?')){ p.ev.br[m].splice(i, 1); commit(p); }
+      return;
+    }
+    const a = e.target.closest('[data-ev-act]'); if(!a) return;
+    const k = a.dataset.evAct;
+    if(k === 'add'){ evAdd = a.dataset.m; rerender(focusAdd); }
+    else if(k === 'addx'){ evAdd = ''; rerender(); }
+    else if(k === 'addok') addOk(p);
+  });
+  box.addEventListener('keyup', e => {
+    if(!(e.target.id === 'evAdN' || e.target.id === 'evAdQ')) return;
+    const p = cur(); if(!p || !evAdd) return;
+    if(e.key === 'Enter') addOk(p);
+    else if(e.key === 'Escape'){ evAdd = ''; rerender(); }
+  });
+  box.addEventListener('change', e => {
+    const t = e.target, d = t.dataset || {};
+    if(!(t.closest && t.closest('#evp'))) return;
+    const p = cur(); if(!p) return;
+    if(d.evQ !== undefined){ p.ev.q[d.evQ][+d.i] = evN(t.value); }
+    else if(d.evA !== undefined){ p.ev.act[d.evA] = evN(t.value); }
+    else if(d.evRd !== undefined){ if(EV_RD.some(r => r[0] === t.value)) p.ev.rd[d.evRd] = t.value; }
+    else if(d.evRef !== undefined){ p.ev.tl[d.evRef].ref = String(t.value || '').trim().slice(0, 300); }
+    else if(d.evDt !== undefined){ p.ev.tl[d.evDt].date = /^\d{4}-\d{2}-\d{2}$/.test(t.value) ? t.value : ''; }
+    else return;
+    commit(p);
+  });
+})();
 (function afBind(){
   const box = document.getElementById('pjMain');
   if(!box) return;
@@ -15614,10 +15837,10 @@ function pjxHtml(p, rows){
   const s = prjActStats(p), s0 = prjStatus(p), prog = prjProgress(p), ex = prjExpected(p);
   if(PJX.selA !== null && PJX.selA >= p.milestones.length) PJX.selA = null;
   const tabs = rows.map(x => {
-    const a = prjActStats(x.p), st = PRJ_STATUS[x.s.st] || PRJ_STATUS.ok, pc = x.p.af ? afTotal(x.p) : (a.n ? Math.round(a.d / a.n * 100) : 0);
-    const sub = x.p.af ? afSub(x.p) : a.o ? a.o + ' late' : (a.n2 ? a.n2 + ' running' : (a.n ? (a.d === a.n ? 'all done' : a.u + ' not started') : 'no activity'));
+    const a = prjActStats(x.p), st = PRJ_STATUS[x.s.st] || PRJ_STATUS.ok, pc = x.p.ev ? evTotal(x.p) : x.p.af ? afTotal(x.p) : (a.n ? Math.round(a.d / a.n * 100) : 0);
+    const sub = x.p.ev ? evSub(x.p) : x.p.af ? afSub(x.p) : a.o ? a.o + ' late' : (a.n2 ? a.n2 + ' running' : (a.n ? (a.d === a.n ? 'all done' : a.u + ' not started') : 'no activity'));
     const tip = x.p.name + ' | ' + st.l + (x.s.why ? ': ' + x.s.why : '') + ' | ' + a.d + '/' + a.n + ' done, ' + a.o + ' late, ' + a.n2 + ' running';
-    return `<button type="button" data-pjid="${x.p.id}" class="${x.p.id === p.id ? 'on' : ''}${PJX.hl && PJX.hl !== x.s.st ? ' dim' : ''}" style="--c:${st.c}" title="${escapeHtml(tip)}" aria-pressed="${x.p.id === p.id}"><span class="r1"><i></i><b>${escapeHtml(x.p.name)}</b><em>${x.p.af ? afCnt(x.p).d + '/' + AF_DEV.length : a.d + '/' + a.n}</em></span><span class="bar"><s style="width:${pc}%"></s></span><span class="r2">${st.l} <u>&middot; ${sub}</u></span></button>`;
+    return `<button type="button" data-pjid="${x.p.id}" class="${x.p.id === p.id ? 'on' : ''}${PJX.hl && PJX.hl !== x.s.st ? ' dim' : ''}" style="--c:${st.c}" title="${escapeHtml(tip)}" aria-pressed="${x.p.id === p.id}"><span class="r1"><i></i><b>${escapeHtml(x.p.name)}</b><em>${x.p.ev ? evAct(x.p) + '/' + evPlan(x.p) : x.p.af ? afCnt(x.p).d + '/' + AF_DEV.length : a.d + '/' + a.n}</em></span><span class="bar"><s style="width:${pc}%"></s></span><span class="r2">${st.l} <u>&middot; ${sub}</u></span></button>`;
   }).join('');
   const lgc = {}; rows.forEach(x => { lgc[x.s.st] = (lgc[x.s.st] || 0) + 1; });
   const lg = PRJ_ORDER.filter(k => lgc[k]).map(k => `<button type="button" data-pjhl="${k}" class="${PJX.hl === k ? 'on' : ''}" style="--c:${PRJ_STATUS[k].c}" aria-pressed="${PJX.hl === k}" title="Highlight ${PRJ_STATUS[k].l} projects"><i></i>${PRJ_STATUS[k].l} ${lgc[k]}</button>`).join('');
@@ -15669,7 +15892,7 @@ function pjxHtml(p, rows){
     return r;
   }).join('');
   const seg = p.milestones.map(m => `<span class="${pjxSt(m)}" title="${escapeHtml(m.name)}: ${PJX_LBL[pjxSt(m)]}"></span>`).join('');
-  return `<div class="pjx${p.af ? ' af' : ''}" id="pjx">
+  return `<div class="pjx${p.af || p.ev ? ' af' : ''}" id="pjx">
     <div class="pjx-lg"><span>Highlight</span>${lg}</div>
     <div class="pjx-tabs" role="tablist" aria-label="Pilih project">${tabs}</div>
     ${pjxSynovaPending(p) ? `<div class="pjx-upd"><i class="ti ti-file-import" aria-hidden="true"></i><div><b>${pjxSynovaWasOld(p) ? 'Koreksi data ' + escapeHtml(p.name) + ' tersedia' : 'Update dari report validasi tersedia untuk ' + escapeHtml(p.name)}</b><span>${pjxSynovaWasOld(p) ? 'Menghapus isi update PPT sebelumnya yang salah, lalu menggantinya dengan Report Validasi 23-25 Okt 2026 (' : 'Report Validasi 23-25 Okt 2026 ('}${PJX_SYNOVA.ms.length} aktivitas, catatan status, ${PJX_SYNOVA.risks.length} risiko). PIC, tanggal project, dan progres tidak diubah.</span></div><button type="button" class="btn" data-px-act="synova">${pjxSynovaWasOld(p) ? 'Terapkan koreksi' : 'Terapkan update'}</button><button type="button" class="btn btn-ghost" data-px-act="synovalater">Nanti</button></div>` : ''}
@@ -15678,7 +15901,7 @@ function pjxHtml(p, rows){
     ${pjxEntripPending(p) ? `<div class="pjx-upd"><i class="ti ti-calendar-plus" aria-hidden="true"></i><div><b>Aktivitas baru tersedia untuk ${escapeHtml(p.name)}</b><span>Entrip, 16 Des 2026 (1 hari). Data yang sudah ada tidak diubah.</span></div><button type="button" class="btn" data-px-act="entrip">Terapkan update</button><button type="button" class="btn btn-ghost" data-px-act="entriplater">Nanti</button></div>` : ''}
     ${pjxLidarPending(p) ? `<div class="pjx-upd"><i class="ti ti-map-pin" aria-hidden="true"></i><div><b>Update Survey Plan BIB 2026 tersedia untuk ${escapeHtml(p.name)}</b><span>${PJX_LIDAR.ms.length} aktivitas tanpa tanggal, catatan lingkup akuisisi, dan peta 57 GCP dengan status merah, orange, hijau di atas citra Google Earth. Status awal: 4 GCP (KM 24 dan KM 18) sudah dibuat. Data yang sudah ada tidak diubah.</span></div><button type="button" class="btn" data-px-act="lidar">Terapkan update</button><button type="button" class="btn btn-ghost" data-px-act="lidarlater">Nanti</button></div>` : ''}
     <div class="pjx-hd"><div><h4>${escapeHtml(p.name)} ${prjPill(s0.st)}</h4>
-      <p>${p.af ? 'Pengecekan ulang ' + AF_DEV.length + ' perangkat: ' + afSub(p) + '. Progres ' + prog + '%.' : `${s.d} dari ${s.n} aktivitas selesai, ${s.o} terlambat, ${s.n2} berjalan. Progres ${prog}%, target hari ini ${ex}%.`}</p></div>
+      <p>${p.ev ? 'Tambahan unit EV tahun 2027 per mitra, per kuartal, dan merk unit: ' + evSub(p) + '. Progres ' + prog + '%.' : p.af ? 'Pengecekan ulang ' + AF_DEV.length + ' perangkat: ' + afSub(p) + '. Progres ' + prog + '%.' : `${s.d} dari ${s.n} aktivitas selesai, ${s.o} terlambat, ${s.n2} berjalan. Progres ${prog}%, target hari ini ${ex}%.`}</p></div>
       <div class="pjx-tools"><button type="button" class="btn btn-ghost" data-px-act="undo" title="Undo last change" ${PJX.hist.length ? '' : 'disabled'}>Undo</button><button type="button" class="btn btn-ghost" data-px-act="redo" title="Redo last undone change" ${PJX.fut.length ? '' : 'disabled'}>Redo</button><button type="button" class="btn btn-ghost" data-px-act="shiftm" title="Move all unfinished activities 1 day earlier">All -1 day</button><button type="button" class="btn btn-ghost" data-px-act="shiftp" title="Move all unfinished activities 1 day later">All +1 day</button><span class="pjx-zs" role="group" aria-label="Zoom timeline">${[['fit', 'Fit'], ['q', 'Quarter'], ['m', 'Month'], ['w', 'Week']].map(z => `<button type="button" data-px-zoom="${z[0]}" class="${PJX.zoom === z[0] ? 'on' : ''}" aria-pressed="${PJX.zoom === z[0]}" title="Zoom: ${z[1]}">${z[1]}</button>`).join('')}</span><button type="button" class="btn btn-ghost pjx-tdy" data-px-act="today" title="Scroll to today"><i class="ti ti-target-arrow" aria-hidden="true"></i> Today</button></div></div>
     ${s.n ? `<div class="pjx-seg" aria-label="Status per aktivitas">${seg}</div>` : ''}
     ${pjxKpiHtml(p)}
@@ -15688,6 +15911,7 @@ function pjxHtml(p, rows){
     <div class="pjx-tl" id="pjxTl"><div class="pjx-tli" id="pjxTli" ${tliStyle}><div class="pjx-ax" style="height:auto"><div></div><div class="pjx-axt" style="height:40px"><div class="pjx-mb">${mbh}</div><div style="position:relative;height:22px">${ax.replace(/<span style="left:([^"]+)">/g, '<span style="left:$1;top:4px">')}</div>${tdLbl}</div></div>${body}
       <div class="pjx-rw pjx-new"><div class="pjx-nm">+ Aktivitas baru</div><div class="pjx-trk" id="pjxNew">${cols}${tdHtml}<div class="pjx-hint">Seret di sini untuk membuat aktivitas</div></div></div><div class="pjx-ch" id="pjxCh"></div><div class="pjx-chl" id="pjxChl"></div></div></div>
     ${p.af ? afPanel(p) : ''}
+    ${p.ev ? evPanel(p) : ''}
     ${pjxHasUpd(p, PJX_LIDAR_ID) ? '<div id="ldrMapSlot" style="margin-top:12px"></div>' : ''}
     ${pjxIoHtml(p)}
     <div class="pjx-tip" hidden style="display:none">Seret batang untuk memindah tanggal, seret ujungnya untuk mengubah durasi. Klik nama untuk mengganti teks. Dengan keyboard: fokus ke batang lalu <kbd>←</kbd> <kbd>→</kbd> geser, <kbd>Shift</kbd> + panah ubah durasi, <kbd>Spasi</kbd> centang selesai, <kbd>Ctrl</kbd>+<kbd>Z</kbd> urungkan. Perubahan tersimpan otomatis.</div></div>`;
@@ -16106,7 +16330,7 @@ var orig={},base={},pos={},saved={},posMeta={},hist=[],edit=false,drag=null,savi
 var DIR_PFX='synova:rfid:dir:v1:',DIR0={'R-22':'IN','R-23':'IN','R-24':'OUT'},rdir={},busyDir={},dirMode=false,DCOL={IN:'#15a34a',OUT:'#dc2626',BOTH:'#15a34a','':'#64748b'},DLAB={IN:'IN',OUT:'OUT',BOTH:'IN/OUT','':'not set'};
 function dirOf(id){return id in rdir?rdir[id]:(DIR0[id]||'')}
 function dirBlk(id){var d=dirOf(id);return '<div class="dirseg" role="group" aria-label="Direction '+id+'"><b>Direction</b>'+[['IN','IN'],['OUT','OUT'],['BOTH','IN/OUT'],['','Not set']].map(function(a){return '<button data-dv="'+a[0]+'" aria-pressed="'+(d===a[0])+'"'+(busyDir[id]?' disabled':'')+'>'+a[1]+'</button>'}).join('')+'</div>'}
-var dsel={},dpOpen=false,dpSz=1;try{var _z=parseInt(localStorage.getItem('synova:dp:size'),10);if(_z>=0&&_z<=2)dpSz=_z}catch(e){}
+var dsel={},dpOpen=false,dpSz=1;
 function setDirMany(ids,v){ids=ids.filter(function(i){return !busyDir[i]&&dirOf(i)!==v});if(!ids.length)return;var old={};ids.forEach(function(i){old[i]=(i in rdir)?[1,rdir[i]]:[0];busyDir[i]=true;rdir[i]=v});writes++;if(ids.length===1)sel=ids[0];render();
  var by=tlAuthorName(),failed=[];
  Promise.all(ids.map(function(i){return store.set(DIR_PFX+i,JSON.stringify({d:v,t:Date.now(),by:by})).catch(function(err){console.error('Gagal menyimpan arah RFID',i,err);failed.push(i);if(old[i][0])rdir[i]=old[i][1];else delete rdir[i]})})).then(function(){ids.forEach(function(i){delete busyDir[i]});
@@ -16114,8 +16338,12 @@ function setDirMany(ids,v){ids=ids.filter(function(i){return !busyDir[i]&&dirOf(
 function setDir(id,v){setDirMany([id],v)}
 /* v161: Truck Route per CP */
 var RT_CP={'CP 1':[4,5],'CP 2':[3,2],'CP 2A':[2],'CP 2B':[2],'CP 3':[5,2],'CP 4':[6],'CP 5':[6],'CP 6':[1],'CP 7':[0,1],'CP 8':[7,8],'CP 9':[7,8]},RT_KEYS=Object.keys(RT_CP).sort(function(a,b){return a.localeCompare(b,undefined,{numeric:true})}),rtSel={},rtOpen=false;
-(function(){var raw=null;try{raw=JSON.parse(localStorage.getItem('synova:rt:sel')||'null')}catch(e){}RT_KEYS.forEach(function(k){rtSel[k]=raw?!!raw[k]:true})})();
-function rtSave(){try{localStorage.setItem('synova:rt:sel',JSON.stringify(rtSel))}catch(e){}}
+RT_KEYS.forEach(function(k){rtSel[k]=true});
+/* pilihan tampilan disimpan per pengguna lewat store (bukan localStorage) */
+var selT={};
+function selKey(n){var by='';try{by=String(tlAuthorName()||'')}catch(e){}by=by.trim().replace(/[^A-Za-z0-9_-]+/g,'_')||'shared';return 'synova:'+n+':sel:'+by+':v1'}
+function selPut(n,obj){clearTimeout(selT[n]);selT[n]=setTimeout(function(){try{store.set(selKey(n),JSON.stringify(obj)).catch(function(err){console.error('Gagal menyimpan pilihan Synova',n,err)})}catch(e){}},500)}
+function rtSave(){selPut('rt',rtSel)}
 function rtVis(){var v={};RT_KEYS.forEach(function(k){if(rtSel[k])RT_CP[k].forEach(function(r){v[r]=1})});return v}
 function rtApply(){var v=rtVis(),g=$('#gRt'),n=RT_KEYS.filter(function(k){return rtSel[k]}).length;
  g.querySelectorAll('[data-r]').forEach(function(e){e.style.display=v[e.getAttribute('data-r')]?'':'none'});
@@ -16142,9 +16370,15 @@ function pinS(){var r=vp.getBoundingClientRect(),k=r.width/cam.w,pw=clamp(k*46,2
 
 /* v171: menu pilih CP dan RFID Reader, sama seperti Truck Route by CP */
 var VZ_CP=CPS.slice().sort(function(a,b){return a.localeCompare(b,undefined,{numeric:true})}),vzSel={cp:{},r:{},a:{A1:true,A2:true}},vzOpen={cp:false,r:false},VZ_N={cp:'points',r:'units'};
-(function(){var raw=null;try{raw=JSON.parse(localStorage.getItem('synova:vz:sel')||'null')}catch(e){}
- VZ_CP.forEach(function(k){vzSel.cp[k]=raw&&raw.cp?!!raw.cp[k]:true});IDS.forEach(function(k){vzSel.r[k]=raw&&raw.r?!!raw.r[k]:true});['A1','A2'].forEach(function(k){vzSel.a[k]=raw&&raw.a?!!raw.a[k]:true})})();
-function vzSave(){try{localStorage.setItem('synova:vz:sel',JSON.stringify(vzSel))}catch(e){}}
+VZ_CP.forEach(function(k){vzSel.cp[k]=true});IDS.forEach(function(k){vzSel.r[k]=true});['A1','A2'].forEach(function(k){vzSel.a[k]=true});
+function vzSave(){selPut('vz',vzSel)}
+function selLoad(){['rt','vz','dp'].forEach(function(n){var key=selKey(n),pre=key.slice(0,key.length-2);
+ try{store.listValues(pre).then(function(rows){var hit=(rows||[]).filter(function(r){return r.key===key})[0];if(!hit)return;var raw=null;try{raw=JSON.parse(hit.value)}catch(e){}if(!raw)return;
+  if(n==='rt'){RT_KEYS.forEach(function(k){if(k in raw)rtSel[k]=!!raw[k]})}
+  else if(n==='dp'){var z=parseInt(raw.z,10);if(z>=0&&z<=2)dpSz=z}
+  else{VZ_CP.forEach(function(k){if(raw.cp&&k in raw.cp)vzSel.cp[k]=!!raw.cp[k]});IDS.forEach(function(k){if(raw.r&&k in raw.r)vzSel.r[k]=!!raw.r[k]});['A1','A2'].forEach(function(k){if(raw.a&&k in raw.a)vzSel.a[k]=!!raw.a[k]})}
+  render()}).catch(function(err){console.error('Gagal memuat pilihan Synova',n,err)})}catch(e){}})}
+selLoad();
 function vzKeys(t){return t==='cp'?VZ_CP:IDS}
 function vzCount(t){return vzKeys(t).filter(function(k){return vzSel[t][k]}).length}
 function vzSetAll(t,v){vzKeys(t).forEach(function(k){vzSel[t][k]=v});vzSave()}
@@ -16405,7 +16639,7 @@ root.addEventListener('click',function(e){var b=e.target.closest('button');if(!b
  else if(x.pick){layers.r=1;pick(x.pick,true)}
  else if(x.dpid){dsel[x.dpid]=!dsel[x.dpid];render()}
   else if(x.dpg){var gc=CAT.filter(function(c){return c.k===x.dpg})[0],gi=gc.ids.map(RID),all=gi.every(function(i){return dsel[i]});gi.forEach(function(i){dsel[i]=!all});render()}
-  else if(x.dpz){dpSz=Math.max(0,Math.min(2,dpSz+(x.dpz==='+'?1:-1)));try{localStorage.setItem('synova:dp:size',dpSz)}catch(e){}render()}
+  else if(x.dpz){dpSz=Math.max(0,Math.min(2,dpSz+(x.dpz==='+'?1:-1)));selPut('dp',{z:dpSz});render()}
   else if(x.dp){if(x.dp==='all')IDS.forEach(function(i){dsel[i]=true});else if(x.dp==='unset'){dsel={};IDS.forEach(function(i){if(!dirOf(i))dsel[i]=true})}else if(x.dp==='none')dsel={};else if(x.dp==='close')dpOpen=false;render()}
   else if('dpset' in x){var pi=Object.keys(dsel).filter(function(i){return dsel[i]});dsel={};setDirMany(pi,x.dpset);render()}
   else if(x.dir){if(x.dir==='done'){dirMode=false;dpOpen=false}else if(x.dir==='pick')dpOpen=!dpOpen;render();apply()}
