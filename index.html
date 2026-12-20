@@ -1221,9 +1221,9 @@
   .wlp th{font-size:11px;color:var(--wlt);background:#fafbfc;white-space:nowrap;}
   .wlp .n{text-align:center;}
   .wlp input[type=text],.wlp input[type=date],.wlp input[type=number]{font:inherit;color:inherit;background:#fff;border:1px solid #cfd6de;border-radius:8px;padding:4px 8px;min-width:0;}
-  .wlp .wl-nm{width:100%;font-weight:700;margin-bottom:3px;}
+  .wlp .wl-nmt{display:block;font-weight:700;font-size:13px;color:#1F3864;word-break:break-word;}
   .wlp .wl-ds{width:100%;border-style:dashed;border-color:#d3dae1;border-radius:6px;padding:2px 7px;font-size:11.5px;color:var(--wlt);}
-  .wlp .wl-pic{width:100%;}
+  .wlp select.wl-pic{width:100%;appearance:none;-webkit-appearance:none;font:inherit;color:inherit;border:1px solid #cfd6de;border-radius:8px;padding:4px 20px 4px 8px;cursor:pointer;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238a95a1'/%3E%3C/svg%3E") no-repeat right 6px center;text-overflow:ellipsis;}
   .wlp .wl-rm{width:100%;}
   .wlp .wl-dt{width:100%;padding:4px 2px 4px 5px;font-size:11.5px;}
   .wlp .wl-dt::-webkit-calendar-picker-indicator{margin-left:0;padding:0;}
@@ -6141,7 +6141,7 @@ function hoRowData(it){
     if(x.vendor) det.push('Mitra: ' + x.vendor);
     if(x.na) det.push('Aksi berikutnya: ' + x.na);
     if(x.nd) det.push('Batas aksi: ' + oiFmt(x.nd));
-    const follow = (x.log || []).filter(l => l && l.tx).map(l => 'Update ' + oiFmt(l.at) + ': ' + l.tx);
+    const follow = (x.log || []).filter(l => l && l.tx).map(l => l.tx);
     if(x.st === 2 && x.why) follow.unshift('Menunggu: ' + x.why);
     return { title: x.t || '', details: det, follow, status: OI_COLS[x.st] || '' };
   }
@@ -6161,8 +6161,8 @@ function hoRowData(it){
   if(it.pic) det.push('PIC: ' + it.pic);
   if(it.vendor) det.push('Mitra: ' + it.vendor);
   if(it.deadline) det.push('Deadline: ' + hoDs(it.deadline) + (it.time ? ' ' + tlTimeRange(it) : ''));
-  (it.subs || []).forEach(sb => det.push((sb.done ? '[x] ' : '[ ] ') + sb.title));
-  const follow = (it.notes || []).filter(n => n && n.tx).slice().sort((a,b) => a.ts - b.ts).map(n => 'Update ' + hoMs(n.ts) + ': ' + n.tx);
+  (it.subs || []).forEach(sb => det.push((sb.done ? '\u2705 ' : '[ ] ') + sb.title));
+  const follow = (it.notes || []).filter(n => n && n.tx).slice().sort((a,b) => a.ts - b.ts).map(n => n.tx);
   return { title: it.desc || '', details: det, follow, status: hoStatus(it) };   /* semua status ditampilkan, termasuk Open */
 }
 function hoPeriodText(){
@@ -13880,6 +13880,7 @@ function tlOpenPicModal(sel){
 }
 async function tlOnPicModalClosed(){
   if(typeof prjOnPicClosed === 'function') prjOnPicClosed();
+  if(typeof wlOnPicClosed === 'function') wlOnPicClosed();
   if(typeof oiOnPicClosed === 'function') oiOnPicClosed();
   const p = tlPicPending;
   if(!p) return;
@@ -15662,13 +15663,13 @@ async function prjAutoSeedEv(){
 })();
 
 /* ==================================================================
-   Project: WIM Lane 2 Pavement Repair. Workstream (nama, keterangan, PIC, status, progress, target, remark)
+   Project: WIM Lane 2 Pavement Repair. Activity (nama, keterangan, PIC, status, progress, target, remark)
    bisa ditambah, diubah, dan dihapus. Data di p.wl.ws, disimpan di storage Projects (store).
    ================================================================== */
 const WL_SEED = 'wim-lane2-pavement-repair';
 const WL_ID = 'pjwimlane2';
 const WL_FLAG = 'projects:wimlane2-seeded:v1';
-const WL_NOTE = 'Perbaikan pavement WIM Lane 2. Workstream dan PIC diisi dan diubah langsung di tabel.';
+const WL_NOTE = 'Perbaikan pavement WIM Lane 2. Activity dan PIC diisi dan diubah langsung di tabel.';
 const WL_DEF = [
   ['Readiness Material', 'Material perbaikan pavement siap di lokasi', 'Rafli'],
   ['Support Manpower', 'Tenaga kerja pendukung terjadwal', 'Iqbal'],
@@ -15680,14 +15681,14 @@ const WL_DEF = [
 const WL_ST = [['ns', 'Not Started', 'no'], ['ip', 'In Progress', 'pt'], ['dn', 'Done', 'ok']];
 function wlPr(v){ v = Math.round(+v || 0); return v < 0 ? 0 : v > 100 ? 100 : v; }
 function wlStOf(pr){ return pr >= 100 ? 'dn' : pr > 0 ? 'ip' : 'ns'; }
-function wlNew(name, desc, pic, i){ return { id: 'w' + Date.now().toString(36) + (i || 0) + Math.floor(Math.random() * 1000), name: name || 'Workstream baru', desc: desc || '', pic: pic || '', st: 'ns', pr: 0, tg: '', rm: '' }; }
+function wlNew(name, desc, pic, i){ return { id: 'w' + Date.now().toString(36) + (i || 0) + Math.floor(Math.random() * 1000), name: name || 'Activity baru', desc: desc || '', pic: pic || '', st: 'ns', pr: 0, tg: '', rm: '' }; }
 function wlFix(p){
   const w = p.wl = (p.wl && typeof p.wl === 'object') ? p.wl : {};
   w.v = 1;
   if(!Array.isArray(w.ws)) w.ws = WL_DEF.map((d, i) => wlNew(d[0], d[1], d[2], i));
   w.ws = w.ws.filter(x => x && typeof x === 'object').map((x, i) => {
     x.id = String(x.id || 'w' + i + Math.floor(Math.random() * 100000));
-    x.name = String(x.name || '').slice(0, 80) || 'Workstream'; x.desc = String(x.desc || '').slice(0, 200); x.pic = String(x.pic || '').slice(0, 40);
+    x.name = String(x.name || '').slice(0, 80) || 'Activity'; x.desc = String(x.desc || '').slice(0, 200); x.pic = String(x.pic || '').slice(0, 40);
     x.pr = wlPr(x.pr); x.st = WL_ST.some(s => s[0] === x.st) ? x.st : wlStOf(x.pr);
     x.tg = /^\d{4}-\d{2}-\d{2}$/.test(x.tg || '') ? x.tg : ''; x.rm = String(x.rm || '').slice(0, 300);
     return x;
@@ -15706,20 +15707,20 @@ function wlPanel(p){
   const bar = v => `<div class="wl-mb"><div class="wl-tr"><i style="width:${v}%"></i></div></div>`;
   const rows = ws.map(x => {
     const st = WL_ST.find(s => s[0] === x.st);
-    return `<tr><td><input type="text" class="wl-nm" data-wl-n="${escapeHtml(x.id)}" value="${escapeHtml(x.name)}" maxlength="80" aria-label="Nama workstream"><input type="text" class="wl-ds" data-wl-d="${escapeHtml(x.id)}" value="${escapeHtml(x.desc)}" maxlength="200" placeholder="Keterangan" aria-label="Keterangan"></td>` +
-      `<td><input type="text" class="wl-pic" data-wl-p="${escapeHtml(x.id)}" value="${escapeHtml(x.pic)}" maxlength="40" placeholder="PIC" aria-label="PIC ${escapeHtml(x.name)}"></td>` +
+    return `<tr><td><span class="wl-nmt">${escapeHtml(x.name)}</span></td>` +
+      `<td><select class="wl-pic" data-wl-p="${escapeHtml(x.id)}" aria-label="PIC ${escapeHtml(x.name)}">${wlPicOpts(p, x.pic)}</select></td>` +
       `<td class="n"><select class="sel ${st[2]}" data-wl-s="${escapeHtml(x.id)}" aria-label="Status ${escapeHtml(x.name)}">${WL_ST.map(s => `<option value="${s[0]}"${s[0] === x.st ? ' selected' : ''}>${s[1]}</option>`).join('')}</select></td>` +
       `<td><div class="wl-mb">${bar(x.pr)}<input type="number" min="0" max="100" step="5" data-wl-pr="${escapeHtml(x.id)}" value="${x.pr}" aria-label="Progress ${escapeHtml(x.name)}">%</div></td>` +
       `<td class="n"><input type="date" class="wl-dt" data-wl-t="${escapeHtml(x.id)}" value="${escapeHtml(x.tg)}" aria-label="Target ${escapeHtml(x.name)}"></td>` +
       `<td><input type="text" class="wl-rm" data-wl-r="${escapeHtml(x.id)}" value="${escapeHtml(x.rm)}" maxlength="300" placeholder="Remark" aria-label="Remark ${escapeHtml(x.name)}"></td>` +
-      `<td class="n"><button type="button" class="wl-x" data-wl-del="${escapeHtml(x.id)}" title="Hapus workstream" aria-label="Hapus ${escapeHtml(x.name)}">&times;</button></td></tr>`;
+      `<td class="n"><button type="button" class="wl-x" data-wl-del="${escapeHtml(x.id)}" title="Hapus activity" aria-label="Hapus ${escapeHtml(x.name)}">&times;</button></td></tr>`;
   }).join('');
-  const empty = ws.length ? '' : '<tr><td colspan="7" style="color:#8a95a1;text-align:center;padding:16px">Belum ada workstream. Klik + Tambah workstream.</td></tr>';
-  return `<div class="wlp" id="wlp"><div class="wl-kp"><div class="wl-gt"><small>Total workstream</small><b>${ws.length}</b></div><div><small>Done</small><b>${c.dn}</b></div><div><small>In Progress</small><b>${c.ip}</b></div><div><small>Not Started</small><b>${c.ns}</b></div></div>` +
-    `<div class="wl-pg"><div><small>Progress keseluruhan (rata-rata ${ws.length} workstream)</small><div class="wl-tr"><i style="width:${pct}%"></i></div></div><div><b>${pct}%</b></div></div>` +
-    `<h4>Workstream</h4><div class="wl-tw"><table><colgroup><col style="width:22%"><col style="width:10%"><col style="width:16%"><col style="width:17%"><col style="width:16%"><col style="width:15%"><col style="width:4%"></colgroup><thead><tr><th>Workstream</th><th>PIC</th><th class="n">Status</th><th>Progress</th><th class="n">Target</th><th>Remark</th><th></th></tr></thead><tbody>${rows}${empty}</tbody>` +
+  const empty = ws.length ? '' : '<tr><td colspan="7" style="color:#8a95a1;text-align:center;padding:16px">Belum ada activity. Klik + Tambah activity.</td></tr>';
+  return `<div class="wlp" id="wlp"><div class="wl-kp"><div class="wl-gt"><small>Total Activity</small><b>${ws.length}</b></div><div><small>Done</small><b>${c.dn}</b></div><div><small>In Progress</small><b>${c.ip}</b></div><div><small>Not Started</small><b>${c.ns}</b></div></div>` +
+    `<div class="wl-pg"><div><small>Progress keseluruhan (rata-rata ${ws.length} activity)</small><div class="wl-tr"><i style="width:${pct}%"></i></div></div><div><b>${pct}%</b></div></div>` +
+    `<h4>Activity</h4><div class="wl-tw"><table><colgroup><col style="width:22%"><col style="width:10%"><col style="width:16%"><col style="width:17%"><col style="width:16%"><col style="width:15%"><col style="width:4%"></colgroup><thead><tr><th>Activity</th><th>PIC</th><th class="n">Status</th><th>Progress</th><th class="n">Target</th><th>Remark</th><th></th></tr></thead><tbody>${rows}${empty}</tbody>` +
     `<tfoot><tr><td>Total</td><td></td><td class="n">${c.dn} / ${ws.length} done</td><td><div class="wl-mb">${bar(pct)}<b style="min-width:42px">${pct}%</b></div></td><td></td><td></td><td></td></tr></tfoot></table></div>` +
-    `<button type="button" class="wl-add" data-wl-act="add">+ Tambah workstream</button><div class="wl-ft">Nama dan keterangan workstream bisa diubah langsung. Tombol &times; menghapus baris.</div></div>`;
+    `<button type="button" class="wl-add" data-wl-act="add">+ Tambah activity</button><div class="wl-ft">Tombol + Tambah activity menambah baris baru, tombol &times; menghapus baris.</div></div>`;
 }
 function wlBuild(){
   const t0 = Date.now();
@@ -15743,8 +15744,24 @@ async function prjAutoSeedWl(){
     await prjStore.save();
     if(prjStore.isFailed()) return;
     await store.set(WL_FLAG, new Date().toISOString());
-    showToast('Project WIM Lane 2 Pavement Repair ditambahkan otomatis (6 workstream).', 'success');
+    showToast('Project WIM Lane 2 Pavement Repair ditambahkan otomatis (6 activity).', 'success');
   }catch(err){ console.error('Auto-seed WIM Lane 2 gagal', err); }
+}
+let wlPicPending = null;
+function wlPicOpts(p, cur){
+  const names = [];
+  tlPicManager.getList().concat(p.wl.ws.map(x => x.pic)).concat([cur]).forEach(n => { if(n && !names.includes(n)) names.push(n); });
+  return '<option value="">Pilih PIC</option>' + names.map(n => `<option value="${escapeHtml(n)}"${n === cur ? ' selected' : ''}>${escapeHtml(n)}</option>`).join('') + '<option value="__add">+ Add new name...</option>';
+}
+/* dipanggil dari tlOnPicModalClosed: nama baru dari modal Kelola Daftar PIC langsung dipilih untuk activity */
+function wlOnPicClosed(){
+  const pd = wlPicPending; if(!pd) return;
+  wlPicPending = null;
+  const p = prjById(pd.pid); if(!p || !p.wl) return;
+  const x = p.wl.ws.find(y => y.id === pd.aid);
+  const added = tlPicManager.getList().filter(n => !pd.snap.includes(n));
+  if(x && added.length){ x.pic = added[added.length - 1]; wlSyncStatus(p); p.progress = wlTotal(p); prjFlush(p); }
+  setTimeout(() => prjRenderMain(), 0);
 }
 (function wlBind(){
   const box = document.getElementById('pjMain');
@@ -15765,11 +15782,11 @@ async function prjAutoSeedWl(){
     const del = e.target.closest('[data-wl-del]');
     if(del){
       const x = find(p, del.dataset.wlDel);
-      if(x && confirm('Hapus workstream ' + x.name + '?')){ p.wl.ws = p.wl.ws.filter(y => y !== x); commit(p); }
+      if(x && confirm('Hapus activity ' + x.name + '?')){ p.wl.ws = p.wl.ws.filter(y => y !== x); commit(p); }
       return;
     }
     const a = e.target.closest('[data-wl-act="add"]');
-    if(a){ p.wl.ws.push(wlNew('Workstream baru', '', '', p.wl.ws.length)); commit(p); }
+    if(a){ const nm = (prompt('Nama activity baru:', '') || '').trim().slice(0, 80); if(!nm) return; p.wl.ws.push(wlNew(nm, '', '', p.wl.ws.length)); commit(p); }
   });
   box.addEventListener('change', e => {
     const t = e.target, d = t.dataset || {};
@@ -15778,7 +15795,15 @@ async function prjAutoSeedWl(){
     let x;
     if(d.wlN !== undefined && (x = find(p, d.wlN))){ x.name = String(t.value || '').trim().slice(0, 80) || x.name; }
     else if(d.wlD !== undefined && (x = find(p, d.wlD))){ x.desc = String(t.value || '').trim().slice(0, 200); }
-    else if(d.wlP !== undefined && (x = find(p, d.wlP))){ x.pic = String(t.value || '').trim().slice(0, 40); }
+    else if(d.wlP !== undefined && (x = find(p, d.wlP))){
+      if(t.value === '__add'){
+        t.value = x.pic;
+        wlPicPending = { pid: p.id, aid: x.id, snap: tlPicManager.getList().slice() };
+        const mb = document.getElementById('tlPicManageBtn'); if(mb) mb.click();
+        return;
+      }
+      x.pic = String(t.value || '').trim().slice(0, 40);
+    }
     else if(d.wlR !== undefined && (x = find(p, d.wlR))){ x.rm = String(t.value || '').trim().slice(0, 300); }
     else if(d.wlT !== undefined && (x = find(p, d.wlT))){ x.tg = /^\d{4}-\d{2}-\d{2}$/.test(t.value) ? t.value : ''; }
     else if(d.wlPr !== undefined && (x = find(p, d.wlPr))){ x.pr = wlPr(t.value); x.st = wlStOf(x.pr); }
@@ -16080,7 +16105,7 @@ function pjxHtml(p, rows){
     ${pjxEntripPending(p) ? `<div class="pjx-upd"><i class="ti ti-calendar-plus" aria-hidden="true"></i><div><b>Aktivitas baru tersedia untuk ${escapeHtml(p.name)}</b><span>Entrip, 16 Des 2026 (1 hari). Data yang sudah ada tidak diubah.</span></div><button type="button" class="btn" data-px-act="entrip">Terapkan update</button><button type="button" class="btn btn-ghost" data-px-act="entriplater">Nanti</button></div>` : ''}
     ${pjxLidarPending(p) ? `<div class="pjx-upd"><i class="ti ti-map-pin" aria-hidden="true"></i><div><b>Update Survey Plan BIB 2026 tersedia untuk ${escapeHtml(p.name)}</b><span>${PJX_LIDAR.ms.length} aktivitas tanpa tanggal, catatan lingkup akuisisi, dan peta 57 GCP dengan status merah, orange, hijau di atas citra Google Earth. Status awal: 4 GCP (KM 24 dan KM 18) sudah dibuat. Data yang sudah ada tidak diubah.</span></div><button type="button" class="btn" data-px-act="lidar">Terapkan update</button><button type="button" class="btn btn-ghost" data-px-act="lidarlater">Nanti</button></div>` : ''}
     <div class="pjx-hd"><div><h4>${escapeHtml(p.name)} ${prjPill(s0.st)}</h4>
-      <p>${p.wl ? 'Perbaikan pavement WIM Lane 2 per workstream: ' + wlSub(p) + '. Progres ' + prog + '%.' : p.ev ? 'Tambahan unit EV tahun 2027 per mitra, per kuartal, dan merk unit: ' + evSub(p) + '. Progres ' + prog + '%.' : p.af ? 'Pengecekan ulang ' + AF_DEV.length + ' perangkat: ' + afSub(p) + '. Progres ' + prog + '%.' : `${s.d} dari ${s.n} aktivitas selesai, ${s.o} terlambat, ${s.n2} berjalan. Progres ${prog}%, target hari ini ${ex}%.`}</p></div>
+      <p>${p.wl ? 'Perbaikan pavement WIM Lane 2 per activity: ' + wlSub(p) + '. Progres ' + prog + '%.' : p.ev ? 'Tambahan unit EV tahun 2027 per mitra, per kuartal, dan merk unit: ' + evSub(p) + '. Progres ' + prog + '%.' : p.af ? 'Pengecekan ulang ' + AF_DEV.length + ' perangkat: ' + afSub(p) + '. Progres ' + prog + '%.' : `${s.d} dari ${s.n} aktivitas selesai, ${s.o} terlambat, ${s.n2} berjalan. Progres ${prog}%, target hari ini ${ex}%.`}</p></div>
       <div class="pjx-tools"><button type="button" class="btn btn-ghost" data-px-act="undo" title="Undo last change" ${PJX.hist.length ? '' : 'disabled'}>Undo</button><button type="button" class="btn btn-ghost" data-px-act="redo" title="Redo last undone change" ${PJX.fut.length ? '' : 'disabled'}>Redo</button><button type="button" class="btn btn-ghost" data-px-act="shiftm" title="Move all unfinished activities 1 day earlier">All -1 day</button><button type="button" class="btn btn-ghost" data-px-act="shiftp" title="Move all unfinished activities 1 day later">All +1 day</button><span class="pjx-zs" role="group" aria-label="Zoom timeline">${[['fit', 'Fit'], ['q', 'Quarter'], ['m', 'Month'], ['w', 'Week']].map(z => `<button type="button" data-px-zoom="${z[0]}" class="${PJX.zoom === z[0] ? 'on' : ''}" aria-pressed="${PJX.zoom === z[0]}" title="Zoom: ${z[1]}">${z[1]}</button>`).join('')}</span><button type="button" class="btn btn-ghost pjx-tdy" data-px-act="today" title="Scroll to today"><i class="ti ti-target-arrow" aria-hidden="true"></i> Today</button></div></div>
     ${s.n ? `<div class="pjx-seg" aria-label="Status per aktivitas">${seg}</div>` : ''}
     ${pjxKpiHtml(p)}
