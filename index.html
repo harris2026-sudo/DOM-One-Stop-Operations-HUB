@@ -16494,7 +16494,7 @@ var OP=D.routes.map(function(r,ri){return (ri===7||ri===8)?LP[ri-7]:rtLight(rtSm
 var rtS=D.routes.map(function(r,ri){var P=OP[ri];return (ri===7||ri===8)?rtSmooth(P):rtSmooth(rtLight(P))});
 ['rcase','route','flow'].forEach(function(c){rtS.forEach(function(s,ri){el('path',{d:s.d,'class':c,'data-r':ri},$('#gRt'))})});
 /* v156: Median Barrier (pembatas beton tipis) memisahkan dua jalur di loop CP 8 / CP 9, ditandai dua panah Start dan End */
-(function(){var A=rtS[7]&&rtS[7].poly,B=rtS[8]&&rtS[8].poly;if(!A||!B)return;var gr=$('#gRt'),S=[1490,301],E=[1647,265],C=[1575,360];
+function barDraw(A,B){if(!A||!B)return;var old=$('#gBar');if(old)old.remove();var gr=$('#gRt'),S=[1490,301],E=[1647,265],C=[1575,360];
  function ni(P,x,y){var b=0,bd=1e9;for(var i=0;i<P.length;i++){var d=Math.hypot(P[i][0]-x,P[i][1]-y);if(d<bd){bd=d;b=i}}return b}
  var i0=ni(B,S[0],S[1]),i1=ni(B,E[0],E[1]);if(i0>i1){var t=i0;i0=i1;i1=t}
  var M=[];for(var i=i0;i<=i1;i++){var p=B[i],q=A[ni(A,p[0],p[1])];M.push([(p[0]+q[0])/2,(p[1]+q[1])/2])}
@@ -16505,7 +16505,9 @@ var rtS=D.routes.map(function(r,ri){var P=OP[ri];return (ri===7||ri===8)?rtSmoot
    hd='M'+tx+' '+ty+'L'+(tx+ux*8+nx*4.6)+' '+(ty+uy*8+ny*4.6)+'L'+(tx+ux*8-nx*4.6)+' '+(ty+uy*8-ny*4.6)+'Z';
   el('path',{d:'M'+fx+' '+fy+'L'+(tx+ux*6)+' '+(ty+uy*6),'class':'mba c'},g);el('path',{d:hd,'class':'mba c h'},g);el('path',{d:'M'+fx+' '+fy+'L'+(tx+ux*6)+' '+(ty+uy*6),'class':'mba'},g);el('path',{d:hd,'class':'mba h'},g);
   var lb=el('g',{transform:'translate('+(p[0]+ux*40)+' '+(p[1]+uy*40)+')','class':'mbl'},g);el('rect',{x:-17,y:-5.2,width:34,height:10.4,rx:5.2},lb);el('text',{y:.4},lb).textContent=txt}
- /* START/END + panah merah disembunyikan (v148) */})();
+ /* START/END + panah merah disembunyikan (v148) */
+ var fh=gr.querySelector('polygon.rhead');if(fh)gr.insertBefore(g,fh)}
+barDraw(rtS[7]&&rtS[7].poly,rtS[8]&&rtS[8].poly);
 
 D.heads.forEach(function(h){var gr=$('#gRt'),sd=[Math.hypot(h[1][0]-h[2][0],h[1][1]-h[2][1]),Math.hypot(h[0][0]-h[2][0],h[0][1]-h[2][1]),Math.hypot(h[0][0]-h[1][0],h[0][1]-h[1][1])],
  base=Math.min.apply(0,sd),ai=sd.indexOf(base),ap=h[ai],b1=h[(ai+1)%3],b2=h[(ai+2)%3],bm=[(b1[0]+b2[0])/2,(b1[1]+b2[1])/2],dx=ap[0]-bm[0],dy=ap[1]-bm[1],len=Math.hypot(dx,dy)||1,
@@ -16529,78 +16531,6 @@ Object.keys(ARW).forEach(function(id){var g=el('g',{'class':'arw'},$('#gRd')),p=
 window.addEventListener('pointermove',function(e){if(!arwDrag||e.pointerId!==arwDrag.pid)return;var r=vp.getBoundingClientRect(),u=cam.w/r.width,d=arwDrag,dx=(e.clientX-d.x)*u,dy=(e.clientY-d.y)*u,o=ARW[d.id];function c(p){return [clamp(p[0]+dx,0,W),clamp(p[1]+dy,0,H)]}if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>2)d.on=true;if(d.part!=='b')o.a=c(d.a);if(d.part!=='a')o.b=c(d.b);arwDraw(d.id)});
 window.addEventListener('pointerup',function(e){if(!arwDrag||e.pointerId!==arwDrag.pid)return;var d=arwDrag;arwDrag=null;if(d.on)arwSave(d.id)});
 window.addEventListener('pointercancel',function(e){if(!arwDrag||e.pointerId!==arwDrag.pid)return;var d=arwDrag;arwDrag=null;ARW[d.id].a=d.a;ARW[d.id].b=d.b;arwDraw(d.id)});
-
-/* v165: garis kuning loop CP 8 / CP 9 (route 7 dan 8) bisa diedit di mode edit: belokkan lewat titik, panjang/pendek lewat titik merah ujung, geser kepala panah. Disimpan lewat store. */
-var RTE_PFX='synova:route:v1:',RTE_IDS=[7,8],RTE={},rteHs={},rteDrag=null,rteReady=false,rteG=null,rteGc=null,rteGh=null,rteBtn=null,rteK=1;
-(function(){
- var st=document.createElement('style');st.textContent='.rteh{fill:#fff;stroke:#111;stroke-width:2.2;opacity:0;cursor:grab;pointer-events:all;vector-effect:non-scaling-stroke}.rtehn.hov .rteh{opacity:.55}.rteh:hover{opacity:1}.rtee{fill:#ff2424;stroke:#fff;stroke-width:2.6;cursor:grab;pointer-events:all;vector-effect:non-scaling-stroke}.rtehit{fill:none;stroke:transparent;stroke-width:12;vector-effect:non-scaling-stroke;stroke-linecap:round;pointer-events:none}.rteg.on .rtehit{pointer-events:stroke}.rteb{position:absolute;left:12px;bottom:44px;z-index:6;border:1px solid #c9ced8;background:#fff;color:#0e1420;font:600 12px/1 system-ui,sans-serif;padding:8px 11px;border-radius:9px;box-shadow:0 1px 4px rgba(0,0,0,.18);cursor:pointer;display:none}.rteb:hover{background:#f3f5f9}';
- root.appendChild(st);
- rteG=el('g',{id:'gRte'},svg);rteGc=el('g',{id:'gRteC'},svg);rteGh=el('g',{id:'gRteH'},svg);
- RTE_IDS.forEach(function(ri){
-  var rs=rtS[ri];if(!rs)return;
-  var c=RTE[ri]={ctrl:null,def:null,hb:[],poly:rs.poly,cum:null,L:0,g:null,hit:null,hs:[],d:rs.d};
-  rteCum(c);rteHs[ri]=[];
-  svg.querySelectorAll('polygon.rhead[data-r="'+ri+'"]').forEach(function(hd,k){var pts=hd.getAttribute('points').trim().split(/\s+/).map(function(z){var q=z.split(',');return [+q[0],+q[1]]}),
-   sd=[Math.hypot(pts[1][0]-pts[2][0],pts[1][1]-pts[2][1]),Math.hypot(pts[0][0]-pts[2][0],pts[0][1]-pts[2][1]),Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1])],
-   base=Math.min.apply(0,sd),ai=sd.indexOf(base),ap=pts[ai],b1=pts[(ai+1)%3],b2=pts[(ai+2)%3],bm=[(b1[0]+b2[0])/2,(b1[1]+b2[1])/2],len=Math.hypot(ap[0]-bm[0],ap[1]-bm[1]),
-   cx=(pts[0][0]+pts[1][0]+pts[2][0])/3,cy=(pts[0][1]+pts[1][1]+pts[2][1])/3,bi=0,bd=1e9;
-   c.poly.forEach(function(q,i){var d=Math.hypot(q[0]-cx,q[1]-cy);if(d<bd){bd=d;bi=i}});
-   var s0=c.cum[bi],a0=s0<=c.L-s0?'s':'e';
-   rteHs[ri].push({el:hd,base:base,len:len,orig:hd.getAttribute('points'),a:a0,d:a0==='s'?s0:c.L-s0});c.hb.push(null);
-   rteGh.appendChild(hd);hd.addEventListener('pointerdown',function(e){rteDown(ri,'h',k,e)})});
-  c.g=el('g',{'class':'rteg'},rteG);c.hn=el('g',{'class':'rtehn'},rteGc);c.hit=el('path',{'class':'rtehit',d:rs.d},c.g);
-  c.hit.addEventListener('dblclick',function(e){rteAdd(ri,e)});
-  c.hit.addEventListener('pointerenter',function(){clearTimeout(c.ht);c.hn.classList.add('hov')});c.hit.addEventListener('pointerleave',function(){c.ht=setTimeout(function(){c.hn.classList.remove('hov')},350)});c.hn.addEventListener('pointerenter',function(){clearTimeout(c.ht)});c.hn.addEventListener('pointerleave',function(){c.hn.classList.remove('hov')})});
- rteBtn=document.createElement('button');rteBtn.type='button';rteBtn.className='rteb';rteBtn.textContent='Reset garis CP 8 / CP 9';vp.appendChild(rteBtn);
- rteBtn.addEventListener('pointerdown',function(e){e.stopPropagation()});rteBtn.addEventListener('dblclick',function(e){e.stopPropagation()});
- rteBtn.addEventListener('click',function(e){e.stopPropagation();RTE_IDS.forEach(function(ri){var c=RTE[ri];if(c&&rteDirty(ri)){c.ctrl=null;c.hb=c.hb.map(function(){return null});rteBuild(ri);rteDraw(ri);writes++;Promise.resolve(store.delete(RTE_PFX+ri)).catch(function(err){console.error('Gagal reset garis',ri,err)})}});message('<b>CP 8 / CP 9 route reset to its original shape.</b>')});
- rteReady=true;
-})();
-function rteDirty(ri){var c=RTE[ri];return !!(c&&(c.ctrl||c.hb.some(function(x){return x})))}
-function rteCum(c){var cum=[0];for(var k=1;k<c.poly.length;k++)cum.push(cum[k-1]+Math.hypot(c.poly[k][0]-c.poly[k-1][0],c.poly[k][1]-c.poly[k-1][1]));c.cum=cum;c.L=cum[cum.length-1]}
-function rteDef(ri){var c=RTE[ri];if(c.def)return c.def;var P=rtS[ri].poly,o=[P[0]],acc=0;for(var i=1;i<P.length-1;i++){acc+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);if(acc>=30){o.push(P[i]);acc=0}}
- if(o.length>1&&Math.hypot(P[P.length-1][0]-o[o.length-1][0],P[P.length-1][1]-o[o.length-1][1])<14)o.pop();o.push(P[P.length-1]);c.def=o.map(function(p){return [+p[0].toFixed(1),+p[1].toFixed(1)]});return c.def}
-function rtePts(ri){var c=RTE[ri];return c.ctrl||rteDef(ri)}
-function rteXY(e){var r=vp.getBoundingClientRect(),k=cam.w/r.width;return [clamp(cam.x+(e.clientX-r.left)*k,0,W),clamp(cam.y+(e.clientY-r.top)*k,0,H)]}
-function rteBuild(ri){var c=RTE[ri];if(!c||!c.g)return;if(!c.hn)return;c.hs.forEach(function(h){if(h.parentNode)h.parentNode.removeChild(h)});c.hs=[];c.hit.setAttribute('d',c.d);var P=rtePts(ri);
- P.forEach(function(p,i){var end=(i===0||i===P.length-1),h=el('circle',{'class':end?'rtee':'rteh',cx:p[0],cy:p[1],r:7},c.hn);
-  h.addEventListener('pointerdown',function(e){rteDown(ri,'p',i,e)});
-  if(!end)h.addEventListener('dblclick',function(e){e.stopPropagation();e.preventDefault();if(!edit)return;if(typeof canEdit==='function'&&!canEdit())return;var Q=rtePts(ri);if(Q.length<=3)return;var n=Q.map(function(z){return z.slice()});n.splice(i,1);c.ctrl=n;rteBuild(ri);rteDraw(ri);rteSave(ri)});
-  c.hs.push(h)});rteSize()}
-function rtePos(ri,i){var P=rtePts(ri),n=P.length,p=P[i];if(i!==0&&i!==n-1)return p;var q=i===0?P[1]:P[n-2],dx=p[0]-q[0],dy=p[1]-q[1],l=Math.hypot(dx,dy)||1,o=(ri===7?24:44)/rteK;return [p[0]+dx/l*o,p[1]+dy/l*o]}
-function rteSize(){if(!rteReady)return;var r=vp.getBoundingClientRect();if(!r.width)return;var k=r.width/cam.w;rteK=k;RTE_IDS.forEach(function(ri){var c=RTE[ri];if(!c)return;c.hs.forEach(function(h,i){h.setAttribute('r',(h.getAttribute('class')==='rtee'?7.5:6.5)/k);var q=rtePos(ri,i);h.setAttribute('cx',q[0]);h.setAttribute('cy',q[1])})})}
-function rteHeadDraw(ri){var c=RTE[ri];(rteHs[ri]||[]).forEach(function(g,k){var hd=g.el,hb=c.hb[k];
- if(!c.ctrl&&!hb){hd.setAttribute('points',g.orig);return}
- var q=hb||{a:g.a,d:g.d},sv=clamp(q.a==='s'?q.d:c.L-q.d,0,c.L),P=c.poly,cum=c.cum,i=1;while(i<P.length-1&&cum[i]<sv)i++;
- var a=P[Math.max(0,i-1)],b=P[i],seg=cum[i]-cum[i-1]||1,t=clamp((sv-cum[i-1])/seg,0,1),px=a[0]+(b[0]-a[0])*t,py=a[1]+(b[1]-a[1])*t,
- j0=Math.max(0,i-3),j1=Math.min(P.length-1,i+3),tx=P[j1][0]-P[j0][0],ty=P[j1][1]-P[j0][1],tl=Math.hypot(tx,ty)||1;tx/=tl;ty/=tl;var nx=-ty,ny=tx,len=g.len,base=g.base;
- hd.setAttribute('points',[[px+tx*len*.5,py+ty*len*.5],[px-tx*len*.5+nx*base/2,py-ty*len*.5+ny*base/2],[px-tx*len*.5-nx*base/2,py-ty*len*.5-ny*base/2]].map(function(z){return z[0].toFixed(1)+','+z[1].toFixed(1)}).join(' '))})}
-function rteDraw(ri){var c=RTE[ri],rs=rtS[ri];if(!c||!rs)return;var d,poly;
- if(c.ctrl){var o=rtSmooth(c.ctrl.map(function(p){return [p[0],p[1],14]}));d=o.d;poly=o.poly}else{d=rs.d;poly=rs.poly}
- c.poly=poly;c.d=d;rteCum(c);svg.querySelectorAll('#gRt path[data-r="'+ri+'"]').forEach(function(e){e.setAttribute('d',d)});c.hit.setAttribute('d',d);
- c.hs.forEach(function(h,i){var q=rtePos(ri,i);h.setAttribute('cx',q[0]);h.setAttribute('cy',q[1])});rteHeadDraw(ri)}
-function rteSync(){if(!rteReady)return;var v=rtVis(),on=!!(edit&&layers.rt);
- RTE_IDS.forEach(function(ri){var c=RTE[ri];if(!c||!c.g)return;var vis=on&&v[ri];if(vis&&!c.hs.length)rteBuild(ri);c.g.style.display=vis?'':'none';c.hn.style.display=vis?'':'none';c.g.setAttribute('class','rteg'+(vis?' on':''));(rteHs[ri]||[]).forEach(function(g){g.el.style.display=(layers.rt&&v[ri])?'':'none'});
-  (rteHs[ri]||[]).forEach(function(g){g.el.style.pointerEvents=vis?'all':'';g.el.style.cursor=vis?'grab':''})});
- rteBtn.style.display=(on&&(v[7]||v[8]))?'block':'none';rteSize()}
-function rteDown(ri,part,idx,e){if(!edit||e.button>0)return;if(typeof canEdit==='function'&&!canEdit())return;e.stopPropagation();e.preventDefault();var c=RTE[ri];
- var pp=part==='p'?rtePts(ri)[idx]:null;rteDrag={ri:ri,part:part,idx:idx,pid:e.pointerId,x:e.clientX,y:e.clientY,q0:rteXY(e),sp:pp?pp.slice():null,on:false,ctrl:c.ctrl?c.ctrl.map(function(p){return p.slice()}):null,hb:c.hb.map(function(x){return x?{a:x.a,d:x.d}:null})}}
-function rteAdd(ri,e){e.stopPropagation();e.preventDefault();if(!edit)return;if(typeof canEdit==='function'&&!canEdit())return;var c=RTE[ri],q=rteXY(e),P=rtePts(ri),bj=0,bd=1e9,bp=null;
- for(var j=0;j<P.length-1;j++){var a=P[j],b=P[j+1],dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy||1,t=clamp(((q[0]-a[0])*dx+(q[1]-a[1])*dy)/l2,0,1),px=a[0]+dx*t,py=a[1]+dy*t,d=Math.hypot(q[0]-px,q[1]-py);if(d<bd){bd=d;bj=j;bp=[+px.toFixed(1),+py.toFixed(1)]}}
- if(!bp)return;var n=P.map(function(z){return z.slice()});n.splice(bj+1,0,bp);c.ctrl=n;rteBuild(ri);rteDraw(ri);rteSave(ri)}
-function rteSave(ri){var c=RTE[ri];if(!c)return;writes++;
- var job=rteDirty(ri)?store.set(RTE_PFX+ri,JSON.stringify({c:c.ctrl,h:c.hb.map(function(x){return x?[x.a,+x.d.toFixed(1)]:null}),t:Date.now(),by:tlAuthorName()})):store.delete(RTE_PFX+ri);
- Promise.resolve(job).catch(function(err){console.error('Gagal menyimpan garis',ri,err);message('<b>Route line could not be saved.</b> Check your connection and try again.')})}
-window.addEventListener('pointermove',function(e){var d=rteDrag;if(!d||e.pointerId!==d.pid)return;var c=RTE[d.ri];if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>2)d.on=true;if(!d.on)return;var q=rteXY(e);
- if(d.part==='p'){if(!c.ctrl)c.ctrl=rteDef(d.ri).map(function(p){return p.slice()});c.ctrl[d.idx]=[+clamp(d.sp[0]+q[0]-d.q0[0],0,W).toFixed(1),+clamp(d.sp[1]+q[1]-d.q0[1],0,H).toFixed(1)];rteDraw(d.ri)}
- else{var P=c.poly,bi=0,bd=1e9;for(var i=0;i<P.length;i++){var dd=Math.hypot(P[i][0]-q[0],P[i][1]-q[1]);if(dd<bd){bd=dd;bi=i}}var s=c.cum[bi],a=s<=c.L-s?'s':'e';c.hb[d.idx]={a:a,d:a==='s'?s:c.L-s};rteHeadDraw(d.ri)}});
-window.addEventListener('pointerup',function(e){var d=rteDrag;if(!d||e.pointerId!==d.pid)return;rteDrag=null;if(d.on)rteSave(d.ri)});
-window.addEventListener('pointercancel',function(e){var d=rteDrag;if(!d||e.pointerId!==d.pid)return;rteDrag=null;var c=RTE[d.ri];c.ctrl=d.ctrl;c.hb=d.hb;rteBuild(d.ri);rteDraw(d.ri)});
-function rteLoad(rows){(rows||[]).forEach(function(r){var k=String(r.key||''),ri=+k.slice(RTE_PFX.length);if(k.indexOf(RTE_PFX)!==0||RTE_IDS.indexOf(ri)<0||!RTE[ri]||(rteDrag&&rteDrag.ri===ri))return;
- try{var v=JSON.parse(r.value),c=RTE[ri],okc=v&&Array.isArray(v.c)&&v.c.length>=2&&v.c.length<=200&&v.c.every(function(p){return p&&isFinite(+p[0]+ +p[1])});
-  c.ctrl=okc?v.c.map(function(p){return [clamp(+p[0],0,W),clamp(+p[1],0,H)]}):null;
-  c.hb=c.hb.map(function(x,i){var h=v&&Array.isArray(v.h)?v.h[i]:null;return h&&(h[0]==='s'||h[0]==='e')&&isFinite(+h[1])?{a:h[0],d:Math.max(0,+h[1])}:null});
-  if(!rteDirty(ri))return;rteBuild(ri);rteDraw(ri)}catch(e){}})}
 (function(){var g=$('#gRd');
  [].forEach(function(b){el('rect',{x:-4.7,y:-1.7,width:9.4,height:3.4,rx:.6,fill:'#c9cbce',stroke:'#e5242a','stroke-width':.9,transform:'translate('+b[0]+' '+b[1]+') rotate('+b[2]+')','data-barrier':1},g)});
  })();
@@ -16609,6 +16539,94 @@ var pinEl={},pinScale={},pinX={};
 /* info tambahan per RFID Reader, tampil hanya saat pin diklik */
 var tipSel=null,INFO={'R-20':'Reposition: pole moved closer to the truck position at CP 4','R-21':'Arm extension: add an arm so the RFID Reader reaches closer to the truck while dumping at CP 5','R-22':'New Install: new pole + RFID Reader IN for CP 8','R-23':'Reposition: pole moved to the upper bend, between concrete barriers'};
 function pinTip(id){showTip(pinEl[id],'<b>RFID Reader '+id+'</b> · '+stn(id,rst[id])+'<br>'+(view==='new'?(INFO[id]||catOf[id].n):'Installed position')+(dirMode?'<br><b>Direction: '+DLAB[dirOf(id)||'']+'</b> · click to switch':''))}
+
+/* v167: Edit Truck Route (uji coba CP 8 / CP 9 = route 7 dan 8). Mode sendiri dengan tombol di dalam peta: tarik garis = belok, titik merah = panjang/pendek, kepala panah = geser. Disimpan lewat store. */
+var RTE_PFX='synova:route:v1:',RTE_IDS=[7,8],RTE={},rteOn=false,rteDrag=null,rteHist=[],rteK=1,rteG=null,rteUi=null,rteEnds=[];
+function rteCum(P){var c=[0];for(var k=1;k<P.length;k++)c.push(c[k-1]+Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]));return c}
+function rteAt(P,cum,v){var n=P.length;v=clamp(v,0,cum[n-1]);var i=1;while(i<n-1&&cum[i]<v)i++;var t=(v-cum[i-1])/((cum[i]-cum[i-1])||1),a=P[i-1],b=P[i];return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}
+function rteRe(P){var cum=rteCum(P),L=cum[cum.length-1],n=clamp(Math.round(L/16),3,190),o=[];for(var i=0;i<=n;i++){var q=rteAt(P,cum,L*i/n);o.push([+q[0].toFixed(1),+q[1].toFixed(1)])}return o}
+/* titik terdekat pada garis: s = jarak dari awal garis. Bila dari diisi, pencarian hanya di sekitar posisi terakhir supaya tidak melompat ke sisi loop yang lain */
+function rteNear(P,cum,q,dari){var best=null;for(var i=1;i<P.length;i++){if(dari!=null&&(cum[i]<dari-45||cum[i-1]>dari+45))continue;var a=P[i-1],b=P[i],dx=b[0]-a[0],dy=b[1]-a[1],t=clamp(((q[0]-a[0])*dx+(q[1]-a[1])*dy)/((dx*dx+dy*dy)||1),0,1),d=Math.hypot(q[0]-a[0]-dx*t,q[1]-a[1]-dy*t);if(!best||d<best.d)best={d:d,s:cum[i-1]+(cum[i]-cum[i-1])*t}}return best}
+function rteTrack(P,cum,q,v){for(var k=0;k<40;k++){var r=rteNear(P,cum,q,v);if(!r||Math.abs(r.s-v)<.5)return r||{s:v,d:0};v=r.s}return rteNear(P,cum,q,v)}
+function rteXY(e){var r=vp.getBoundingClientRect(),k=cam.w/r.width;return [cam.x+(e.clientX-r.left)*k,cam.y+(e.clientY-r.top)*k]}
+function rteDirty(ri){var c=RTE[ri];return !!(c.ctrl||c.hb.some(Boolean))}
+function rteSnap(){var o={};RTE_IDS.forEach(function(ri){o[ri]=JSON.stringify({c:RTE[ri].ctrl,h:RTE[ri].hb})});return o}
+function rteRestore(o){RTE_IDS.forEach(function(ri){if(o[ri]===JSON.stringify({c:RTE[ri].ctrl,h:RTE[ri].hb}))return;var v=JSON.parse(o[ri]);RTE[ri].ctrl=v.c;RTE[ri].hb=v.h;rteDraw(ri);rteSave(ri)});rteSync()}
+function rteHead(ri){var c=RTE[ri];c.heads.forEach(function(g,k){var hb=c.hb[k];
+ var q=hb||[g.a,g.d],v=q[0]==='s'?q[1]:c.L-q[1],p=rteAt(c.poly,c.cum,v),a=rteAt(c.poly,c.cum,v-9),b=rteAt(c.poly,c.cum,v+9),tx=b[0]-a[0],ty=b[1]-a[1],tl=Math.hypot(tx,ty)||1;tx=tx/tl*g.dir;ty=ty/tl*g.dir;
+ g.p=p;
+ if(!c.ctrl&&!hb)g.el.setAttribute('points',g.orig);
+ else g.el.setAttribute('points',[[p[0]+tx*g.len*.5,p[1]+ty*g.len*.5],[p[0]-tx*g.len*.5-ty*g.base/2,p[1]-ty*g.len*.5+tx*g.base/2],[p[0]-tx*g.len*.5+ty*g.base/2,p[1]-ty*g.len*.5-tx*g.base/2]].map(function(z){return z[0].toFixed(1)+','+z[1].toFixed(1)}).join(' '));
+ g.hit.setAttribute('cx',p[0]);g.hit.setAttribute('cy',p[1])})}
+function rteDraw(ri){var c=RTE[ri],o=c.ctrl?rtSmooth(c.ctrl):rtS[ri];c.poly=o.poly;c.cum=rteCum(o.poly);c.L=c.cum[c.cum.length-1];
+ svg.querySelectorAll('#gRt path[data-r="'+ri+'"]').forEach(function(e){e.setAttribute('d',o.d)});c.glow.setAttribute('d',o.d);c.hit.setAttribute('d',o.d);rteHead(ri);
+ if(RTE[7]&&RTE[8]&&RTE[7].poly&&RTE[8].poly){barDraw(RTE[7].poly,RTE[8].poly);rteEndPos()}}
+/* pegangan ujung: diletakkan sedikit di luar ujung garis supaya tidak menutupi kepala panah. Bila awal kedua jalur sama, cukup satu pegangan */
+function rteTwin(){var a=RTE[7].poly[0],b=RTE[8].poly[0];return Math.hypot(a[0]-b[0],a[1]-b[1])<8}
+function rteEndPos(){var tw=rteTwin();rteEnds.forEach(function(h){var c=RTE[h.ri];h.pad=0;c.heads.forEach(function(g){var e0=h.end?c.poly[c.poly.length-1]:c.poly[0];if(g.p&&Math.hypot(g.p[0]-e0[0],g.p[1]-e0[1])<g.len*1.5)h.pad=g.len*.7});var u=0,v=h.end?c.L:0,p=rteAt(c.poly,c.cum,v),q=rteAt(c.poly,c.cum,h.end?v-14:14),dx=p[0]-q[0],dy=p[1]-q[1],l=Math.hypot(dx,dy)||1,o=(24+Math.max(17,h.pad*rteK))/rteK,x=p[0]+dx/l*o,y=p[1]+dy/l*o;
+ h.g.style.display=(!h.end&&h.ri===8&&tw)?'none':'';
+ h.ln.setAttribute('x1',p[0]);h.ln.setAttribute('y1',p[1]);h.ln.setAttribute('x2',x);h.ln.setAttribute('y2',y);[h.c,h.h].forEach(function(e,i){e.setAttribute('cx',x);e.setAttribute('cy',y);e.setAttribute('r',(i?15:9)/rteK)})})}
+function rteSize(){if(!rteG)return;var r=vp.getBoundingClientRect();if(!r.width)return;rteK=r.width/cam.w;RTE_IDS.forEach(function(ri){RTE[ri].heads.forEach(function(g){g.hit.setAttribute('r',Math.max(14/rteK,g.len*.7))})});rteEndPos()}
+function rteSave(ri){var c=RTE[ri];writes++;var v=rteDirty(ri)?JSON.stringify({c:c.ctrl,h:c.hb,t:Date.now(),by:tlAuthorName()}):null;c.busy=(c.busy||0)+1;
+ c.q=(c.q||Promise.resolve()).then(function(){return v?store.set(RTE_PFX+ri,v):store.delete(RTE_PFX+ri)}).catch(function(err){console.error('Gagal menyimpan rute',ri,err);message('<b>Truck route could not be saved.</b> Check your connection, then move the line again.')}).then(function(){c.busy--})}
+function rteLoad(rows){if(rteOn||rteDrag)return;var seen={};(rows||[]).forEach(function(r){var k=String(r.key||'');if(k.indexOf(RTE_PFX)===0)seen[k.slice(RTE_PFX.length)]=r.value});
+ RTE_IDS.forEach(function(ri){var c=RTE[ri],v=null;if(c.busy)return;try{v=JSON.parse(seen[ri]||'null')}catch(e){}
+  var ok=v&&Array.isArray(v.c)&&v.c.length>=3&&v.c.length<=200&&v.c.every(function(p){return Array.isArray(p)&&isFinite(p[0])&&isFinite(p[1])});
+  c.ctrl=ok?v.c.map(function(p){return [clamp(+p[0],0,W),clamp(+p[1],0,H)]}):null;
+  c.hb=c.heads.map(function(g,i){var h=v&&Array.isArray(v.h)?v.h[i]:null;return h&&(h[0]==='s'||h[0]==='e')&&isFinite(h[1])?[h[0],Math.max(0,+h[1])]:null});rteDraw(ri)})}
+function rteSet(on){if(on===rteOn)return;
+ if(on){if(!ready){showToast('Waiting for server data. Try again in a moment.','info');return}
+  if(tourOn)tourStop();edit=false;dirMode=false;layers.rt=1;rtSel['CP 8']=rtSel['CP 9']=true;rtOpen=false;rteHist=[];$('#hintz').style.display='none'}
+ else if(rteDrag)rteCancel();
+ rteOn=on;hideTip();render();apply();
+ if(on){var xs=[];RTE_IDS.forEach(function(ri){xs=xs.concat(RTE[ri].poly)});zoomTo(xs,420)}}
+function rteSync(){if(!rteG)return;var show=rteOn&&layers.rt;if(rteOn&&!layers.rt){rteOn=false}
+ rteG.style.display=show?'':'none';$('#app').classList.toggle('rting',!!show);
+ rteUi.hidden=!layers.rt||tourOn;rteUi.classList.toggle('on',!!show);
+ rteUi.querySelector('[data-rte=undo]').disabled=!rteHist.length;rteUi.querySelector('[data-rte=reset]').disabled=!RTE_IDS.some(rteDirty)}
+function rteDown(part,ri,k,e){if(!rteOn||e.button>0||rteDrag)return;e.stopPropagation();e.preventDefault();var q=rteXY(e),d={part:part,pid:e.pointerId,q0:q,x:e.clientX,y:e.clientY,on:false,snap:rteSnap(),it:[]};
+ function item(r,v){var c=RTE[r];return {ri:r,P:rteRe(c.poly),s:v}}
+ if(part==='line'){var bst=null;RTE_IDS.forEach(function(r){var n=rteNear(RTE[r].poly,RTE[r].cum,q);if(!bst||n.d<bst.d)bst={ri:r,s:n.s,d:n.d}});
+  d.it.push(item(bst.ri,bst.s));var g0=rteAt(RTE[bst.ri].poly,RTE[bst.ri].cum,bst.s),o=bst.ri===7?8:7,n2=rteNear(RTE[o].poly,RTE[o].cum,g0);if(n2.d<6)d.it.push(item(o,n2.s))}
+ else if(part==='end'){d.end=k;d.it.push(item(ri,k?RTE[ri].L:0));if(!k&&rteTwin())d.it.push(item(ri===7?8:7,0))}
+ else{d.k=k;d.ri=ri;var g=RTE[ri].heads[k];d.p0=g.p;d.s=RTE[ri].hb[k]?(RTE[ri].hb[k][0]==='s'?RTE[ri].hb[k][1]:RTE[ri].L-RTE[ri].hb[k][1]):(g.a==='s'?g.d:RTE[ri].L-g.d)}
+ d.it.forEach(function(t){t.cum=rteCum(t.P);t.L=t.cum[t.cum.length-1];t.s0=t.s=clamp(t.s,0,t.L);t.e0=t.P[t.P.length-1]});
+ rteDrag=d;$('#app').classList.add('rtgrab')}
+function rteMove(e){var d=rteDrag;if(!d||e.pointerId!==d.pid)return;if(!d.on&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<3)return;d.on=true;var q=rteXY(e),dx=q[0]-d.q0[0],dy=q[1]-d.q0[1];
+ if(d.part==='head'){var c=RTE[d.ri],r=rteTrack(c.poly,c.cum,[d.p0[0]+dx,d.p0[1]+dy],d.s);d.s=r.s;c.hb[d.k]=r.s<=c.L/2?['s',+r.s.toFixed(1)]:['e',+(c.L-r.s).toFixed(1)];rteHead(d.ri);return}
+ d.it.forEach(function(t){var c=RTE[t.ri];
+  if(d.part==='line'){var R=clamp(45+Math.hypot(dx,dy)*1.3,55,170);
+   c.ctrl=rteRe(t.P.map(function(p,i){var a=Math.abs(t.cum[i]-t.s0),w=a>=R?0:.5*(1+Math.cos(Math.PI*a/R));return [clamp(p[0]+dx*w,0,W),clamp(p[1]+dy*w,0,H)]}))}
+  else{var p0=d.end?t.e0:t.P[0],z=[clamp(p0[0]+dx,0,W),clamp(p0[1]+dy,0,H)],n=rteTrack(t.P,t.cum,z,t.s);t.s=d.end?Math.max(60,n.s):Math.min(t.L-60,n.s);
+   var cut=rteAt(t.P,t.cum,t.s),keep=t.P.filter(function(p,i){return d.end?t.cum[i]<t.s-4:t.cum[i]>t.s+4}),far=Math.hypot(z[0]-cut[0],z[1]-cut[1])>12&&t.s===n.s;
+   c.ctrl=rteRe(d.end?keep.concat([cut],far?[z]:[]):(far?[z]:[]).concat([cut],keep))}
+  rteDraw(t.ri)})}
+function rteUp(e){var d=rteDrag;if(!d||e.pointerId!==d.pid)return;rteDrag=null;$('#app').classList.remove('rtgrab');if(!d.on)return;rteHist.push(d.snap);if(rteHist.length>40)rteHist.shift();(d.part==='head'?[d.ri]:d.it.map(function(t){return t.ri})).forEach(rteSave);rteSync()}
+function rteCancel(){var d=rteDrag;if(!d)return;rteDrag=null;$('#app').classList.remove('rtgrab');RTE_IDS.forEach(function(ri){var v=JSON.parse(d.snap[ri]);RTE[ri].ctrl=v.c;RTE[ri].hb=v.h;rteDraw(ri)})}
+(function(){
+ var st=document.createElement('style');st.textContent='#gRte .g{fill:none;stroke:#fff;stroke-opacity:.38;stroke-width:15;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}#gRte .l{fill:none;stroke:transparent;stroke-width:24;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:stroke;cursor:grab}#gRte .a{fill:transparent;stroke:#fff;stroke-width:2;stroke-dasharray:4 3;vector-effect:non-scaling-stroke;pointer-events:all;cursor:grab}#gRte .a:hover{fill:#ffffff40;stroke-dasharray:none}#gRte line{stroke:#ff2424;stroke-width:2;stroke-dasharray:3 3;vector-effect:non-scaling-stroke;pointer-events:none}#gRte .e{fill:#ff2424;stroke:#fff;stroke-width:3;vector-effect:non-scaling-stroke;pointer-events:none}#gRte .eh{fill:transparent;pointer-events:all;cursor:grab}.rtgrab,.rtgrab #gRte *{cursor:grabbing!important}.rting #gR,.rting #gCp,.rting #gRd,.rting #gGh{opacity:.55}.rting #gR *,.rting #gCp *{pointer-events:none!important}'
+ +'#rteu{position:absolute;left:10px;bottom:46px;z-index:7;color:#10131a}#rteu[hidden]{display:none}#rteu button{font:700 12.5px/1 inherit;font-family:inherit;border:1px solid #10131a;border-radius:8px;padding:9px 12px;background:#fff;color:#10131a;cursor:pointer}#rteu button:focus-visible{outline:3px solid #2f6690;outline-offset:2px}#rteu button:disabled{opacity:.4;cursor:not-allowed}#rteu .go{background:#ffee00;box-shadow:0 4px 14px #0007}#rteu .pn{display:none;width:268px;background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 8px 24px #0008}#rteu.on .go{display:none}#rteu.on .pn{display:block}#rteu b{font-size:13.5px}#rteu ul{list-style:none;margin:8px 0 11px;padding:0;font-size:12.5px;line-height:1.35}#rteu li{display:flex;gap:9px;align-items:center;padding:3px 0}#rteu li i{flex:none;width:20px;height:12px;display:grid;place-items:center}#rteu .y{height:5px;background:#ffee00;border:1px solid #10131a;border-radius:3px;width:20px}#rteu .r{width:11px;height:11px;border-radius:50%;background:#ff2424;box-shadow:0 0 0 1px #10131a}#rteu .t{border-left:7px solid transparent;border-right:7px solid transparent;border-top:12px solid #d9c300}#rteu .bt{display:flex;gap:6px}#rteu .bt .pri{margin-left:auto;background:#10131a;color:#fff}';
+ root.appendChild(st);
+ rteG=el('g',{id:'gRte',style:'display:none'},svg);
+ var gl=el('g',{},rteG),li=el('g',{},rteG),ar=el('g',{},rteG),en=el('g',{},rteG);
+ RTE_IDS.forEach(function(ri){var c=RTE[ri]={ctrl:null,hb:[],heads:[],poly:null};c.glow=el('path',{'class':'g'},gl);c.hit=el('path',{'class':'l'},li);c.hit.addEventListener('pointerdown',function(e){rteDown('line',ri,0,e)});
+  var P=rtS[ri].poly,cum=rteCum(P),L=cum[cum.length-1];
+  svg.querySelectorAll('#gRt polygon.rhead[data-r="'+ri+'"]').forEach(function(hd,k){var t=hd.getAttribute('points').trim().split(/\s+/).map(function(z){return z.split(',').map(Number)}),A=t[0],m=[(t[1][0]+t[2][0])/2,(t[1][1]+t[2][1])/2],n=rteNear(P,cum,[(A[0]+m[0])/2,(A[1]+m[1])/2]),a=rteAt(P,cum,n.s-9),b=rteAt(P,cum,n.s+9),
+   g={el:hd,orig:hd.getAttribute('points'),len:Math.hypot(A[0]-m[0],A[1]-m[1]),base:Math.hypot(t[1][0]-t[2][0],t[1][1]-t[2][1]),dir:((A[0]-m[0])*(b[0]-a[0])+(A[1]-m[1])*(b[1]-a[1]))<0?-1:1,a:n.s<=L/2?'s':'e'};g.d=g.a==='s'?n.s:L-n.s;
+   g.hit=el('circle',{'class':'a',r:12},ar);g.hit.addEventListener('pointerdown',function(e){rteDown('head',ri,k,e)});c.heads.push(g);c.hb.push(null)});
+  [0,1].forEach(function(z){var g=el('g',{},en),h={ri:ri,end:z,g:g,ln:el('line',{},g),c:el('circle',{'class':'e'},g),h:el('circle',{'class':'eh'},g)};h.h.addEventListener('pointerdown',function(e){rteDown('end',ri,z,e)});rteEnds.push(h)})});
+ RTE_IDS.forEach(rteDraw);
+ rteUi=document.createElement('div');rteUi.id='rteu';
+ rteUi.innerHTML='<button type="button" class="go" data-rte="on">✎ Edit Truck Route · CP 8 / CP 9</button><div class="pn" role="group" aria-label="Edit Truck Route"><b>Edit Truck Route · CP 8 / CP 9</b><ul><li><i><span class="y"></span></i>Drag the yellow line to bend it</li><li><i><span class="r"></span></i>Drag a red dot to lengthen or shorten</li><li><i><span class="t"></span></i>Drag an arrowhead to slide it</li></ul><div class="bt"><button type="button" data-rte="undo">Undo</button><button type="button" data-rte="reset">Reset</button><button type="button" class="pri" data-rte="off">Done</button></div></div>';
+ vp.appendChild(rteUi);
+ ['pointerdown','mousedown','dblclick','wheel'].forEach(function(n){rteUi.addEventListener(n,function(e){e.stopPropagation()})});
+ rteUi.addEventListener('click',function(e){e.stopPropagation();var b=e.target.closest('[data-rte]');if(!b||b.disabled)return;var a=b.dataset.rte;
+  if(a==='on'||a==='off')rteSet(a==='on');
+  else if(a==='undo'&&rteHist.length)rteRestore(rteHist.pop());
+  else if(a==='reset'){rteHist.push(rteSnap());rteRestore({7:JSON.stringify({c:null,h:RTE[7].heads.map(function(){return null})}),8:JSON.stringify({c:null,h:RTE[8].heads.map(function(){return null})})})}});
+ window.addEventListener('pointermove',rteMove);window.addEventListener('pointerup',rteUp);window.addEventListener('pointercancel',function(e){if(rteDrag&&e.pointerId===rteDrag.pid)rteCancel()});
+ window.addEventListener('keydown',function(e){if(e.key==='Escape'&&rteOn){if(rteDrag)rteCancel();else rteSet(false)}});
+})();
 /* pos = yang tampil (termasuk draf), saved = yang ada di server, orig = posisi PPT. */
 var orig={},base={},pos={},saved={},posMeta={},hist=[],edit=false,drag=null,saving=false;
 /* v144: arah RFID Reader. IN hijau, OUT merah, belum diatur abu-abu. Disimpan di server per reader. */
@@ -16703,7 +16721,7 @@ var lastTap=null;
 function toggleEdit(){
  if(!edit){if(view!=='new'){showToast('Turn on layer 04 Plan Relocation RFID Reader to move icons.','info');return}
   if(!ready){showToast('Waiting for server data. Try again in a moment.','info');return}
-  if(saving)return;edit=true;layers.pl=1;layers.r=1;layers.cp=1;$('#hintz').style.display='none'}
+  if(saving)return;rteOn=false;edit=true;layers.pl=1;layers.r=1;layers.cp=1;$('#hintz').style.display='none'}
  else edit=false;
  hideTip();render();apply()}
 function tap(id,single){if(moved)return;var t=Date.now();
@@ -16937,7 +16955,7 @@ root.addEventListener('click',function(e){var b=e.target.closest('button');if(!b
   else if(x.ed==='reset')moveMany(MIDS.filter(isMoved),function(i){return base[i].slice()});
   else if(x.ed==='one'&&sel&&isMoved(sel))moveMany([sel],function(i){return base[i].slice()});
   render();apply()}
- else if(b.id==='dm'){dirMode=!dirMode;if(dirMode){layers.r=1;$('#hintz').style.display='none'}render();apply()}
+ else if(b.id==='dm'){dirMode=!dirMode;if(dirMode){rteOn=false;layers.r=1;$('#hintz').style.display='none'}render();apply()}
   else if(b.id==='mv'){edit=!edit;if(edit){layers.pl=1;layers.r=1;layers.cp=1;$('#hintz').style.display='none'}render();apply()}});
 root.addEventListener('keydown',function(e){var t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA')||e.ctrlKey||e.metaKey||e.altKey||edit)return;var k=e.key;
  if(k>='1'&&k<='7'){setCat(CAT[+k-1]);e.preventDefault()}
@@ -16959,12 +16977,12 @@ function load(force){
  if(!force&&ready&&Date.now()-loadedAt<15000)return Promise.resolve();
  if(!ready)message('Loading RFID Reader status and positions from the server…',true);
  var seq=writes;
- loading=Promise.all([store.listValues(SYN_RFID_PREFIX),store.listValues(SYN_POS_PREFIX),store.listValues(NOTE_PFX).catch(function(){return []}),store.listValues(DIR_PFX).catch(function(){return []}),store.listValues(ARW_PFX).catch(function(){return []}),store.listValues(RTE_PFX).catch(function(){return []})]).then(function(res){
+ loading=Promise.all([store.listValues(SYN_RFID_PREFIX),store.listValues(SYN_POS_PREFIX),store.listValues(NOTE_PFX).catch(function(){return []}),store.listValues(DIR_PFX).catch(function(){return []}),store.listValues(ARW_PFX).catch(function(){return []}),store.listValues(RTE_PFX).catch(function(){return null})]).then(function(res){
   if(seq!==writes)return;
   var rows=res[0];takeServer(readPos(res[1]),MIDS);
   (res[3]||[]).forEach(function(r){var k=String(r.key||''),id=k.slice(DIR_PFX.length);if(k.indexOf(DIR_PFX)!==0||IDS.indexOf(id)<0||busyDir[id])return;try{var v=JSON.parse(r.value);if(v&&(v.d==='IN'||v.d==='OUT'||v.d==='BOTH'||v.d===''))rdir[id]=v.d}catch(e){}});
+  if(res[5])rteLoad(res[5]);
   (res[4]||[]).forEach(function(r){var k=String(r.key||''),id=k.slice(ARW_PFX.length);if(k.indexOf(ARW_PFX)!==0||!ARW[id]||(arwDrag&&arwDrag.id===id))return;try{var v=JSON.parse(r.value);if(v&&v.a&&v.b&&isFinite(+v.a[0]+ +v.a[1]+ +v.b[0]+ +v.b[1])){ARW[id].a=[clamp(+v.a[0],0,W),clamp(+v.a[1],0,H)];ARW[id].b=[clamp(+v.b[0],0,W),clamp(+v.b[1],0,H)];arwDraw(id)}}catch(e){}});
-  rteLoad(res[5]);
    if(!noteEdit&&!noteSaving){var nt=NOTE_DEF.slice(),last=0;(res[2]||[]).forEach(function(r){var k=String(r.key||''),i=+k.slice(NOTE_PFX.length);if(k.indexOf(NOTE_PFX)!==0||!(i>=0&&i<CAT.length))return;try{var v=JSON.parse(r.value);if(v&&typeof v.t==='string'&&v.t.trim()&&OLD_NOTE.indexOf(v.t)<0){nt[i]=v.t.slice(0,300);if(v.ts>last){last=v.ts;noteMeta=who({t:v.ts,by:v.by})}}}catch(err){}});noteTxt=nt}
   var ns={},nm={},has={};IDS.forEach(function(i){ns[i]=0});
   (rows||[]).forEach(function(r){var key=String(r.key||''),id=key.slice(SYN_RFID_PREFIX.length);
