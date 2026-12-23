@@ -6344,8 +6344,9 @@ function howTable(secTitle, groups, firstCol, emptyMsg, wide){
 /* Word tidak memakai font cadangan untuk emoji pada font Arial Narrow, jadi ikon status diberi font emoji sendiri */
 function howEmo(t){
   return t.replace(/^(\u2705|\u23F3)/, function(m){
-    var F = "'Segoe UI Emoji','Segoe UI Symbol'";
-    return '<span style="font-family:' + F + ';mso-ascii-font-family:\'Segoe UI Emoji\';mso-hansi-font-family:\'Segoe UI Emoji\';mso-fareast-font-family:\'Segoe UI Emoji\';mso-bidi-font-family:\'Segoe UI Emoji\';">' + m + '</span>';
+    /* Word sering menampilkan ikon sebagai glyph hitam-putih, jadi diberi warna lewat CSS: hijau = selesai, oranye = belum */
+    var C = (m === '\u2705') ? '#16A34A' : '#F59E0B';
+    return '<span style="font-family:\'Segoe UI Emoji\',\'Segoe UI Symbol\';mso-ascii-font-family:\'Segoe UI Emoji\';mso-hansi-font-family:\'Segoe UI Emoji\';mso-fareast-font-family:\'Segoe UI Emoji\';mso-bidi-font-family:\'Segoe UI Emoji\';color:' + C + ';mso-themecolor:none;' + (m === '\u2705' ? 'font-weight:bold;font-size:11.5pt;' : '') + '">' + m + '</span>';
   });
 }
 function hoBuildWord(mode){
