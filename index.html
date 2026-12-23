@@ -6334,12 +6334,19 @@ function howTable(secTitle, groups, firstCol, emptyMsg, wide){
       const fol = r.bullets ? hoFollowHtml(r) : r.follow.map(f => '<div>' + escapeHtml(typeof f === 'string' ? f : (f.h || f.b)) + '</div>').join('');
       h += '<tr style="page-break-inside:avoid;page-break-after:avoid;">' + howCell(howK((idx + 1) + '.'), LT, 'text-align:center;') + howCell(howK('<b>' + escapeHtml(r.title) + '</b>'), LT, '') + howCell(howK(''), LT, '') + howCell(howK(''), LT, '') + '</tr>';
       h += '<tr style="page-break-inside:avoid;">' + howCell('', WH, '')
-         + howCell(r.details.map(d => '<div>● ' + escapeHtml(d) + '</div>').join(''), WH, '')
+         + howCell(r.details.map(d => '<div>● ' + howEmo(escapeHtml(d)) + '</div>').join(''), WH, '')
          + howCell(fol, WH, 'text-align:' + (r.bullets ? 'left' : 'justify') + ';')
          + howCell(escapeHtml(r.status), WH, 'text-align:center;') + '</tr>';
     });
   });
   return h + '</table><p style="margin:0;font-size:6pt;">&nbsp;</p>';
+}
+/* Word tidak memakai font cadangan untuk emoji pada font Arial Narrow, jadi ikon status diberi font emoji sendiri */
+function howEmo(t){
+  return t.replace(/^(\u2705|\u23F3)/, function(m){
+    var F = "'Segoe UI Emoji','Segoe UI Symbol'";
+    return '<span style="font-family:' + F + ';mso-ascii-font-family:\'Segoe UI Emoji\';mso-hansi-font-family:\'Segoe UI Emoji\';mso-fareast-font-family:\'Segoe UI Emoji\';mso-bidi-font-family:\'Segoe UI Emoji\';">' + m + '</span>';
+  });
 }
 function hoBuildWord(mode){
   const isP = mode === 'project';
