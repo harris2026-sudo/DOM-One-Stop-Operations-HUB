@@ -398,6 +398,38 @@
 .oi-ft{display:flex;gap:8px;margin-top:14px;align-items:center;}
 .oi-ft .oi-sp{flex:1;}
 .oi-del{color:var(--red-fg);}
+.oi-vw{display:inline-flex;border:1px solid var(--border);border-radius:9px;padding:2px;background:#fff;}
+.oi-vw button{display:inline-flex;align-items:center;gap:5px;border:0;background:none;border-radius:7px;padding:5px 11px;font:500 12.5px var(--font-body);color:var(--text-secondary);cursor:pointer;}
+.oi-vw button[aria-pressed=true]{background:var(--navy);color:#fff;}
+.oi-vw button:focus-visible,.oi-tr:focus-visible,.oi-tb th button:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+.oi-tw{margin:0 20px;border:1px solid var(--border);border-radius:12px;background:#fff;overflow:auto;}
+.oi-tb{width:100%;border-collapse:collapse;font-size:12.5px;min-width:980px;}
+.oi-tb th{position:sticky;top:0;background:var(--surface-alt,#f4f6f8);text-align:left;font-weight:600;font-size:11.5px;color:var(--text-secondary);padding:9px 10px;border-bottom:1px solid var(--border);white-space:nowrap;z-index:1;}
+.oi-tb th button{border:0;background:none;font:inherit;color:inherit;cursor:pointer;padding:0;display:inline-flex;gap:4px;align-items:center;}
+.oi-tb th button[aria-sort]::after{content:"▾";font-size:10px;opacity:.35;}
+.oi-tb th button[aria-sort=ascending]::after{content:"▴";opacity:1;}
+.oi-tb th button[aria-sort=descending]::after{content:"▾";opacity:1;}
+.oi-tb td{padding:10px;border-bottom:1px solid var(--border);vertical-align:top;}
+.oi-tr{cursor:pointer;transition:background .12s;}
+.oi-tr:hover{background:var(--blue-bg);}
+.oi-tr:last-child td{border-bottom:0;}
+.oi-tr.cl td{color:var(--text-secondary);}
+.oi-tr.hi td:first-child{box-shadow:inset 3px 0 0 var(--red-fg);}
+.oi-id{font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--navy);white-space:nowrap;}
+.oi-ti{font-weight:600;color:var(--text);line-height:1.35;}
+.oi-tr.cl .oi-ti{text-decoration:line-through;text-decoration-color:var(--border);}
+.oi-sub{font-size:11.5px;color:var(--text-secondary);margin-top:3px;}
+.oi-pr{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:5px;white-space:nowrap;}
+.oi-pr.h{background:var(--red-bg);color:var(--red-fg);}.oi-pr.m{background:var(--yellow-bg);color:var(--yellow-fg);}.oi-pr.l{background:var(--green-bg);color:var(--green-fg);}
+.oi-sb{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:500;}
+.oi-sb::before{content:"";width:8px;height:8px;border-radius:50%;}
+.oi-sb.s0::before{background:var(--red-fg);}.oi-sb.s1::before{background:var(--accent);}.oi-sb.s2::before{background:var(--yellow-fg);}.oi-sb.s3::before{background:var(--green-fg);}
+.oi-dt{white-space:nowrap;}
+.oi-dt.od{color:var(--red-fg);font-weight:600;}
+.oi-nx{max-width:240px;line-height:1.35;}
+.oi-tb .oi-np{white-space:nowrap;}
+.oi-te{padding:28px;text-align:center;color:var(--text-secondary);}
+@media(max-width:560px){.oi-tw{margin:0 12px;}}
 @media(max-width:1000px){.oi-bd{grid-template-columns:repeat(2,minmax(0,1fr));}.oi-sum{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:560px){.oi-bd{grid-template-columns:1fr;}.oi-fg{grid-template-columns:1fr;}.oi-bar,.oi-sum,.oi-fl,.oi-bd{padding-left:12px;padding-right:12px;}}
 .oi-av{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font:600 9.5px var(--font-body);border:1.5px solid #fff;margin-left:-6px;flex:none;}
@@ -21668,6 +21700,34 @@ const OI_SYS = ['WIM', 'AEBS', 'FAMOUS', 'RFID', 'Synova', 'Other'];
 const OI_PRI_EN = { h: 'High', m: 'Medium', l: 'Low' };
 let oiData = null, oiFail = false, oiTimer = null, oiHist = [], oiEdit = null, oiDrag = null, oiClosedAll = false;
 let oiF = { sys: 'all', pic: 'all', pri: 'all', q: '' }, oiPicPend = null, oiWhyId = null;
+/* v170: tampilan Board / Table. Pilihan disimpan per pengguna lewat store (bukan localStorage). */
+let oiView = 'board', oiViewLoaded = false, oiSort = { k: 'st', d: 1 };
+function oiViewKey(){ return 'dso:openissue:view:' + (String(oiMe() || '').trim().replace(/[^A-Za-z0-9_-]+/g, '_') || 'shared'); }
+async function oiViewLoad(){ if(oiViewLoaded) return; oiViewLoaded = true; try{ const r = await store.get(oiViewKey(), true); if(r && (r.value === 'table' || r.value === 'board')) oiView = r.value; }catch(e){ if(!(e && e.message === 'not found')) console.error('Open Issue: gagal memuat pilihan tampilan', e); } }
+function oiViewSet(v){ if(v === oiView) return; oiView = v; oiBoard(); oiRenderVw(); Promise.resolve().then(() => store.set(oiViewKey(), v, true)).catch(e => console.error('Open Issue: gagal menyimpan pilihan tampilan', e)); }
+function oiRenderVw(){ document.querySelectorAll('#view-openissue [data-oiview]').forEach(b => b.setAttribute('aria-pressed', b.dataset.oiview === oiView)); }
+function oiSplit(t){ const m = String(t || '').match(/^\s*(#?[A-Z]{2,5}-\d+)\s*[·:\-–]?\s*(.*)$/); return m ? { id: m[1].replace(/^#?/, '#'), t: m[2] || m[1] } : { id: '', t: String(t || '') }; }
+function oiTable(vis){
+  if(!vis.length) return '<div class="oi-tw"><div class="oi-te">No issues match the current filter.</div></div>';
+  const pr = { h: 0, m: 1, l: 2 }, k = oiSort.k, d = oiSort.d;
+  const val = x => k === 'id' ? oiSplit(x.t).id : k === 'pri' ? pr[x.pri] : k === 'due' ? (x.tgt || '9999') : k === 'age' ? oiAge(x) : k === 'rep' ? (x.rep || '') : k === 'pic' ? x.pics.join(',').toLowerCase() : x.st * 10 + pr[x.pri];
+  const rows = vis.slice().sort((a, b) => { const A = val(a), B = val(b); return (A < B ? -1 : A > B ? 1 : (oiAge(b) - oiAge(a))) * (A === B ? 1 : d); });
+  const th = (key, lab) => `<th scope="col"><button type="button" data-oisort="${key}" aria-sort="${oiSort.k === key ? (d > 0 ? 'ascending' : 'descending') : 'none'}">${lab}</button></th>`;
+  const tr = x => {
+    const sp = oiSplit(x.t), od = x.st < 3 && x.tgt && oiDiff(oiToday(), x.tgt) > 0, a = oiAge(x);
+    return `<tr class="oi-tr${x.pri === 'h' && x.st < 3 ? ' hi' : ''}${x.st === 3 ? ' cl' : ''}" data-oid="${x.id}" tabindex="0" aria-label="Open details: ${escapeHtml(x.t || 'untitled')}">
+      <td class="oi-id">${escapeHtml(sp.id || '—')}</td>
+      <td><div class="oi-ti">${escapeHtml(sp.t || '(untitled)')}</div><div class="oi-sub"><span class="oi-sy">${escapeHtml(x.sys || '-')}</span>${escapeHtml(x.lok)}</div></td>
+      <td><span class="oi-pr ${x.pri}">${OI_PRI_EN[x.pri] || '-'}</span></td>
+      <td>${x.pics.length ? x.pics.map(escapeHtml).join(', ') : '<span class="oi-np">No PIC</span>'}</td>
+      <td class="oi-dt">${oiFmt(x.rep)}</td>
+      <td class="oi-dt${od ? ' od' : ''}">${x.tgt ? oiFmt(x.tgt) + (od ? ' · overdue' : '') : 'TBD'}</td>
+      <td><span class="oi-ag ${oiAgeCls(x)}">${a} d</span></td>
+      <td class="oi-nx">${x.st === 2 && x.why ? 'Waiting for: ' + escapeHtml(x.why) : escapeHtml(x.na || '—')}</td>
+      <td><span class="oi-sb s${x.st}">${OI_COLS[x.st]}</span></td></tr>`;
+  };
+  return `<div class="oi-tw"><table class="oi-tb"><thead><tr>${th('id', 'ID')}<th scope="col">Issue</th>${th('pri', 'Priority')}${th('pic', 'PIC')}${th('rep', 'Reported')}${th('due', 'Due date')}${th('age', 'Age')}<th scope="col">Next action</th>${th('st', 'Status')}</tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div>`;
+}
 const OI_AV = [['--blue-bg', '--navy'], ['--green-bg', '--green-fg'], ['--yellow-bg', '--yellow-fg'], ['--red-bg', '--red-fg']];
 
 function oiToday(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -21764,7 +21824,7 @@ function oiBoard(){
       (col.length ? col.slice(0, lim).map(oiCard).join('') : '<div class="oi-em">Empty. Drag a card here.</div>') +
       (col.length > 8 && i === 3 ? `<button type="button" class="oi-mr" data-oiact="closedall">${oiClosedAll ? 'Show less' : 'Show all (' + col.length + ')'}</button>` : '') + '</div>';
   });
-  host.innerHTML = `<div class="oi-sum">${mc('Total active', act.length, '')}${mc('High priority', hi, hi ? 'r' : '')}${mc('No PIC', nop, nop ? 'y' : '')}${mc('Closed', vis.length - act.length, 'g')}</div>${load}${fl}<div class="oi-bd">${cols}</div>`;
+  host.innerHTML = `<div class="oi-sum">${mc('Total active', act.length, '')}${mc('High priority', hi, hi ? 'r' : '')}${mc('No PIC', nop, nop ? 'y' : '')}${mc('Closed', vis.length - act.length, 'g')}</div>${load}${fl}${oiView === 'table' ? oiTable(vis) : `<div class="oi-bd">${cols}</div>`}`;
   const ub = document.getElementById('oiUndo'); if(ub) ub.disabled = !oiHist.length;
   if(!all.length) host.insertAdjacentHTML('beforeend', '<div class="oi-em" style="padding:10px 20px">No issues yet. Click "Add issue" to get started.</div>');
 }
@@ -21777,6 +21837,7 @@ function oiRender(){
       <input type="search" class="oi-in oi-q" id="oiQ" placeholder="Search issues" aria-label="Search issues" value="${escapeHtml(oiF.q)}">
       <select class="oi-in" id="oiPri" aria-label="Filter by priority"><option value="all">All priorities</option>${Object.keys(OI_PRI_EN).map(k => `<option value="${k}" ${oiF.pri === k ? 'selected' : ''}>${OI_PRI_EN[k]}</option>`).join('')}</select>
       <span class="oi-sp"></span>
+      <span class="oi-vw" role="group" aria-label="View"><button type="button" data-oiview="board" aria-pressed="${oiView === 'board'}"><i class="ti ti-layout-kanban"></i>Board</button><button type="button" data-oiview="table" aria-pressed="${oiView === 'table'}"><i class="ti ti-table"></i>Table</button></span>
       <button type="button" class="oi-btn" id="oiUndo" data-oiact="undo" title="Undo last change"><i class="ti ti-arrow-back-up"></i>Undo</button>
       <button type="button" class="oi-btn" data-oiact="xls"><i class="ti ti-file-spreadsheet"></i>Export Excel</button>
     </div>
@@ -21845,8 +21906,44 @@ async function oiXls(){
     sapDownload(new Blob(['﻿' + csv], { type: 'text/csv' }), name.replace('.xlsx', '.csv'));
   }
 }
+
+/* v170: Issue Register dari BAST OA Maintenance WIM BIB Month 24 (November 2026), dimasukkan sekali ke Open Issue.
+   Flag di store mencegah impor ulang; issue yang judulnya sudah memuat nomor INC yang sama dilewati. */
+const OI_BAST_FLAG = 'dso:oi-seed-bast-nov26';
+const OI_BAST = [{"inc": "INC-20775", "t": "Transaksi unit miss asosiasi gandar pada Lane 1 Low Speed", "lok": "Lane 1 Low Speed", "pri": "l", "rep": "2025-05-25", "tgt": "", "rca": "Masih belum diketahui untuk RCA incident ini. Selanjutnya akan dilakukan beberapa tindakan perbaikan sesuai dengan diskusi dan arahan dari Tim HO.", "wa": ["Sudah melakukan pengukuran resistansi pada kabel per loadcell", "Sudah dilakukan percobaan pergantian kabel grounding", "26/08/2025 Sudah dilakukan percobaan pergantian kabel WIM", "Sudah dilakukan percobaan pergantian WIM4CPU", "Sudah dilakukan pergantian junction box", "Merubah pemasangan posisi junction box sampai mendapatkan pembacaan jitter 2-3 yang sebelumnya sekitar 20-40", "Sudah dilakukan pembersihan loadcell", "Sudah dilakukan pemberian grease pada adjuster frame LS", "20/08/2025 Sudah dilakukan pemasangan milimeter wave pada gantry WIM tetapi belum diaktifkan", "26/12/2025 Sudah dilakukan pergantian frame low speed dengan frame pabrikan dari VGT"], "res": "Akan dilakukan diskusi kembali", "tl": "-", "rm": "Pengambilan data akan dilakukan dibantu dengan tim HO karena tim site sedang perbaikan issue yang High Risk", "na": "Diskusi kembali dengan tim HO"}, {"inc": "INC-20837", "t": "Tonase anomaly akibat pembacaan strip tidak sesuai di Lane 1", "lok": "Lane 1", "pri": "h", "rep": "2026-07-07", "tgt": "2026-09-15", "rca": "- Strip terbaca di semua scale tetapi yang paling banyak di 5,6,7,8\n- System baru sekarang tidak memakai algoritma wimlogix yang mana apabila ada kondisi tersebut wim logix akan mengakumulasi nilai yang tidak sesuai itu tanpa mengurangi yang strip lain", "wa": ["Kondisi logic memakai rulebase baru yang apabila ada kondisi strip yang tidak terinjak sempurna pembaginya mengambil dari nilai yang terinjak sempurna saja", "Sudah dilakukan pengukuran surface menggunakan jidar yang mengacu pada strip 7 yang paling turun", "Kondisi pending masih terjadi meskipun memakai rulebase baru karena triger pending diakibatkan ketika unit melintas tidak terinjak sempurna meskipun perhitungannya sudah berubah"], "res": "- Akan didiskusikan kembali apakah triger Pending dari strip tidak terinjak sempurna dijadikan actual\n- Akan dianalisa kembali pada bacaan yang masih pending", "tl": "Logic sistem telah diperbarui untuk mengecualikan nilai anomaly dari proses perhitungan penimbangan, sehingga hasil penimbangan kembali berada pada nilai normal pada tanggal 31/08/2026", "rm": "", "na": "Analisa kembali bacaan yang masih pending"}, {"inc": "INC-20815", "t": "Tonase anomaly akibat pembacaan strip tidak sesuai di Lane 2", "lok": "Lane 2", "pri": "h", "rep": "2026-07-06", "tgt": "2026-09-11", "rca": "- Strip terbaca di scale 3 & 4 tidak sempurna menyebabkan anomaly bacaan per gandar yang melintas\n- System baru sekarang tidak memakai algoritma wimlogix yang mana apabila ada kondisi tersebut wim logix akan mengakumulasi nilai yang tidak sesuai itu tanpa mengurangi yang strip lain\n- Kondisi surface lane 2 di bagian kanan cekung di semua strip bagian kanan termasuk strip 3 & 4", "wa": ["Masih menganalisa data untuk mengetahui pola pada kondisi pembacaan yang anomaly", "Sudah dilakukan pengukuran surface dan hasilnya memang posisi kanan serta resin sudah cekung dan coak-coak", "16 Juli 2026 Peresinan sudah selesai", "Tanggal 17-18 Juli 2026 tahap ujicoba dan pengambilan data untuk mendapatkan coefisien", "Tanggal 19 uji coba operational dari jam 17:20 sampai tanggal 20/07/2026 jam 05:04", "22/07/2026 Sudah dilakukan deploy logic baru pada WIM lane 2 oleh tim HO (Bg Azil, Bg Azzam & Maspram). Sistem yang baru berjalan pada port 3027. Apabila diperlukan rollback, cukup mengubah IpBackend pada config aplikasi WIM Console menjadi 3026, kemudian menonaktifkan rule baru dan mengaktifkan kembali rule existing hsMathModel di database.", "Sudah dilakukan pengetesan dan tidak ada yang Pending", "Lane 2 sudah diuji dengan rules baru dan sudah berhasil untuk pembaginya menggunakan nilai strip yang terbaca sempurna saja", "Tetapi kondisi sekarang lane 2 over tonase pada kondisi ketika unit melintas tidak pas di tengah"], "res": "- Dilakukan observasi menggunakan LV pada wimcall untuk melihat injakan per strip\n- Akan dianalisa kembali pada bacaan yang masih pending", "tl": "Logic sistem telah diperbarui untuk mengecualikan nilai anomaly dari proses perhitungan penimbangan, sehingga hasil penimbangan kembali berada pada nilai normal pada tanggal 11/09/2026", "rm": "Kondisi saat ini lane 2 tidak digunakan karena tonasenya over", "na": "Observasi injakan per strip via LV wimcall"}, {"inc": "INC-20816", "t": "Tonase anomaly akibat pembacaan strip tidak sesuai di Lane 3", "lok": "Lane 3", "pri": "h", "rep": "2026-07-06", "tgt": "2026-09-11", "rca": "- Strip yang hilang ada di 7 & 8\n- Masih tahap analisa data terkait root cause-nya", "wa": ["Masih menganalisa data untuk mengetahui pola pada kondisi pembacaan di gandar akhir tidak sempurna karena strip 7 & 8 dengan bacaan yang anomaly over", "Sudah dilakukan pengukuran surface dengan hasil, resin dan pavement area sensor masih dalam keadaan baik, penurunan surface masih di area pijakan ban", "Setelah dilakukan update 06/08/2026 rulesbase baru ternyata di lane 3 juga ada kondisi strip tidak terbaca di strip 7 & 8"], "res": "- Setelah dilakukan observasi lanjutan ketika lane 3 sudah dibuka full operational\n- Akan dianalisa kembali pada bacaan yang masih pending", "tl": "Logic sistem telah diperbarui untuk mengecualikan nilai anomaly dari proses perhitungan penimbangan, sehingga hasil penimbangan kembali berada pada nilai normal pada tanggal 11/09/2026", "rm": "Menunggu lane 3 pavement di LS sudah diperbaiki", "na": "Observasi lanjutan setelah lane 3 full operational"}, {"inc": "INC-24701", "t": "Pending beruntun RFID Reader HS Lane 3", "lok": "HS Lane 3", "pri": "m", "rep": "2025-11-28", "tgt": "", "rca": "Pending beruntun karena pembacaan RFID Reader tidak menangkap RFID Tag unit", "wa": ["Pergantian code dengan logic baru", "Akan dilakukan pergantian device RFID Reader", "Sudah dilakukan penarikan kabel baru tanpa ada barrel", "Tanggal 28/11/2025 sudah dilakukan pengambilan RFID Reader punya DIGITECH yang nantinya akan dilakukan pengetesan terlebih dahulu secara local", "Tanggal 09/12/2025 sudah dilakukan pergantian RFID Reader yang baru", "Tanggal 09/09/2026 sudah dilakukan reposisi RFID Reader", "Tanggal 28/11/2026 sudah dilakukan pergantian RFID Blocker"], "res": "- Sudah dilakukan pergantian RFID Blocker\n- Akan dilakukan reposisi RFID Reader HS Lane 2\n- Pemasangan tambahan RFID Blocker pada Lane 3", "tl": "- Sudah dilakukan pembaruan logic baru dengan menghilangkan tresshold 10 detik\n- Sudah merubah topologi jaringan", "rm": "Sudah dibuat timeline terkait pengerjaan reposisi RFID Reader Lane 2", "na": "Reposisi RFID Reader HS Lane 2"}, {"inc": "INC-24952", "t": "Miss asosiasi gandar ketika 2 unit tergabung menjadi satu transaksi di WIM Lane 3", "lok": "Lane 3", "pri": "m", "rep": "2025-11-21", "tgt": "", "rca": "Dilakukan pengecekan pada Log System di lane 3 dan ditemukan kondisi pada kedua unit RFID terbaca tetapi bagian new vehicle data pada unit pertama yang melintas tidak ada dan di unit kedua terdapat new vehicle data, yang menyebabkan 2 unit melintas tetapi tergabung menjadi 1 transaksi", "wa": ["Melakukan pengecekan pada Log System"], "res": "Akan dilakukan diskusi kembali kepada tim HO", "tl": "Masih dianalisa dengan tim software di HO VGT", "rm": "Akan dilakukan diskusi kembali kepada tim HO", "na": "Diskusi kembali dengan tim HO"}];
+function oiBastDesc(r){
+  return 'Root Cause Analysis:\n' + r.rca + '\n\nWorkaround:\n' + r.wa.map(w => '- ' + w).join('\n') + '\n\nResolution:\n' + r.res +
+    (r.tl && r.tl !== '-' ? '\n\nDetail Tindak Lanjut:\n' + r.tl : '') + (r.rm ? '\n\nRemarks:\n' + r.rm : '') +
+    '\n\nSumber: BAST OA Maintenance WIM BIB, Month 24 (November 2026), Issue Register #' + r.inc + '.';
+}
+async function oiSeedBast(){
+  if(oiFail || !oiData) return;
+  try{
+    let done = false;
+    try{ const r = await store.get(OI_BAST_FLAG, true); done = !!(r && r.value); }
+    catch(e){ if(!(e && e.message === 'not found')) return; }
+    if(done) return;
+    const have = oiData.items.map(x => String(x.t || '') + ' ' + String(x.desc || ''));
+    const add = OI_BAST.filter(r => !have.some(t => t.includes(r.inc))).map(r => {
+      const log = [{ at: r.rep, by: 'PT. VGT', tx: 'Issue created' }];
+      if(r.tl && r.tl !== '-') log.push({ at: oiToday(), by: 'PT. VGT', tx: r.tl });
+      if(r.rm) log.push({ at: oiToday(), by: 'PT. VGT', tx: r.rm });
+      return { id: oiNid(), t: '#' + r.inc + ' · ' + r.t, desc: oiBastDesc(r), sys: 'WIM', pri: r.pri, st: 0, pics: ['VGT'], pic: 'VGT', by: 'PT. VGT', lok: r.lok, vendor: 'PT. VGT',
+        rep: r.rep, tgt: r.tgt, closed: '', na: r.na, nd: '', why: '', prj: '', log };
+    });
+    /* issue lama yang sama dengan INC-20815 / INC-20816 / INC-24952 dihapus (keputusan Harris 23/12/2026). Hanya judul yang persis sama. */
+    const OLD = ['anomaly sensor stripbar - lane 2', 'anomaly - wim - lane 3'];
+    const norm = t => String(t || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    const drop = oiData.items.filter(x => OLD.includes(norm(x.t)));
+    if(add.length || drop.length){ oiPush(); if(drop.length) oiData.items = oiData.items.filter(x => !drop.includes(x)); oiData.items.push(...add); await oiSave(true); }
+    if(drop.length) console.info('Open Issue: dihapus karena sama dengan Issue Register BAST:', drop.map(x => x.t));
+    await store.set(OI_BAST_FLAG, new Date().toISOString(), true);
+    if(add.length || drop.length) showToast(add.length + ' issue from the November 2026 BAST Issue Register added' + (drop.length ? ', ' + drop.length + ' duplicate removed' : '') + '. Use Undo to revert.', 'success');
+  }catch(err){ console.error('Open Issue: impor Issue Register gagal', err); }
+}
 async function renderOpenIssue(){
-  if(!oiData) await oiLoad();
+  if(!oiData){ await oiLoad(); await oiSeedBast(); }
+  await oiViewLoad();
   try{ await prjLoad(); }catch(e){}
   try{ await tlPicManager.load(); }catch(e){}
   if(oiFail) showToast('Open Issue: storage connection failed, changes will not be saved', 'error');
@@ -21900,12 +21997,15 @@ async function renderOpenIssue(){
         oiPush(); oiData.items = oiData.items.filter(i => i.id !== x.id); oiSave(true); oiClose(); oiRender(); return;
       }
     }
-    const cd = e.target.closest('.oi-cd');
+    const vw = e.target.closest('[data-oiview]'); if(vw){ oiViewSet(vw.dataset.oiview); return; }
+    const so = e.target.closest('[data-oisort]'); if(so){ const k = so.dataset.oisort; oiSort = oiSort.k === k ? { k, d: -oiSort.d } : { k, d: k === 'age' ? -1 : 1 }; oiBoard(); return; }
+    const cd = e.target.closest('.oi-cd, .oi-tr');
     if(cd){ const x = oiData.items.find(i => i.id === cd.dataset.oid); if(x) oiModal(x, false); }
   });
   v.addEventListener('keydown', e => {
     if(e.key === 'Escape' && oiWhyId){ oiWhyClose(); return; }
     if(e.key === 'Escape' && oiEdit){ oiClose(); oiRender(); return; }
+    if((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('oi-tr')){ e.preventDefault(); e.target.click(); return; }
     if(e.key === 'Enter' && e.target.id === 'oiWhyIn'){ e.preventDefault(); const b = document.querySelector('[data-oiact="whyok"]'); if(b) b.click(); return; }
     if((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.oipic && e.target.classList.contains('oi-lr')){ e.preventDefault(); e.target.click(); }
     if((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('oi-cd')){ e.preventDefault(); e.target.click(); }
