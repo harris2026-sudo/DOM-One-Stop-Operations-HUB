@@ -16540,14 +16540,20 @@ var pinEl={},pinScale={},pinX={};
 var tipSel=null,INFO={'R-20':'Reposition: pole moved closer to the truck position at CP 4','R-21':'Arm extension: add an arm so the RFID Reader reaches closer to the truck while dumping at CP 5','R-22':'New Install: new pole + RFID Reader IN for CP 8','R-23':'Reposition: pole moved to the upper bend, between concrete barriers'};
 function pinTip(id){showTip(pinEl[id],'<b>RFID Reader '+id+'</b> · '+stn(id,rst[id])+'<br>'+(view==='new'?(INFO[id]||catOf[id].n):'Installed position')+(dirMode?'<br><b>Direction: '+DLAB[dirOf(id)||'']+'</b> · click to switch':''))}
 
-/* v167: Edit Truck Route (uji coba CP 8 / CP 9 = route 7 dan 8). Mode sendiri dengan tombol di dalam peta: tarik garis = belok, titik merah = panjang/pendek, kepala panah = geser. Disimpan lewat store. */
-var RTE_PFX='synova:route:v1:',RTE_IDS=[7,8],RTE={},rteOn=false,rteDrag=null,rteHist=[],rteK=1,rteG=null,rteUi=null,rteEnds=[];
+/* v168: Edit Truck Route untuk semua CP, dibuka dari ikon pensil di kartu CP. rteCp = CP yang sedang diedit, rteAct() = jalurnya. Jalur yang berimpit bergerak bersama: tarik garis = belok, titik merah = panjang/pendek, kepala panah = geser. Disimpan lewat store. */
+var RTE_PFX='synova:route:v1:',RTE_IDS=D.routes.map(function(r,i){return i}),RTE={},rteOn=false,rteCp='',rteShare={},rteDrag=null,rteHist=[],rteK=1,rteG=null,rteUi=null,rteEnds=[];
 function rteCum(P){var c=[0];for(var k=1;k<P.length;k++)c.push(c[k-1]+Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]));return c}
 function rteAt(P,cum,v){var n=P.length;v=clamp(v,0,cum[n-1]);var i=1;while(i<n-1&&cum[i]<v)i++;var t=(v-cum[i-1])/((cum[i]-cum[i-1])||1),a=P[i-1],b=P[i];return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}
-function rteRe(P){var cum=rteCum(P),L=cum[cum.length-1],n=clamp(Math.round(L/16),3,190),o=[];for(var i=0;i<=n;i++){var q=rteAt(P,cum,L*i/n);o.push([+q[0].toFixed(1),+q[1].toFixed(1)])}return o}
+function rteRe(P){var cum=rteCum(P),L=cum[cum.length-1],n=clamp(Math.round(L/10),3,190),o=[];for(var i=0;i<=n;i++){var q=rteAt(P,cum,L*i/n);o.push([+q[0].toFixed(1),+q[1].toFixed(1)])}return o}
 /* titik terdekat pada garis: s = jarak dari awal garis. Bila dari diisi, pencarian hanya di sekitar posisi terakhir supaya tidak melompat ke sisi loop yang lain */
 function rteNear(P,cum,q,dari){var best=null;for(var i=1;i<P.length;i++){if(dari!=null&&(cum[i]<dari-45||cum[i-1]>dari+45))continue;var a=P[i-1],b=P[i],dx=b[0]-a[0],dy=b[1]-a[1],t=clamp(((q[0]-a[0])*dx+(q[1]-a[1])*dy)/((dx*dx+dy*dy)||1),0,1),d=Math.hypot(q[0]-a[0]-dx*t,q[1]-a[1]-dy*t);if(!best||d<best.d)best={d:d,s:cum[i-1]+(cum[i]-cum[i-1])*t}}return best}
 function rteTrack(P,cum,q,v){for(var k=0;k<40;k++){var r=rteNear(P,cum,q,v);if(!r||Math.abs(r.s-v)<.5)return r||{s:v,d:0};v=r.s}return rteNear(P,cum,q,v)}
+function rteAct(){return rteOn?RT_CP[rteCp]:[]}
+function rteDirAt(c,v){var a=rteAt(c.poly,c.cum,v-6),b=rteAt(c.poly,c.cum,v+6),l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return [(b[0]-a[0])/l,(b[1]-a[1])/l]}
+/* jalur lain yang berimpit dan searah di titik ini */
+function rteMates(ri,v){var c=RTE[ri],p=rteAt(c.poly,c.cum,v),t=rteDirAt(c,v),o=[];RTE_IDS.forEach(function(r){if(r===ri)return;var n=rteNear(RTE[r].poly,RTE[r].cum,p);if(n.d>=6)return;var u=rteDirAt(RTE[r],n.s);if(Math.abs(t[0]*u[0]+t[1]*u[1])>.9)o.push({ri:r,s:n.s})});return o}
+/* ujung jalur lain yang sama (titik ujung dan 25 satuan ke dalam sama-sama berimpit) */
+function rteEndMates(ri,end){var c=RTE[ri],p=rteAt(c.poly,c.cum,end?c.L:0),q=rteAt(c.poly,c.cum,end?c.L-25:25),o=[];RTE_IDS.forEach(function(r){if(r===ri)return;var g=RTE[r];[0,1].forEach(function(z){var a=rteAt(g.poly,g.cum,z?g.L:0),b=rteAt(g.poly,g.cum,z?g.L-25:25);if(Math.hypot(a[0]-p[0],a[1]-p[1])<8&&Math.hypot(b[0]-q[0],b[1]-q[1])<8)o.push({ri:r,end:z})})});return o}
 function rteXY(e){var r=vp.getBoundingClientRect(),k=cam.w/r.width;return [cam.x+(e.clientX-r.left)*k,cam.y+(e.clientY-r.top)*k]}
 function rteDirty(ri){var c=RTE[ri];return !!(c.ctrl||c.hb.some(Boolean))}
 function rteSnap(){var o={};RTE_IDS.forEach(function(ri){o[ri]=JSON.stringify({c:RTE[ri].ctrl,h:RTE[ri].hb})});return o}
@@ -16560,11 +16566,10 @@ function rteHead(ri){var c=RTE[ri];c.heads.forEach(function(g,k){var hb=c.hb[k];
  g.hit.setAttribute('cx',p[0]);g.hit.setAttribute('cy',p[1])})}
 function rteDraw(ri){var c=RTE[ri],o=c.ctrl?rtSmooth(c.ctrl):rtS[ri];c.poly=o.poly;c.cum=rteCum(o.poly);c.L=c.cum[c.cum.length-1];
  svg.querySelectorAll('#gRt path[data-r="'+ri+'"]').forEach(function(e){e.setAttribute('d',o.d)});c.glow.setAttribute('d',o.d);c.hit.setAttribute('d',o.d);rteHead(ri);
- if(RTE[7]&&RTE[8]&&RTE[7].poly&&RTE[8].poly){barDraw(RTE[7].poly,RTE[8].poly);rteEndPos()}}
+ if(!rteUi)return;if(ri===7||ri===8)barDraw(RTE[7].poly,RTE[8].poly);rteEndPos()}
 /* pegangan ujung: diletakkan sedikit di luar ujung garis supaya tidak menutupi kepala panah. Bila awal kedua jalur sama, cukup satu pegangan */
-function rteTwin(){var a=RTE[7].poly[0],b=RTE[8].poly[0];return Math.hypot(a[0]-b[0],a[1]-b[1])<8}
-function rteEndPos(){var tw=rteTwin();rteEnds.forEach(function(h){var c=RTE[h.ri];h.pad=0;c.heads.forEach(function(g){var e0=h.end?c.poly[c.poly.length-1]:c.poly[0];if(g.p&&Math.hypot(g.p[0]-e0[0],g.p[1]-e0[1])<g.len*1.5)h.pad=g.len*.7});var u=0,v=h.end?c.L:0,p=rteAt(c.poly,c.cum,v),q=rteAt(c.poly,c.cum,h.end?v-14:14),dx=p[0]-q[0],dy=p[1]-q[1],l=Math.hypot(dx,dy)||1,o=(24+Math.max(17,h.pad*rteK))/rteK,x=p[0]+dx/l*o,y=p[1]+dy/l*o;
- h.g.style.display=(!h.end&&h.ri===8&&tw)?'none':'';
+function rteEndPos(){var act=rteAct();rteEnds.forEach(function(h){if(act.indexOf(h.ri)<0){h.g.style.display='none';return}var c=RTE[h.ri];h.pad=0;c.heads.forEach(function(g){var e0=h.end?c.poly[c.poly.length-1]:c.poly[0];if(g.p&&Math.hypot(g.p[0]-e0[0],g.p[1]-e0[1])<g.len*1.5)h.pad=g.len*.7});var u=0,v=h.end?c.L:0,p=rteAt(c.poly,c.cum,v),q=rteAt(c.poly,c.cum,h.end?v-14:14),dx=p[0]-q[0],dy=p[1]-q[1],l=Math.hypot(dx,dy)||1,o=(24+Math.max(17,h.pad*rteK))/rteK,x=p[0]+dx/l*o,y=p[1]+dy/l*o;
+ h.g.style.display=rteEndMates(h.ri,h.end).some(function(m){return act.indexOf(m.ri)>=0&&act.indexOf(m.ri)<act.indexOf(h.ri)})?'none':'';
  h.ln.setAttribute('x1',p[0]);h.ln.setAttribute('y1',p[1]);h.ln.setAttribute('x2',x);h.ln.setAttribute('y2',y);[h.c,h.h].forEach(function(e,i){e.setAttribute('cx',x);e.setAttribute('cy',y);e.setAttribute('r',(i?15:9)/rteK)})})}
 function rteSize(){if(!rteG)return;var r=vp.getBoundingClientRect();if(!r.width)return;rteK=r.width/cam.w;RTE_IDS.forEach(function(ri){RTE[ri].heads.forEach(function(g){g.hit.setAttribute('r',Math.max(14/rteK,g.len*.7))})});rteEndPos()}
 function rteSave(ri){var c=RTE[ri];writes++;var v=rteDirty(ri)?JSON.stringify({c:c.ctrl,h:c.hb,t:Date.now(),by:tlAuthorName()}):null;c.busy=(c.busy||0)+1;
@@ -16574,21 +16579,27 @@ function rteLoad(rows){if(rteOn||rteDrag)return;var seen={};(rows||[]).forEach(f
   var ok=v&&Array.isArray(v.c)&&v.c.length>=3&&v.c.length<=200&&v.c.every(function(p){return Array.isArray(p)&&isFinite(p[0])&&isFinite(p[1])});
   c.ctrl=ok?v.c.map(function(p){return [clamp(+p[0],0,W),clamp(+p[1],0,H)]}):null;
   c.hb=c.heads.map(function(g,i){var h=v&&Array.isArray(v.h)?v.h[i]:null;return h&&(h[0]==='s'||h[0]==='e')&&isFinite(h[1])?[h[0],Math.max(0,+h[1])]:null});rteDraw(ri)})}
-function rteSet(on){if(on===rteOn)return;
+function rteSet(on,cp){
  if(on){if(!ready){showToast('Waiting for server data. Try again in a moment.','info');return}
-  if(tourOn)tourStop();edit=false;dirMode=false;layers.rt=1;rtSel['CP 8']=rtSel['CP 9']=true;rtOpen=false;rteHist=[];$('#hintz').style.display='none'}
- else if(rteDrag)rteCancel();
- rteOn=on;hideTip();render();apply();
- if(on){var xs=[];RTE_IDS.forEach(function(ri){xs=xs.concat(RTE[ri].poly)});zoomTo(xs,420)}}
-function rteSync(){if(!rteG)return;var show=rteOn&&layers.rt;if(rteOn&&!layers.rt){rteOn=false}
- rteG.style.display=show?'':'none';$('#app').classList.toggle('rting',!!show);
- rteUi.hidden=!layers.rt||tourOn;rteUi.classList.toggle('on',!!show);
- rteUi.querySelector('[data-rte=undo]').disabled=!rteHist.length;rteUi.querySelector('[data-rte=reset]').disabled=!RTE_IDS.some(rteDirty)}
+  if(tourOn)tourStop();edit=false;dirMode=false;layers.rt=1;layers.cp=1;rtSel[cp]=true;vzSel.cp[cp]=true;rtOpen=false;vzOpen.cp=false;vzOpen.r=false;rteHist=[];sel=null;$('#hintz').style.display='none'}
+ else{if(!rteOn)return;if(rteDrag)rteCancel();vzOpen.cp=!!layers.cp}
+ rteOn=on;rteCp=on?cp:'';hideTip();render();apply();
+ if(on){var xs=[];rteAct().forEach(function(ri){xs=xs.concat(RTE[ri].poly)});zoomTo(xs,420)}}
+function rteGroup(){var a=rteAct(),o=a.slice();a.forEach(function(r){rteShare[r].forEach(function(x){if(o.indexOf(x)<0)o.push(x)})});return o}
+function rteSync(){if(!rteG)return;if(rteOn&&!layers.rt){rteOn=false;rteCp=''}var act=rteAct();
+ rteG.style.display=rteOn?'':'none';$('#app').classList.toggle('rting',rteOn);
+ svg.querySelectorAll('#gRt [data-r]').forEach(function(e){e.style.opacity=!rteOn||act.indexOf(+e.getAttribute('data-r'))>=0?'':'.4'});
+ RTE_IDS.forEach(function(ri){var c=RTE[ri],on=act.indexOf(ri)>=0;c.glow.style.display=c.hit.style.display=on?'':'none';
+  c.heads.forEach(function(g){g.hit.style.display=on||(g.el.style.display!=='none'&&act.some(function(a){return rteNear(RTE[a].poly,RTE[a].cum,g.p).d<5}))?'':'none';if(rteOn&&g.hit.style.display==='')g.el.style.opacity=''})});
+ rteUi.hidden=tourOn||!layers.cp&&!rteOn;rteUi.classList.toggle('on',rteOn);
+ if(rteOn){rteUi.querySelector('b').textContent='Edit Truck Route · '+rteCp;var gr=rteGroup(),ot=RT_KEYS.filter(function(k){return k!==rteCp&&RT_CP[k].some(function(r){return gr.indexOf(r)>=0})});
+  var sh=rteUi.querySelector('.sh');sh.hidden=!ot.length;sh.textContent='Shares road with '+ot.join(', ')+'. Where the lines overlap, they move together.'}
+ rteUi.querySelector('[data-rte=undo]').disabled=!rteHist.length;rteUi.querySelector('[data-rte=reset]').disabled=!rteGroup().some(rteDirty);rteEndPos()}
 function rteDown(part,ri,k,e){if(!rteOn||e.button>0||rteDrag)return;e.stopPropagation();e.preventDefault();var q=rteXY(e),d={part:part,pid:e.pointerId,q0:q,x:e.clientX,y:e.clientY,on:false,snap:rteSnap(),it:[]};
  function item(r,v){var c=RTE[r];return {ri:r,P:rteRe(c.poly),s:v}}
- if(part==='line'){var bst=null;RTE_IDS.forEach(function(r){var n=rteNear(RTE[r].poly,RTE[r].cum,q);if(!bst||n.d<bst.d)bst={ri:r,s:n.s,d:n.d}});
-  d.it.push(item(bst.ri,bst.s));var g0=rteAt(RTE[bst.ri].poly,RTE[bst.ri].cum,bst.s),o=bst.ri===7?8:7,n2=rteNear(RTE[o].poly,RTE[o].cum,g0);if(n2.d<6)d.it.push(item(o,n2.s))}
- else if(part==='end'){d.end=k;d.it.push(item(ri,k?RTE[ri].L:0));if(!k&&rteTwin())d.it.push(item(ri===7?8:7,0))}
+ if(part==='line'){var bst=null;rteAct().forEach(function(r){var n=rteNear(RTE[r].poly,RTE[r].cum,q);if(!bst||n.d<bst.d)bst={ri:r,s:n.s,d:n.d}});
+  d.it.push(item(bst.ri,bst.s));rteMates(bst.ri,bst.s).forEach(function(m){d.it.push(item(m.ri,m.s))})}
+ else if(part==='end'){[{ri:ri,end:k}].concat(rteEndMates(ri,k)).forEach(function(m){var t=item(m.ri,m.end?RTE[m.ri].L:0);t.end=m.end;d.it.push(t)})}
  else{d.k=k;d.ri=ri;var g=RTE[ri].heads[k];d.p0=g.p;d.s=RTE[ri].hb[k]?(RTE[ri].hb[k][0]==='s'?RTE[ri].hb[k][1]:RTE[ri].L-RTE[ri].hb[k][1]):(g.a==='s'?g.d:RTE[ri].L-g.d)}
  d.it.forEach(function(t){t.cum=rteCum(t.P);t.L=t.cum[t.cum.length-1];t.s0=t.s=clamp(t.s,0,t.L);t.e0=t.P[t.P.length-1]});
  rteDrag=d;$('#app').classList.add('rtgrab')}
@@ -16597,15 +16608,15 @@ function rteMove(e){var d=rteDrag;if(!d||e.pointerId!==d.pid)return;if(!d.on&&Ma
  d.it.forEach(function(t){var c=RTE[t.ri];
   if(d.part==='line'){var R=clamp(45+Math.hypot(dx,dy)*1.3,55,170);
    c.ctrl=rteRe(t.P.map(function(p,i){var a=Math.abs(t.cum[i]-t.s0),w=a>=R?0:.5*(1+Math.cos(Math.PI*a/R));return [clamp(p[0]+dx*w,0,W),clamp(p[1]+dy*w,0,H)]}))}
-  else{var p0=d.end?t.e0:t.P[0],z=[clamp(p0[0]+dx,0,W),clamp(p0[1]+dy,0,H)],n=rteTrack(t.P,t.cum,z,t.s);t.s=d.end?Math.max(60,n.s):Math.min(t.L-60,n.s);
-   var cut=rteAt(t.P,t.cum,t.s),keep=t.P.filter(function(p,i){return d.end?t.cum[i]<t.s-4:t.cum[i]>t.s+4}),far=Math.hypot(z[0]-cut[0],z[1]-cut[1])>12&&t.s===n.s;
-   c.ctrl=rteRe(d.end?keep.concat([cut],far?[z]:[]):(far?[z]:[]).concat([cut],keep))}
+  else{var p0=t.end?t.e0:t.P[0],z=[clamp(p0[0]+dx,0,W),clamp(p0[1]+dy,0,H)],n=rteTrack(t.P,t.cum,z,t.s);t.s=t.end?Math.max(60,n.s):Math.min(t.L-60,n.s);
+   var cut=rteAt(t.P,t.cum,t.s),keep=t.P.filter(function(p,i){return t.end?t.cum[i]<t.s-4:t.cum[i]>t.s+4}),far=Math.hypot(z[0]-cut[0],z[1]-cut[1])>12&&t.s===n.s;
+   c.ctrl=rteRe(t.end?keep.concat([cut],far?[z]:[]):(far?[z]:[]).concat([cut],keep))}
   rteDraw(t.ri)})}
 function rteUp(e){var d=rteDrag;if(!d||e.pointerId!==d.pid)return;rteDrag=null;$('#app').classList.remove('rtgrab');if(!d.on)return;rteHist.push(d.snap);if(rteHist.length>40)rteHist.shift();(d.part==='head'?[d.ri]:d.it.map(function(t){return t.ri})).forEach(rteSave);rteSync()}
 function rteCancel(){var d=rteDrag;if(!d)return;rteDrag=null;$('#app').classList.remove('rtgrab');RTE_IDS.forEach(function(ri){var v=JSON.parse(d.snap[ri]);RTE[ri].ctrl=v.c;RTE[ri].hb=v.h;rteDraw(ri)})}
 (function(){
  var st=document.createElement('style');st.textContent='#gRte .g{fill:none;stroke:#fff;stroke-opacity:.38;stroke-width:15;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}#gRte .l{fill:none;stroke:transparent;stroke-width:24;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:stroke;cursor:grab}#gRte .a{fill:transparent;stroke:#fff;stroke-width:2;stroke-dasharray:4 3;vector-effect:non-scaling-stroke;pointer-events:all;cursor:grab}#gRte .a:hover{fill:#ffffff40;stroke-dasharray:none}#gRte line{stroke:#ff2424;stroke-width:2;stroke-dasharray:3 3;vector-effect:non-scaling-stroke;pointer-events:none}#gRte .e{fill:#ff2424;stroke:#fff;stroke-width:3;vector-effect:non-scaling-stroke;pointer-events:none}#gRte .eh{fill:transparent;pointer-events:all;cursor:grab}.rtgrab,.rtgrab #gRte *{cursor:grabbing!important}.rting #gR,.rting #gCp,.rting #gRd,.rting #gGh{opacity:.55}.rting #gR *,.rting #gCp *{pointer-events:none!important}'
- +'#rteu{position:absolute;left:10px;bottom:46px;z-index:7;color:#10131a}#rteu[hidden]{display:none}#rteu button{font:700 12.5px/1 inherit;font-family:inherit;border:1px solid #10131a;border-radius:8px;padding:9px 12px;background:#fff;color:#10131a;cursor:pointer}#rteu button:focus-visible{outline:3px solid #2f6690;outline-offset:2px}#rteu button:disabled{opacity:.4;cursor:not-allowed}#rteu .go{background:#ffee00;box-shadow:0 4px 14px #0007}#rteu .pn{display:none;width:268px;background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 8px 24px #0008}#rteu.on .go{display:none}#rteu.on .pn{display:block}#rteu b{font-size:13.5px}#rteu ul{list-style:none;margin:8px 0 11px;padding:0;font-size:12.5px;line-height:1.35}#rteu li{display:flex;gap:9px;align-items:center;padding:3px 0}#rteu li i{flex:none;width:20px;height:12px;display:grid;place-items:center}#rteu .y{height:5px;background:#ffee00;border:1px solid #10131a;border-radius:3px;width:20px}#rteu .r{width:11px;height:11px;border-radius:50%;background:#ff2424;box-shadow:0 0 0 1px #10131a}#rteu .t{border-left:7px solid transparent;border-right:7px solid transparent;border-top:12px solid #d9c300}#rteu .bt{display:flex;gap:6px}#rteu .bt .pri{margin-left:auto;background:#10131a;color:#fff}';
+ +'#rteu{position:absolute;left:10px;bottom:46px;z-index:7;color:#10131a}#rteu[hidden]{display:none}#rteu button{font:700 12.5px/1 inherit;font-family:inherit;border:1px solid #10131a;border-radius:8px;padding:9px 12px;background:#fff;color:#10131a;cursor:pointer}#rteu button:focus-visible{outline:3px solid #2f6690;outline-offset:2px}#rteu button:disabled{opacity:.4;cursor:not-allowed}#rteu .go{background:#ffee00;box-shadow:0 4px 14px #0007}#rteu .pn{display:none;width:268px;background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 8px 24px #0008}#rteu .go{display:none}.app:fullscreen #rteu:not(.on) .go{display:block}.app:fullscreen #cpp:not([hidden])~#rteu .go{display:none}#rteu .sh{margin:0 0 11px;font-size:11.5px;line-height:1.35;color:#5b6472}#rteu .sh[hidden]{display:none}#cpp{background:#fff}#cpp .rtc{display:grid;grid-template-columns:1fr 1fr}.cpe{display:flex}#cpp .cpe .rtchip{flex:1;text-align:left;border-radius:8px 0 0 8px}.cpe .pen{border:1px solid #c9a800;border-left:0;border-radius:0 8px 8px 0;background:#fff;color:#10131a;font-size:14px;line-height:1;width:30px;padding:0;cursor:pointer}.cpe .pen:hover{background:#10131a;color:#ffee00}.cpe .pen:focus-visible{outline:3px solid #2f6690;outline-offset:1px}#rteu.on .pn{display:block}#rteu b{font-size:13.5px}#rteu ul{list-style:none;margin:8px 0 11px;padding:0;font-size:12.5px;line-height:1.35}#rteu li{display:flex;gap:9px;align-items:center;padding:3px 0}#rteu li i{flex:none;width:20px;height:12px;display:grid;place-items:center}#rteu .y{height:5px;background:#ffee00;border:1px solid #10131a;border-radius:3px;width:20px}#rteu .r{width:11px;height:11px;border-radius:50%;background:#ff2424;box-shadow:0 0 0 1px #10131a}#rteu .t{border-left:7px solid transparent;border-right:7px solid transparent;border-top:12px solid #d9c300}#rteu .bt{display:flex;gap:6px}#rteu .bt .pri{margin-left:auto;background:#10131a;color:#fff}';
  root.appendChild(st);
  rteG=el('g',{id:'gRte',style:'display:none'},svg);
  var gl=el('g',{},rteG),li=el('g',{},rteG),ar=el('g',{},rteG),en=el('g',{},rteG);
@@ -16616,14 +16627,17 @@ function rteCancel(){var d=rteDrag;if(!d)return;rteDrag=null;$('#app').classList
    g.hit=el('circle',{'class':'a',r:12},ar);g.hit.addEventListener('pointerdown',function(e){rteDown('head',ri,k,e)});c.heads.push(g);c.hb.push(null)});
   [0,1].forEach(function(z){var g=el('g',{},en),h={ri:ri,end:z,g:g,ln:el('line',{},g),c:el('circle',{'class':'e'},g),h:el('circle',{'class':'eh'},g)};h.h.addEventListener('pointerdown',function(e){rteDown('end',ri,z,e)});rteEnds.push(h)})});
  RTE_IDS.forEach(rteDraw);
+ RTE_IDS.forEach(function(a){rteShare[a]=RTE_IDS.filter(function(b){if(a===b)return false;var n=0;RTE[a].poly.forEach(function(p){if(rteNear(RTE[b].poly,RTE[b].cum,p).d<4)n++});return n>8})});
  rteUi=document.createElement('div');rteUi.id='rteu';
- rteUi.innerHTML='<button type="button" class="go" data-rte="on">✎ Edit Truck Route · CP 8 / CP 9</button><div class="pn" role="group" aria-label="Edit Truck Route"><b>Edit Truck Route · CP 8 / CP 9</b><ul><li><i><span class="y"></span></i>Drag the yellow line to bend it</li><li><i><span class="r"></span></i>Drag a red dot to lengthen or shorten</li><li><i><span class="t"></span></i>Drag an arrowhead to slide it</li></ul><div class="bt"><button type="button" data-rte="undo">Undo</button><button type="button" data-rte="reset">Reset</button><button type="button" class="pri" data-rte="off">Done</button></div></div>';
+ rteUi.innerHTML='<button type="button" class="go" data-rte="card">✎ Edit Truck Route</button><div class="pn" role="group" aria-label="Edit Truck Route"><b></b><ul><li><i><span class="y"></span></i>Drag the yellow line to bend it</li><li><i><span class="r"></span></i>Drag a red dot to lengthen or shorten</li><li><i><span class="t"></span></i>Drag an arrowhead to slide it</li></ul><p class="sh" hidden></p><div class="bt"><button type="button" data-rte="undo">Undo</button><button type="button" data-rte="reset">Reset</button><button type="button" class="pri" data-rte="off">Done</button></div></div>';
  vp.appendChild(rteUi);
  ['pointerdown','mousedown','dblclick','wheel'].forEach(function(n){rteUi.addEventListener(n,function(e){e.stopPropagation()})});
  rteUi.addEventListener('click',function(e){e.stopPropagation();var b=e.target.closest('[data-rte]');if(!b||b.disabled)return;var a=b.dataset.rte;
-  if(a==='on'||a==='off')rteSet(a==='on');
+  if(a==='off')rteSet(false);
+  else if(a==='card'){vzOpen.cp=true;vzOpen.r=false;rtOpen=false;render()}
   else if(a==='undo'&&rteHist.length)rteRestore(rteHist.pop());
-  else if(a==='reset'){rteHist.push(rteSnap());rteRestore({7:JSON.stringify({c:null,h:RTE[7].heads.map(function(){return null})}),8:JSON.stringify({c:null,h:RTE[8].heads.map(function(){return null})})})}});
+  else if(a==='reset'){rteHist.push(rteSnap());var o=rteSnap();rteGroup().forEach(function(r){o[r]=JSON.stringify({c:null,h:RTE[r].heads.map(function(){return null})})});rteRestore(o)}});
+ $('#cpp').addEventListener('click',function(e){var b=e.target.closest('[data-cpedit]');if(!b)return;e.stopPropagation();rteSet(true,b.dataset.cpedit)});
  window.addEventListener('pointermove',rteMove);window.addEventListener('pointerup',rteUp);window.addEventListener('pointercancel',function(e){if(rteDrag&&e.pointerId===rteDrag.pid)rteCancel()});
  window.addEventListener('keydown',function(e){if(e.key==='Escape'&&rteOn){if(rteDrag)rteCancel();else rteSet(false)}});
 })();
@@ -16690,7 +16704,7 @@ function vzApply(){Object.keys(arwEl).forEach(function(id){arwEl[id].p.parentNod
 function vzChip(t,k,lab,c){return '<button class="rtchip" data-vzt="'+t+'" data-vzk="'+k+'" aria-pressed="'+!!vzSel[t][k]+'"'+(c?' style="--c:'+c.c+';--tc:'+c.tc+'"':'')+'>'+lab+'</button>'}
 function renderVz(){['cp','r'].forEach(function(t){var p=$(t==='cp'?'#cpp':'#rpp');if(!p)return;if(!(layers[t]&&vzOpen[t])){p.hidden=true;return}p.hidden=false;var n=vzCount(t),tot=vzKeys(t).length,top=p.scrollTop,
   head='<div class="rth"><b>'+(t==='cp'?'CP by Point':'RFID Reader by Group')+'</b><button data-vzp="close" data-vzt="'+t+'" aria-label="Close">✕</button></div><div class="rts"><span>'+n+' of '+tot+(t==='cp'?' CP':' RFID Reader')+' shown</span><button class="ex" data-vzp="all" data-vzt="'+t+'">All</button><button class="ex" data-vzp="none" data-vzt="'+t+'">None</button></div>';
-  if(t==='cp')p.innerHTML=head+'<div class="rtc">'+VZ_CP.map(function(k){return vzChip('cp',k,k)}).join('')+'</div><small>Select the CP points to show on the map. None hides the whole CP layer.</small>';
+  if(t==='cp')p.innerHTML=head+'<div class="rtc">'+VZ_CP.map(function(k){return '<span class="cpe">'+vzChip('cp',k,k)+'<button type="button" class="pen" data-cpedit="'+k+'" title="Edit truck route '+k+'" aria-label="Edit truck route '+k+'">✎</button></span>'}).join('')+'</div><small>Click a CP name to show or hide it. Click ✎ to edit its truck route.</small>';
   else p.innerHTML=head+CAT.map(function(c){var ids=c.ids.map(RID);return '<div class="rtg"><span>'+c.n+'</span><div class="rtc"><button class="rtchip all" data-vzt="r" data-vzg="'+c.k+'" aria-pressed="'+ids.every(function(i){return vzSel.r[i]})+'">All</button>'+ids.map(function(i){return vzChip('r',i,i,c)}).join('')+'</div></div>'}).join('')+'<div class="rtg"><span>Red Arrow (shown with layer 04 Plan Relocation)</span><div class="rtc"><button class="rtchip all" data-vzt="a" data-vzg="arrow" aria-pressed="'+(vzSel.a.A1&&vzSel.a.A2)+'">All</button>'+vzChip('a','A1','Arrow 1')+vzChip('a','A2','Arrow 2')+'</div></div><small>Select the RFID Readers and red arrows to show on the map. None hides the whole RFID Reader layer.</small>';
   p.scrollTop=top})}
 function baseOf(id){return String(id).replace('#L','')}
